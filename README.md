@@ -8,7 +8,7 @@ TOHI# is a creative coding language with English and Arabic syntax. Draw a scene
 
 ## Try it in a minute
 
-Open [the studio](https://tohi-82x.pages.dev/) or download [index.html](https://github.com/var67221/tohi/releases/latest/download/index.html) and open it locally. Choose **Examples → Your first star**, or paste either program below and press **Run**. Try changing 7 to 12.
+Open [the studio](https://tohi-82x.pages.dev/) or download [TOHI Studio 13](https://tohi-82x.pages.dev/tohi-13.zip), unzip it and open `index.html` locally. Choose **Examples → Your first star**, or paste either program below and press **Run**. Try changing 7 to 12.
 
 ```text
 CANVAS 640, 480

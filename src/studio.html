@@ -196,6 +196,8 @@ nav button,.tools button{font-size:13px;padding:7px 3px}
       <button data-c="ai">انسخ الدليل للـ AI</button>
       <button data-c="full">كبّر النتيجة</button>
       <button data-c="color">بدّل اللون</button>
+      <a href="https://github.com/var67221/tohi" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="https://tohi-82x.pages.dev/tohi-13.zip" target="_blank" rel="noopener noreferrer">تنزيل الاستوديو</a>
     </div>
   </details>
 </header>
@@ -2928,7 +2930,7 @@ ENOUGH`;
   IF YOU DARE n IS AT MOST 1 THEN GIVE ME BACK n
   GIVE ME BACK fib(n - 1) + fib(n - 2)
 ENOUGH`;
-  
+
   const fibB=TOHI.compileBytecode(TOHI.parseProgram(fibSrc));
   const fibVm=TOHI.createTohiVM(fibB,{});
   fibVm.runSync();
@@ -3054,7 +3056,7 @@ function insert(x){
    EXAMPLE PROJECTS (SHOWCASING NATIVE VM + AI + GAMES)
    ===================================================================== */
 const EX={...{"بحيرة الغروب": "# بحيرة الغروب • غيّر موقع الشمس وألوان السماء\nلوحة 960، 720\nخلي شمس = 608\nخلي سماء = LINEAR(0, 0, 0, 465, \"#191938\", \"#69447e\", \"#ed8175\", \"#ffce8c\")\nخلفية سماء\nبذرة 26\nلف i من 1 الى 130\n  دائرة RANDOM(0,960)، RANDOM(0,260)، RANDOM(0.4,1.7)، \"#fff1dd99\"\nنهاية\n\n# وهج الشمس وطبقات الجبال\nدائرة شمس، 300، 260، RADIAL(شمس,300,260,\"#ffd38999\",\"#ff915000\")\nدائرة شمس، 300، 101، LINEAR(0,200,0,405,\"#fff5bd\",\"#ffa367\")\nمسار \"M0 300 L85 267 196 333 245 307 456 376 510 353 620 395 794 302 840 315 960 243 V480 H0Z\"، \"#ab5269\"\nمسار \"M0 245 L180 332 257 350 322 384 458 409 600 438 769 370 824 376 960 305 V470 H0Z\"، \"#663e67\"\nمسار \"M0 324 Q110 327 235 402 T550 460 H0Z\"، \"#362952\"\nمسار \"M960 348 L830 387 770 425 615 460 H960Z\"، \"#39294f\"\n\n# انعكاس الضوء على الماء\nمستطيل 0، 460، 960، 260، LINEAR(0,460,0,720,\"#fa9379\",\"#884b78\",\"#242344\")\nلف i من 1 الى 185\n  خلي y = RANDOM(462,710)\n  خلي x = شمس + RANDOM(-95,95)\n  بيضاوي x، y، RANDOM(2,54)، RANDOM(0.4,2.4)، \"#ffdd9944\"\nنهاية\nلف i من 1 الى 95\n  مستطيل RANDOM(0,960)، RANDOM(462,720)، RANDOM(12,115)، 1، \"#37244150\"\nنهاية\n\n# ضفاف وأشجار\nمسار \"M0 450 Q170 510 405 562 L0 580Z M960 483 Q810 519 715 525 L960 539Z\"، \"#211d3f\"\nمسار \"M0 524 Q180 673 454 674 L960 575 V720 H0Z\"، \"#12152e\"\nلف i من 1 الى 46\n  احفظ الحالة\n  خلي u = RANDOM(0,960)\n  إزاحة u، 692 - ABS(u - 490) * 0.22\n  تحجيم RANDOM(0.1,0.85) * ABS(u - 490) / 325\n  مسار \"M0 -240 L-23 -154 -12 -160 -39 -93 -21 -101 -55 -20 -6 -28 -6 70 6 70 6 -28 55 -20 21 -101 39 -93 12 -160 23 -154Z\"، \"#12152e\"\n  استعد الحالة\nنهاية", "أول رسمة بالعربية": "لوحة ٦٤٠، ٤٨٠\nخلفية \"#152338\"\nنجمة ٣٢٠، ٢٠٠، ١٣٠، ٦٠، ٥، \"gold\"\nخط النص \"sans-serif\"، ٧٠٠، \"center\"، \"rtl\"\nاكتب \"نجمتي الأولى\" عند ٣٢٠، ٤١٠، \"white\"، ٣٢", "مدارات متحركة": "CANVAS 600, 600\nEVERY FRAME\n  BACKGROUND \"#09122b\"\n  PUSH STYLE\n  TRANSLATE 300, 300\n  ROTATE TIME * 0.2\n  MARCH i FROM 1 TO 36\n    ROTATE TAU / 36\n    DRAW ELLIPSE 90, 0, 144, 54 + 25 * SIN(TIME), HSL(i * 10), 0, 2\n  ENOUGH\n  POP STYLE\nENOUGH", "عدسة تفاعلية باللمس": "CANVAS 640, 480\nEVERY FRAME\n  BACKGROUND \"#151428\"\n  PUSH STYLE\n  TRANSLATE MOUSE.x, MOUSE.y\n  CLIP PATH \"M-105 0 A105 105 0 1 0 105 0 A105 105 0 1 0 -105 0\"\n  ROTATE TIME\n  MARCH i FROM -12 TO 12\n    DRAW LINE -120, i * 10, 120, i * 10, HSL(180 + i * 6), 6\n  ENOUGH\n  POP STYLE\n  DRAW RING MOUSE.x, MOUSE.y, 105, 3, \"white\"\nENOUGH", "وردة هندسية": "لوحة 600، 600\nخلفية \"#102436\"\nإزاحة 300، 300\nدمج \"screen\"\nلف i من 1 الى 24\n  دوران RAD(15)\n  مسار \"M0 0 Q-100 -160 0 -254 Q100 -160 0 0Z\"، \"#188caa44\"\n  منحنى 0، 0، -100، -160، 0، -180، 0، -254، \"#7ef8e7\"، 1\nنهاية"},
-'تحشيش ذكي (عراقي)':`سوي rate(n) = VIBE(n % 3, 0, "أسطورة 🔥", 1, "يمشي الحال", "روح نام 😴")
+'مفردات عراقية':`سوي rate(n) = VIBE(n % 3, 0, "أسطورة 🔥", 1, "يمشي الحال", "روح نام 😴")
 لف i من 1 الى 4 يلا گول "لاعب " + i + ": " + rate(i)
 SQUAD s IS 90, 45, 77, 99, 12
 گول "أقوى 3: " + JOIN(TOP(s))
