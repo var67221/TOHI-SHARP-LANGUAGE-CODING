@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Write TOHI# in English or Arabic. Draw, animate, explore bytecode and export native Linux programs in your browser.">
+<meta name="theme-color" content="#171c26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23171c26'/%3E%3Cpath d='M5 13L20 5L35 13L20 21ZM5 20L20 28L35 20M5 27L20 35L35 27' fill='none' stroke='%2378ead2' stroke-width='3'/%3E%3C/svg%3E">
+<title>TOHI Studio 11 • مرسم البرمجة</title>
+<style>
+:root{
+  box-sizing:border-box;
+  color-scheme:dark;
+  --h:90;
+  --bg:#0b0c0a;
+  --s1:#131411;
+  --s2:#1c1e19;
+  --s3:#262922;
+  --ink:#e8eae2;
+  --dim:#8c9184;
+  --p:hsl(var(--h) 58% 72%);
+  --on:#141a0b;
+  --ok:#a6e3a1;
+  --warn:#f9e2af;
+  --bad:#f38ba8;
+  --mono:"JetBrains Mono",monospace;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg)}
+body{display:flex;flex-direction:column;color:var(--ink);font:15px/1.6 "Roboto Flex","IBM Plex Sans Arabic",sans-serif;overflow:hidden}
+button,summary,input{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto;direction:ltr;min-width:0}
+h1{margin:0;font-size:clamp(16px,3.2vw,22px);font-weight:800;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+.badge{font:600 11px/1 var(--mono);color:var(--on);background:var(--p);padding:5px 9px;border-radius:99px;white-space:nowrap}
+.btn-pill{background:var(--s2);color:var(--ink);border-radius:99px;padding:8px 14px;font-weight:600;font-size:13px;transition:background .15s,transform .1s;white-space:nowrap}
+.btn-pill:hover{background:var(--s3)}
+.btn-pill:active{transform:scale(.97)}
+#run,#exit{background:var(--p);color:var(--on);border-radius:99px;padding:8px 22px;font-weight:700;font-size:14px;transition:opacity .15s,transform .1s;white-space:nowrap}
+#run:hover,#exit:hover{opacity:.9}
+#run:active{transform:scale(.97)}
+#menu{position:relative}
+#menu summary{list-style:none;background:var(--s2);color:var(--ink);border-radius:99px;padding:8px 14px;font-weight:700}
+#menu summary::-webkit-details-marker{display:none}
+#menu div{position:absolute;left:0;top:calc(100% + 6px);z-index:40;width:230px;background:var(--s2);border-radius:18px;padding:6px;box-shadow:0 16px 48px rgba(0,0,0,.6)}
+#menu div button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:right;padding:9px 12px;border-radius:12px;font-size:13px;transition:background .12s}
+#menu div button:hover,.item:hover{background:var(--s1)}
+nav{display:flex;gap:4px;background:var(--s1);border-radius:99px;padding:4px;align-self:flex-end;width:calc(50% - 15px);margin:0 10px 8px;flex-shrink:0}
+nav button{flex:1;border-radius:99px;padding:6px 8px;font-size:13px;font-weight:600;color:var(--dim);transition:background .15s,color .15s;white-space:nowrap}
+nav [aria-pressed=true]{background:var(--p);color:var(--on);font-weight:700}
+nav [data-v=code]{display:none}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px;padding:0 10px 10px}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--s1);border-radius:20px;padding:8px}
+.ed{flex:1;min-height:0;display:flex;direction:ltr;background:var(--bg);border-radius:14px;overflow:hidden}
+.stack{position:relative;flex:1;min-width:0}
+#ln,#hl,#code{margin:0;padding:14px 8px 48px;font:14px/24px var(--mono);white-space:pre;font-variant-ligatures:none}
+#ln{min-width:42px;text-align:right;color:var(--dim);opacity:.45;overflow:hidden;user-select:none}
+#hl,#code{position:absolute;inset:0;width:100%;height:100%;direction:ltr;text-align:left;tab-size:2;border:0}
+#hl{overflow:hidden;pointer-events:none}
+#code{overflow:auto;background:none;color:transparent;caret-color:var(--ink);resize:none;outline:0}
+#code::placeholder{color:var(--dim)}
+#code:placeholder-shown{direction:rtl;text-align:right}
+.k{color:var(--p);font-weight:600}
+.t{color:#f5d08a}
+.n{color:#89dceb}
+.c{color:var(--dim);opacity:.65;font-style:italic}
+.m{color:#cba6f7;font-weight:600}
+.meta-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px 2px;font-size:12px;color:var(--dim);flex-wrap:wrap}
+#vm-pill{font:600 11px/1 var(--mono);color:var(--ok);background:rgba(166,227,161,.12);padding:4px 10px;border-radius:99px}
+[data-p]{display:none;flex:1;min-height:0;width:100%;border:0;border-radius:14px;background:var(--bg);margin:0}
+[data-tab=view] #view,[data-tab=code] #view{display:block}
+[data-tab=vm] #vm-panel{display:flex;flex-direction:column}
+[data-tab=term] #tb{display:flex;flex-direction:column}
+[data-tab=guide] #guide{display:block}
+#vm-panel{overflow:hidden;padding:10px;gap:8px}
+.vm-tabs{display:flex;gap:4px;background:var(--s1);padding:4px;border-radius:99px;flex-shrink:0}
+.vm-tabs button{flex:1;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:600;color:var(--dim)}
+.vm-tabs button[aria-selected=true]{background:var(--s2);color:var(--ink)}
+.opt-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex-shrink:0}
+.opt-card{background:var(--s1);border-radius:12px;padding:8px 10px;text-align:center}
+.opt-card b{display:block;font:700 16px/1.2 var(--mono);color:var(--p)}
+.opt-card span{font-size:11px;color:var(--dim)}
+#out{flex:1;min-height:0;overflow:auto;margin:0;padding:12px;direction:ltr;text-align:left;font:12.5px/1.65 var(--mono);white-space:pre-wrap;background:var(--s1);border-radius:12px;color:#d9dfd0}
+#term{flex:1;min-height:0;overflow:auto;padding:14px;direction:ltr;text-align:left;font:13px/1.7 var(--mono);white-space:pre-wrap}
+#line{display:flex;gap:8px;direction:ltr;padding:10px 14px;border-top:1px solid var(--s2);font-family:var(--mono);color:var(--p);align-items:center}
+#cli{flex:1;min-width:0;font:14px var(--mono);outline:0;color:var(--ink)}
+.e{color:var(--bad)}.s{color:var(--ok)}.w{color:var(--warn)}.d{color:var(--dim)}
+#guide{overflow:auto;padding:12px}
+.guide-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;background:var(--bg);padding-bottom:8px;margin-bottom:4px}
+#q{flex:1;min-width:0;background:var(--s2);border-radius:99px;padding:10px 16px;cursor:text;font-size:14px}
+.copy-pill{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;background:var(--p);color:var(--on);border-radius:99px;padding:10px 16px;font-size:13px;font-weight:700;transition:opacity .15s,transform .1s;white-space:nowrap}
+.copy-pill:hover{opacity:.9}
+.copy-pill:active{transform:scale(.96)}
+.copy-pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.item-row{display:flex;align-items:center;gap:6px;border-radius:12px;transition:background .12s}
+.item-row:hover{background:var(--s1)}
+.item-row .item{flex:1;min-width:0}
+.item-row .item:hover{background:none}
+.item-copy{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:99px;color:var(--dim);background:var(--s2);transition:background .15s,color .15s}
+.item-copy:hover{background:var(--p);color:var(--on)}
+.item-copy svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#guide details{border-bottom:1px solid var(--s2)}
+#guide summary{padding:12px 4px;font-weight:700;color:var(--p);font-size:14px}
+#guide p{margin:4px 8px 12px;color:var(--dim);font-size:13.5px}
+.item{display:block;width:100%;text-align:right;padding:8px 10px;border-radius:12px;transition:background .12s}
+.item code{display:block;direction:ltr;text-align:left;white-space:pre-wrap;font:12.5px/1.7 var(--mono)}
+.item span{color:var(--dim);font-size:12.5px}
+#toast{position:fixed;bottom:72px;inset-inline:16px;margin:auto;width:fit-content;max-width:90%;background:var(--s3);color:var(--ink);border-radius:14px;padding:10px 18px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.55);pointer-events:none;font-size:13px;font-weight:600}
+#toast:empty{display:none}
+#toast.e{color:var(--bad)}
+#toast.s{color:var(--ok)}
+.max{position:fixed;inset:0;z-index:30;border-radius:0}
+#exit{display:none;position:fixed;bottom:16px;left:16px;z-index:35}
+.full #exit{display:block}
+@media(max-width:860px){
+  nav{order:3;width:auto;align-self:stretch;margin:0 10px 8px}
+  nav [data-v=code]{display:block}
+  main{grid-template-columns:minmax(0,1fr)}
+  [data-tab=code] .side,body:not([data-tab=code]) .editor{display:none}
+  .opt-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ln,#hl,#code{font-size:15px}#ln{min-width:32px}
+  .badge{display:none}
+}
+:root{--h:173;--bg:#0e1118;--s1:#171c26;--s2:#222939;--s3:#333d51;--ink:#edf2ff;--dim:#a1afc5;--on:#081b20;--sz:15px;--split:50%;--mono:"DejaVu Sans Mono",monospace}
+:root[data-theme="plum"]{--bg:#180f1d;--s1:#25192c;--s2:#35233f;--s3:#493650;--ink:#f8eafa;--dim:#c7aacf}
+:root[data-theme="paper"]{color-scheme:light;--bg:#fff;--s1:#edf1f6;--s2:#dfe6ed;--s3:#c8d3e2;--ink:#102333;--dim:#4c6175;--on:white;--p:hsl(var(--h) 80% 26%);--ok:#116235;--bad:#ab2940}
+[data-theme=paper] .t{color:#a84f00}[data-theme=paper] .n{color:#1255ba}
+header{height:66px;border-bottom:1px solid var(--s2);background:var(--s1);padding-inline:18px}
+.brand{flex:none;margin:0 0 0 auto;gap:9px}.brand svg{width:34px;color:var(--p)}
+h1{font-size:19px;letter-spacing:1px}h1 span{font-weight:400;color:var(--dim)}
+.badge{background:var(--s2);color:var(--p);padding:6px;border-radius:6px}
+header button,#run,#menu summary,select,dialog button{border-radius:9px;font-weight:600;font-size:14px}
+#menu div{max-height:75vh;overflow:auto}
+#run{display:flex;gap:9px;align-items:center}
+#run:before{content:"";width:0;height:0;border-block:5px solid transparent;border-left:8px solid currentColor}
+.toolbar{display:grid;grid-template-columns:var(--split) 1fr;align-items:center;padding:10px 14px;gap:10px}
+nav,.tools{display:flex;gap:4px;width:auto;align-items:center;background:transparent;margin:0;min-width:0;padding:0}
+nav button,.tools button{padding:8px;border-radius:8px;font-size:14px;color:var(--dim);font-weight:600}
+nav [aria-pressed=true]{color:var(--p);background:var(--s2)}
+.tools button:hover,nav button:hover{background:var(--s2);color:var(--ink)}
+.tools select{max-width:48%;margin-left:auto}
+select,dialog button{background:var(--s2);color:var(--ink);border:none;padding:8px;cursor:pointer}
+main{padding:0 14px 14px;grid-template-columns:calc(var(--split) - 5px) minmax(0,1fr)}
+.pane{padding:0;border:1px solid var(--s2);border-radius:13px;overflow:hidden}
+.ed,[data-p]{border-radius:0}#view:focus{outline:0}
+#ln,#hl,#code{font:var(--sz)/1.75 var(--mono);padding-top:16px;font-variant-ligatures:none}
+#ln{opacity:.75;border-right:1px solid var(--s2);padding-inline:12px}
+#code,#hl{unicode-bidi:plaintext}.k,.m{font-weight:400}.c{opacity:.9;font-style:normal}
+.meta-bar,#stagebar{padding:8px 14px;min-height:40px;border-top:1px solid var(--s2)}
+#stagebar{display:none;align-items:center;gap:12px;font-size:13px;color:var(--dim)}
+:is([data-tab=view],[data-tab=code]) #stagebar{display:flex}
+#pixels{margin-left:auto;font:12px var(--mono);direction:ltr}
+#stagebar button{color:var(--p);font-size:13px}#stagebar button:disabled{opacity:.4;cursor:default}
+#vm-pill{background:transparent;color:var(--p)}
+dialog{width:min(420px,94vw);background:var(--s1);color:var(--ink);border:1px solid var(--s3);border-radius:18px;padding:22px}
+dialog::backdrop{background:#05070ec9}dialog h2{margin:0 0 18px}dialog label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+dialog input{accent-color:var(--p);max-width:45%}dialog button{color:var(--on);background:var(--p);width:100%}
+dialog p{font-size:13px;color:var(--dim)}
+#guide{padding:16px}#guide summary{font-size:16px}.item span,#guide p{font-size:14px}.item code{font-size:14px}
+@media(max-width:860px){
+header{padding:8px;gap:5px;height:56px}.toolbar{display:contents}nav{order:0;margin:6px 8px}.tools{order:0;padding:4px 10px;display:none}
+[data-tab=code] .tools{display:flex}main{grid-template-columns:100%;padding:0 7px 7px}#bench-btn{display:none}
+nav button,.tools button{font-size:13px;padding:7px 3px}
+.brand svg{width:26px}.brand{gap:5px}h1{font-size:15px}header .btn-pill,#run,#menu summary{padding:7px 10px;font-size:13px}
+#ln{padding-inline:6px}#vm-pill{font-size:10px}#pixels{font-size:10px}#stagebar{gap:4px;padding-inline:7px}
+}
+@media(max-width:420px){h1 span{display:none}.brand{gap:3px}header .btn-pill,#run,#menu summary{padding:7px}}
+</style>
+</head>
+<body data-tab="view">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 10 18 2 33 10 18 18Z M3 17 18 25 33 17 M3 24 18 32 33 24"/></svg>
+    <h1>TOHI <span>STUDIO</span></h1><span class="badge">v11</span>
+  </div>
+  <button id="bench-btn" class="btn-pill">قياس الأداء</button>
+  <button class="btn-pill" id="language">EN</button>
+  <button id="settings" class="btn-pill">تخصيص</button>
+  <button id="run" title="Ctrl + Enter">نفّذ</button>
+  <details id="menu">
+    <summary aria-label="المزيد">⋯</summary>
+    <div>
+      <button id="web">تنزيل HTML مستقل</button>
+      <button id="source">حفظ كود TOHI</button>
+      <button onclick="document.getElementById('import').click()">فتح ملف</button>
+      <input id="import" type="file" hidden accept=".txt,.tohi">
+      <button id="restore">استعادة النص السابق</button>
+      <button data-c="stop">أوقف البرنامج</button>
+      <button data-c="check">افحص الكود</button>
+      <button data-c="asm">اعرض الـ Bytecode</button>
+      <button data-c="ast">اعرض شجرة الـ AST</button>
+      <button data-c="opt">تقرير المحسّن</button>
+      <button data-c="export">انسخ HTML مستقل (مع VM)</button>
+      <button data-c="ai">انسخ الدليل للـ AI</button>
+      <button data-c="full">كبّر النتيجة</button>
+      <button data-c="color">بدّل اللون</button>
+      <a href="https://github.com/var67221/tohi" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="https://tohi-82x.pages.dev/tohi-13.zip" target="_blank" rel="noopener noreferrer">تنزيل الاستوديو</a>
+    </div>
+  </details>
+</header>
+<dialog id="prefs"><h2>تخصيص الاستوديو</h2>
+<label>ألوان الواجهة<select id="theme"><option value="night">ليلي</option><option value="plum">بنفسجي</option><option value="paper">ورقي</option></select></label>
+<label>لون التمييز<input id="h" type="range" max="360"></label>
+<label>حجم الخط <output id="scaleLabel"></output><input id="sz" type="range" min="11" max="24"></label>
+<label>عرض المحرر <output id="ratioLabel"></output><input id="split" type="range" min="37" max="63"></label>
+<label>دقة الرسم<select id="quality"><option value="0">حسب الشاشة</option><option value="1">اقتصادية ×1</option><option value="2">عالية ×2</option><option value="3">فائقة ×3</option><option value="4">فائقة ×4</option></select></label>
+<p>تطبَّق الدقة عند التنفيذ التالي. الحد الأقصى ١٦ ميغابكسل و٨١٩٢ بكسل لكل بُعد. يتغير عرض المحرر على الشاشات الواسعة فقط.</p>
+<label>لون للرسم<input type="color" id="pick" value="#ff956e"><button style="width:auto" id="insertColor">إدراج <span id="swatch">#ff956e</span></button></label>
+<form method="dialog"><button>تم</button></form></dialog>
+<div class="toolbar"><div class="tools"><select id="project" aria-label="مشاريع جاهزة"><option value="">المشاريع الجاهزة</option></select>
+<button onclick="document.getElementById('source').click()">حفظ</button>
+<button onclick="exec('check')">فحص</button>
+<button onclick="exec('stop')">إيقاف</button></div>
+<nav>
+  <button data-v="code">الكود</button>
+  <button data-v="view">النتيجة</button>
+  <button data-v="vm">المحرك</button>
+  <button data-v="term">الطرفية</button>
+  <button data-v="guide">الدليل</button>
+</nav></div>
+<main>
+  <section class="pane editor">
+    <div class="ed">
+      <div id="ln" aria-hidden="true"></div>
+      <div class="stack">
+        <pre id="hl" aria-hidden="true"></pre>
+        <textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" aria-label="كود TOHI#" placeholder="اكتب أول أمر بلغة TOHI#، أو اختر مشروع جاهز من الدليل"></textarea>
+      </div>
+    </div>
+    <div class="meta-bar">
+      <small id="stats"></small>
+      <span id="vm-pill">TOHI# 11</span>
+    </div>
+  </section>
+  <section class="pane side">
+    <iframe data-p id="view" sandbox="allow-scripts" title="النتيجة"></iframe>
+    <div id="stagebar"><span id="pixels">TOHI 2D</span><button id="png" disabled>تنزيل PNG</button><button onclick="exec('full')">تكبير ⛶</button></div>
+    <div data-p id="vm-panel">
+      <div class="vm-tabs" role="tablist">
+        <button data-m="asm" aria-selected="true">Bytecode</button>
+        <button data-m="ast" aria-selected="false">AST</button>
+        <button data-m="opt" aria-selected="false">المحسن والذكاء</button>
+        <button data-m="bench" aria-selected="false">مقارنة JS</button>
+      </div>
+      <div class="opt-cards" id="opt-cards">
+        <div class="opt-card"><b id="st-ops">0</b><span>تعليمة Bytecode</span></div>
+        <div class="opt-card"><b id="st-fold">0</b><span>ثوابت مطوية</span></div>
+        <div class="opt-card"><b id="st-dead">0</b><span>كود ميت محذوف</span></div>
+        <div class="opt-card"><b id="st-super">0</b><span>دمج Superinst</span></div>
+      </div>
+      <pre id="out"></pre>
+    </div>
+    <div data-p id="tb">
+      <div id="term" aria-live="polite"></div>
+      <label id="line">tohi&gt;<input id="cli" autocomplete="off" spellcheck="false" aria-label="أمر الطرفية" placeholder="help | bench | asm | ast"></label>
+    </div>
+    <div data-p id="guide">
+      <div class="guide-bar">
+        <input type="search" id="q" placeholder="دوّر على أمر أو ميزة" aria-label="بحث في الدليل">
+        <button id="copy-guide" class="copy-pill" type="button" title="نسخ الدليل الكامل">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"></rect><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"></path></svg>
+          <span>نسخ الدليل</span>
+        </button>
+      </div>
+      <div id="ref"></div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<button id="exit">خروج</button>
+
+<script>
+const $=id=>document.getElementById(id),code=$('code'),term=$('term');
+
+/* =====================================================================
+   REFERENCE GUIDE
+   ===================================================================== */
+const REF=`## الرسم المتقدم • أوامر عربية وإنجليزية
+CANVAS 640, 480|لوحة — العرض والارتفاع بوحدات الرسم
+BACKGROUND "#152338"|خلفية — املأ اللوحة كلها دون تطبيق التحويلات
+INK "gold", "white", 3|حبر — لون التعبئة والخط وسمكه عند حذفها من الأمر
+DRAW CIRCLE 180, 120, 60|دائرة — المركز ثم نصف القطر ثم اللون الاختياري
+DRAW BOX 30, 40, 90, 50|مستطيل — الزاوية ثم العرض والارتفاع واللون الاختياري
+DRAW LINE 20, 20, 150, 90, "cyan", 4|خط — البداية والنهاية ثم اللون والسمك
+DRAW ELLIPSE 180, 120, 80, 34, "gold", 0.4|بيضاوي — نصفا المحورين ثم اللون والدوران وسمك الحد
+DRAW POLYGON 180, 120, 85, 6, "coral"|مضلع — المركز ونصف القطر وعدد الأضلاع ثم اللون والدوران وسمك الحد
+DRAW STAR 180, 120, 90, 40, 5, "gold"|نجمة — نصفا القطر الخارجي والداخلي ثم عدد الرؤوس واللون والدوران وسمك الحد
+DRAW ARC 180, 120, 70, 0, PI, "cyan", 6|قوس — المركز ونصف القطر وزاويتا البداية والنهاية ثم اللون والسمك
+DRAW CURVE 10, 180, 80, 0, 240, 220, 330, 40, "pink", 4|منحنى — منحنى بيزيه من أربع نقاط، الوسطيتان للتحكم
+DRAW PATH "M20 90 Q120 0 220 90 Z", "orange"|مسار — مسار SVG ثم اللون، أضف سمكًا موجبًا لرسم الحد فقط
+CLIP PATH "M0 0 H200 V200 H0 Z"|قص مسار — يحصر الرسم التالي داخل المسار حتى استرجاع الحالة
+PUSH STYLE|احفظ الحالة — يحفظ التحويل والحبر والخط والقص والشفافية
+POP STYLE|استعد الحالة — يستعيد آخر حالة محفوظة
+TRANSLATE 180, 120|إزاحة — انقل نقطة الأصل
+ROTATE RAD(30)|دوران — دوران بالراديان حول الأصل
+SCALE 1.2, 1|تحجيم — تكبير أفقي وعمودي، قيمة واحدة للمحورين
+OPACITY 0.6|شفافية — صفر شفاف وواحد معتم
+BLEND "screen"|دمج — مزج الألوان، استخدم source-over للعودة
+DASH 8, 4|تقطيع — أطوال الخطوط والفجوات، اكتب DASH وحدها للإلغاء
+FONT "sans-serif", 700, "center", "rtl"|خط النص — العائلة والوزن والمحاذاة والاتجاه قبل WRITE
+SEED 42|بذرة — كرر نفس تسلسل RANDOM في كل تشغيل
+DRAW ROUND BOX 10, 10, 120, 90, 12, "red"|مستطيل ناعم — مستطيل بزوايا مدورة
+DRAW RING 120, 100, 60, 4, "gold"|حلقة — حلقة
+GLOW "cyan", 8|توهج — استخدم GLOW OFF للإلغاء
+## ألوان ودوال وحركة
+BACKGROUND LINEAR(0, 0, 0, HEIGHT, "#142747", "#e97573", "#ffdb95")|تدرج خطي من نقطة إلى أخرى بلونين أو أكثر
+DRAW CIRCLE 150, 120, 80, RADIAL(150, 120, 80, "gold", "red")|تدرج شعاعي من المركز حتى نصف القطر
+INK MIX("#20aadd", "#ff8080", 0.5)|امزج لونين سداسيين بنسبة من صفر إلى واحد
+INK RGBA(255, 90, 60, 0.4)|الأحمر والأخضر والأزرق من ٠ إلى ٢٥٥ ثم الشفافية
+ROTATE RAD(45)|تحويل الدرجات إلى راديان، الدورة الكاملة TAU
+اطبع DEG(PI)|تحويل الراديان إلى درجات
+اطبع SMOOTH(0, 10, 4)|انتقال ناعم بين حدين مختلفين
+اطبع WRAP(-1, 360)|التفاف دوري يُرجع 359
+## اكتب بالعربية
+لوحة ٦٤٠، ٤٨٠|الأرقام والفاصلة العشرية وعلامتا × و÷ مدعومة خارج النصوص
+خلي لون = "gold"|تعريف متغير
+دائرة ٣٢٠، ٢٤٠، ٨٠، لون|استبدل اسم الأمر الإنجليزي بالاسم العربي في أول السطر
+اكتب "أهلاً" عند ١٠٠، ١٢٠، "white"، ٢٤|نص ثم الموقع واللون والحجم
+كل إطار|ابدأ حلقة متحركة وأغلقها بكلمة نهاية
+امسح اللوحة|امسح البكسلات داخل منطقة القص الحالية
+لف i من 1 الى 10|تكرار بعدّاد
+نهاية|إغلاق كتلة
+## 1. معمارية TOHI# 11 وقواعد الكتابة (اقرأها أولاً)
+NOTE one-command|كل أمر بسطر مستقل. الكلمات المفتاحية UPPERCASE، التعليقات تبدأ بـ NOTE أو # أو //
+ENOUGH|يغلق أي بلوك مفتوح (IF YOU DARE, MARCH, DO IT AGAIN, AS LONG AS, FOR EACH, TEACH, MEMO TEACH, BLUEPRINT, SKILL, TRY, CHOOSE, EVERY, MEANWHILE, WHEN)
+THEN|اختصار سطر واحد يغلق البلوكات تلقائياً: IF YOU DARE x > 5 THEN SCREAM "كبير"
+YES SIR / NO SIR / NULL|true / false / null
+AND / OR / NOT|&& / || / ! (كذلك الرموز القياسية مدعومة)
+IS / IS NOT / IS BIGGER THAN / IS SMALLER THAN|== / != / > / < (وكذلك IS AT LEAST >= و IS AT MOST <=)
+## 2. المتغيرات، الثوابت، القوائم، الشبكات والكائنات
+REMEMBER x IS 5|متغير جديد (يدعم عدة متغيرات بسطر: REMEMBER a IS 1, b IS 2)
+SWEAR MAX_HP IS 100|ثابت لا يتغير (تعديله يرمي ERROR 003)
+NOW x IS x + 1|تعديل قيمة متغير أو خاصية أو مصفوفة
+x += 5|تعديل مباشر: = += -= *= /= %=
+SQUAD list IS 1, 2, 3|قائمة جديدة (0-based indexing: list[0])
+RECRUIT v INTO list / DISMISS list|إضافة / حذف آخر عنصر
+RECORD hero IS name: "علي", hp: 100|سجل / كائن بيانات
+GRID board IS 3 BY 3 WITH 0|شبكة ثنائية الأبعاد board[r][c]
+ROLL x FROM 1 TO 6|رقم عشوائي صحيح بين حدين
+DRAFT big FROM list AS x WHERE x > 5|فلترة قائمة (filter)
+DRILL dbl FROM list AS x TO x * 2|تحويل عناصر قائمة (map)
+RANK sorted FROM list AS x BY x.age|ترتيب حسب مفتاح (sortBy)
+BEST item FROM list AS x BY x.score|أعلى عنصر (و WORST أقل عنصر)
+OUTSMART move FOR board DEPTH 9 USING moves, play, judge|عقل خصم Minimax مدمج داخل الـ VM
+## 3. التحكم والتكرار والأخطاء
+IF YOU DARE cond / ELSE IF YOU DARE cond / ELSE FINE / ENOUGH|شروط متفرعة، وتنكتب كل فرع بسطر: IF a THEN x ثم ELSE IF b THEN y ثم ELSE z
+اذا، لو اذا، لو لا، بس، يلا، گول، خلي، كرر، لف، سوي، رجع|كلمات عراقية
+VIBE, TOP, MEDIAN, FREQ, PRIMES, ROAST|دوال قوية بسطر واحد
+MARCH i FROM 1 TO 10 STEP 2|عدّاد بحلقات تصاعدية أو تنازلية
+DO IT AGAIN 5 TIMES|تكرار بعدد مرات
+AS LONG AS cond|حلقة while
+FOR EACH SOLDIER x IN list|حلقة على عناصر قائمة
+FOR EACH CELL r, c IN 3 BY 3|حلقة مزدوجة على كل خلايا شبكة
+CHOOSE val / CASE 1, 2 / CASE ELSE / ENOUGH|اختيار متعدد (switch)
+RETREAT / KEEP MARCHING|break / continue
+TRY YOUR LUCK / IF IT EXPLODES err / NO MATTER WHAT / ENOUGH|معالجة أخطاء مع Stack Trace حقيقي
+INSPECT x IS AT LEAST 0 OTHERWISE "قيمة غير صالحة"|تأكيد شرط (assertion)
+EXPLODE "رسالة خطأ"|رمي خطأ مخصص
+## 4. الدوال، الذكاء، والبرمجة الكائنية (OOP)
+TEACH name(a, b) / GIVE ME BACK val / ENOUGH|دالة داخل الـ VM (يدعم Tail-Call Optimization O(1) ستاك تلقائياً!)
+TEACH double(x) = x * 2|دالة بسطر واحد بلا ENOUGH
+MEMO TEACH fib(n)|دالة ذاتية التذكر (Auto-Memoization) — تحسب fib(45) بـ ~1ms بدل تجميد JS!
+DO name(1, 2)|استدعاء دالة
+BLUEPRINT Soldier(name, hp) / SKILL hit(power) / ENOUGH|مخطط كائنات مع أساليب حقيقية و ME مربوطة تلقائياً بالكائن الحالي
+## 5. بناء التطبيقات والواجهات (UI Components)
+UI CLEAR|مسح عناصر الواجهة للرسم من جديد (مثالي لتحديث التطبيقات التفاعلية)
+MAKE TITLE "عنوان" / MAKE TEXT "فقرة"|عناصر نصية
+MAKE BUTTON "اضغطني" DOES myFn|زر يشغل دالة داخل الـ VM عند النقر
+UI CARD "عنوان الكرت", "محتوى الكرت"|كرت Matte جاهز
+UI BADGE "جديد" COLOR "#c3e59a"|شارة pill ملونة
+UI PROGRESS 65 OF 100|شريط تقدم متحرك
+UI INPUT username PLACEHOLDER "اكتب اسمك"|حقل نص مربوط تلقائياً بالمتغير username
+UI SLIDER volume FROM 0 TO 100 VALUE 50|شريط تمرير مربوط بالمتغير volume
+UI TOGGLE dark LABEL "الوضع الليلي" VALUE YES SIR|مفتاح تشغيل مربوط بالمتغير dark
+UI ROW "العنصر 1", "العنصر 2"|صف أفقي مرن
+PAINT BACKGROUND "#0b0c0a" / PAINT TEXT "#e8eae2"|ألوان الصفحة
+STYLE "button" "border-radius:99px"|أي قاعدة CSS مخصصة
+SAVE val AS "key" / LOAD x FROM "key" OTHERWISE 0 / DELETE SAVE "key"|تخزين دائم في localStorage
+## 6. الرسم، الأنميشن، الجسيمات، والصوت
+CANVAS 600, 400 / CANVAS FULL|إنشاء لوحة رسم 2D
+INK "gold", "black", 3|تحديد لون التعبئة والحدود وسمك الخط
+GLOW "cyan", 16 / GLOW OFF|توهج خفيف
+DRAW BOX x, y, w, h, "color"|مستطيل
+DRAW ROUND BOX x, y, w, h, radius, "color"|مستطيل بحواف دائرية
+DRAW CIRCLE x, y, r, "color"|دائرة
+DRAW RING x, y, r, width, "color"|حلقة مفرغة
+DRAW LINE x1, y1, x2, y2, "color"|خط
+WRITE "نقاط: " + score AT 10, 24, "#fff", 18|نص على اللوحة
+WIPE CANVAS / SMOKE SCREEN 0.2|مسح كامل / أثر حركة ناعم
+CAMERA x, y, zoom / RESET CAMERA|تحريك وتقريب كاميرا 2D
+TWEEN obj prop TO target IN seconds EASE EASE|أنميشن ناعم لأي خاصية (LINEAR | EASE | BOUNCE | ELASTIC)
+PARTICLES x, y COUNT 28 COLOR "#f9e2af"|انفجار جزيئات فوري (شرار، احتفال، مؤثرات)
+SOUND "coin"|مؤثرات صوتية مدمجة بلا ملفات: "coin" | "laser" | "jump" | "boom" | "win" | "click"
+BEEP 440, 0.1|توليد موجة صوتية بتردد ومدة مخصصة
+## 7. محرك الألعاب والفيزياء (2D & 3D)
+SPRITE hero AT 180, 120 SIZE 28, 28 COLOR "#f38ba8"|إنشاء كائن لعبة كامل (x, y, vx, vy, w, h, r, c, hp, alive, angle)
+APPLY GRAVITY hero 0.45 / MOVE_OBJ hero / BOUNCE hero|جاذبية، حركة بالسرعة، وارتداد من الحواف
+COLLIDE(a, b)|فحص تصادم دقيق (AABB للمربعات أو دائري)
+DEPLOY 60 TROOPS AS army / CHARGE army / PARADE army|جيش كرات متحركة جاهزة
+OBEY MY ARROWS hero AT 5 / HUNT cop hero AT 2|تحكم بالأسهم / مطاردة ذكية
+YEET coin / KABOOM coin / PANIC|نقل عشوائي / انفجار / اهتزاز شاشة
+BRAG "النقاط: " + score / GAME OVER BABY "انتهت"|عداد علوي ثابت / إعلان نهاية اللعبة
+EVERY FRAME / EVERY 2 SECONDS / MEANWHILE|حلقة بمعدل تحديث الشاشة / مؤقت / مهام متوازية (VM Fibers)
+WHEN KEY "ArrowLeft" / WHEN TAP x, y|أحداث كيبورد ولمس
+SEND SIGNAL "hit" WITH 10 / WHEN SIGNAL "hit" WITH dmg|نظام أحداث وإشارات (Pub/Sub)
+SLEEP 1 / WAIT UNTIL cond / ASK name "سؤال" / CEASE FIRE|تحكم بالزمن والإدخال وإيقاف المؤقتات
+MOUSE.x / MOUSE.y / MOUSE.down / HELD("ArrowRight") / TIME / DT / WIDTH / HEIGHT|متغيرات بيئية حية
+STAGE 3D / SPAWN box AS hero COLOR "tomato" AT 0, 1, 0 / DANCE MONKEY hero|مشهد 3D متكامل (box, ball, floor, cylinder, cone, torus)
+## 8. دوال المكتبة القياسية (Built-in Functions)
+ABS, ROUND, FLOOR, CEIL, MIN, MAX, SQRT, POW, SIGN, CLAMP, PI|رياضيات أساسية
+SIN, COS, TAN, ATAN2, DIST, LERP, MAP, RANDOM, HSL|مثلثات، حركة، ألوان، وعشوائية
+EASE_IN(t), EASE_OUT(t), EASE_IO(t), BOUNCE_EASE(t), SPRING(cur,tgt,vel,k,d,dt)|منحنيات حركة وفيزياء زنبرك (Spring)
+LENGTH, COUNT, SUM, AVG, PICK, SORT, REVERSE, JOIN, HAS, UNIQUE, SHUFFLE, FIRST, LAST, RANGE, CHANGED|دوال القوائم
+SHOUT, WHISPER, TRIM, REPLACE, SUBSTR, CONTAINS, SPLIT, PAD, NUM, TEXT, FORMAT_NUM|دوال النصوص والتنسيق
+KEYS, JSON_PARSE, JSON_STR, CLOCK, NOW_MS|كائنات و JSON وزمن
+## 9. أوامر الطرفية (CLI)
+help / run / bench / asm / ast / opt / check / stop / export / ai / full / color / save / open / rm / ls / undo / clear / ver|أدوات التطوير والفحص داخل المحرر`;
+
+const AI=()=>`# TOHI# 11 — AI Specification & Language Reference
+> Reference for writing TOHI# programs.
+
+## Execution Architecture (NOT JavaScript transpilation!)
+TOHI# 11 runs on its own 4-stage pipeline:
+  Source -> Lexer -> Recursive-Descent Parser (AST) -> Optimizer (Constant Folding, Dead Code Elimination, Peephole Superinstructions) -> Stack Bytecode VM (Cooperative Fibers, O(1) Tail-Call Optimization, Auto-Memoization).
+
+## Critical Syntax Rules for AI Code Generation
+1. One statement per line. Core keywords are UPPERCASE.
+2. Blocks opened by \`IF YOU DARE\`, \`MARCH\`, \`DO IT AGAIN\`, \`AS LONG AS\`, \`FOR EACH SOLDIER\`, \`FOR EACH CELL\`, \`TEACH\`, \`MEMO TEACH\`, \`BLUEPRINT\`, \`SKILL\`, \`TRY YOUR LUCK\`, \`CHOOSE\`, \`EVERY\`, \`MEANWHILE\`, \`WHEN KEY\`, \`WHEN TAP\`, \`WHEN SIGNAL\` MUST close with \`ENOUGH\`.
+3. Single-line shortcut: \`THEN\` auto-closes blocks on that line: \`IF YOU DARE x > 0 THEN SCREAM x\`.
+4. Single-line function: \`TEACH add(a, b) = a + b\` (no \`ENOUGH\`).
+5. Equality & booleans: \`IS\` (\`==\`), \`IS NOT\` (\`!=\`), \`IS BIGGER THAN\` (\`>\`), \`IS SMALLER THAN\` (\`<\`), \`IS AT LEAST\` (\`>=\`), \`IS AT MOST\` (\`<=\`), \`AND\`, \`OR\`, \`NOT\`, \`YES SIR\` (\`true\`), \`NO SIR\` (\`false\`), \`NULL\`. Standard operators \`== != < <= > >= && || ! + - * / % **\` also work.
+6. Arrays are 0-indexed (\`list[0]\`). Use \`REMEMBER x IS val\` to declare, \`NOW x IS val\` or \`x = val\` to update.
+7. Prefer \`MEMO TEACH\` for recursive DP/combinatorics (auto-caches results). Prefer tail recursion in \`TEACH\` for deep loops (executes in O(1) stack space).
+8. Inside \`BLUEPRINT\`/\`SKILL\`, \`ME\` refers to the current object instance automatically.
+9. Inside \`EVERY FRAME\`, use \`DT\` (seconds since last frame) for smooth motion. Keep UI updates clean using \`UI CLEAR\` before re-rendering declarative screens.
+10. Do NOT emit JavaScript \`function\`, \`let\`, \`const\`, \`var\`, \`if (...){}\`, or \`console.log\`. Emit pure TOHI# 11 syntax only.
+
+## Canonical Patterns
+
+### Pattern A: Interactive App (State + Controls + Re-render + Persistence)
+\`\`\`tohi
+LOAD count FROM "counter" OTHERWISE 0
+TEACH addOne()
+  PROMOTE count BY 1
+  SAVE count AS "counter"
+  DO render()
+ENOUGH
+TEACH render()
+  UI CLEAR
+  MAKE TITLE "تطبيق العدّاد"
+  UI CARD "القيمة الحالية", "العدد هو: " + count
+  UI PROGRESS count OF 20
+  MAKE BUTTON "زيادة +1" DOES addOne
+ENOUGH
+DO render()
+\`\`\`
+
+### Pattern B: 2D Game Loop (Sprites + Physics + Input + Particles + Audio)
+\`\`\`tohi
+CANVAS 420, 320
+SPRITE player AT 190, 260 SIZE 34, 20 COLOR "#c3e59a"
+SPRITE coin AT 120, 40 SIZE 18, 18 COLOR "#f9e2af"
+REMEMBER score IS 0
+EVERY FRAME
+  SMOKE SCREEN 0.35
+  IF YOU DARE HELD("ArrowLeft") THEN DEMOTE player.x BY 260 * DT
+  IF YOU DARE HELD("ArrowRight") THEN PROMOTE player.x BY 260 * DT
+  DO BOUNCE(player)
+  PROMOTE coin.y BY 150 * DT
+  IF YOU DARE COLLIDE(player, coin)
+    PROMOTE score BY 1
+    PARTICLES coin.x, coin.y COUNT 20 COLOR "#f9e2af"
+    SOUND "coin"
+    NOW coin.y IS 0
+    NOW coin.x IS RANDOM(20, 380)
+  ENOUGH
+  DRAW ROUND BOX player.x, player.y, player.w, player.h, 8, player.c
+  DRAW CIRCLE coin.x + 9, coin.y + 9, 9, coin.c
+  BRAG "النقاط: " + score
+ENOUGH
+\`\`\`
+
+### Pattern C: Smooth Animation (Tween + Rings + Easing)
+\`\`\`tohi
+CANVAS 420, 280
+RECORD orb IS x: 60, y: 140, r: 22
+DO TWEEN orb x TO 360 IN 1.4 EASE BOUNCE
+EVERY FRAME
+  SMOKE SCREEN 0.2
+  DRAW RING orb.x, orb.y, orb.r + 8, 2, "#89dceb"
+  DRAW CIRCLE orb.x, orb.y, orb.r, "#c3e59a"
+ENOUGH
+\`\`\`
+
+### Pattern D: Smart Algorithm (MEMO TEACH + TCO)
+\`\`\`tohi
+MEMO TEACH fib(n)
+  IF YOU DARE n IS AT MOST 1 THEN GIVE ME BACK n
+  GIVE ME BACK fib(n - 1) + fib(n - 2)
+ENOUGH
+SCREAM "fib(45) = " + fib(45)
+\`\`\`
+
+## Full Command Reference
+${REF}`;
+
+/* =====================================================================
+   STAGE 1: LEXER (TOKENIZER)
+   Built from scratch — emits typed tokens with exact line & column
+   ===================================================================== */
+/*@tohi-engine*/
+/* =====================================================================
+   STANDALONE RUNTIME PAGE (SHIPS ONLY BYTECODE + TOHI VM — NO USER JS!)
+   ===================================================================== */
+/*@web-host*/
+function buildStandalonePage(bundle,db={}){
+  return makeWebPage(bundle,db,Number(store.get('quality',2)),TOHI_ENGINE_SOURCE)
+}
+
+/* =====================================================================
+   IDE STATE, INSPECTOR & LIVE BENCHMARK ("تحدّى JS")
+   ===================================================================== */
+const store={
+  get(k,d){try{return JSON.parse(localStorage.getItem('tohi9_'+k))??d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('tohi9_'+k,JSON.stringify(v))}catch(e){}}
+};
+let files=store.get('files',{}), hist=store.get('hist',[]), hIdx=hist.length;
+let lastSource=null,lastBundle=null, vmViewMode='asm';
+
+function say(t,c){
+  const d=document.createElement('div');
+  d.textContent=t; d.dir='auto'; d.style.whiteSpace='pre-wrap';
+  if(c) d.className=c;
+  term.append(d);
+  if(term.children.length>500) term.firstChild.remove();
+  term.scrollTop=1e9;
+  if(c==='e'&&document.body.dataset.tab!=='term') toast(t,'e');
+}
+let tt;
+function toast(t,c=''){
+  const e=$('toast'); e.textContent=t; e.className=c;
+  clearTimeout(tt); tt=setTimeout(()=>e.textContent='',3600);
+}
+function tab(v){
+  document.body.dataset.tab=v;
+  if(v==='vm'&&lastBundle&&vmViewMode!=='bench')updateInspector(lastBundle);
+  if(v==='code')requestAnimationFrame(sync);
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(v==='code'&&innerWidth>860?'view':v)));
+}
+
+function updateInspector(bundle, mode=vmViewMode){
+  vmViewMode=mode;
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===mode));
+  if(bundle){
+    $('st-ops').textContent=bundle.stats.optOps;
+    $('st-fold').textContent=bundle.stats.folded;
+    $('st-dead').textContent=bundle.stats.dead;
+    $('st-super').textContent=bundle.stats.superinst;
+  }
+  if(mode==='asm'){
+    $('out').textContent = bundle ? TOHI.disassemble(bundle) : (EN?'Run or check your program to generate bytecode.':'اضغط "نفّذ" أو "افحص" لتوليد الـ Bytecode.');
+  } else if(mode==='ast'){
+    $('out').textContent = bundle ? JSON.stringify(bundle.ast, null, 2) : (EN?'No syntax tree yet.':'لا توجد شجرة AST بعد.');
+  } else if(mode==='opt'){
+    if(!bundle){ $('out').textContent=(EN?'No build report yet.':'لا يوجد تقرير محسّن بعد.'); return; }
+    const s=bundle.stats;
+    const saved=s.rawOps?Math.round((1-s.optOps/s.rawOps)*100):0;
+    $('out').textContent = EN?[`Raw instructions: ${s.rawOps}`,`Optimized: ${s.optOps} (${saved}% saved)`,`Folded constants: ${s.folded}`,`Removed branches: ${s.dead}`,`Fused operations: ${s.superinst}`,`Tail calls: ${s.tcoCalls}`,`Functions: ${bundle.functions.length}`].join('\n'):[
+      '=== تقرير محسّن TOHI# 11 ===',
+      `تعليمات قبل الدمج: ${s.rawOps}`,
+      `تعليمات بعد الدمج: ${s.optOps}  (توفير ${saved}%)`,
+      `ثوابت تم طيها وقت الترجمة (Constant Folding): ${s.folded}`,
+      `فروع وكود ميت تم حذفه (Dead Code Elimination): ${s.dead}`,
+      `عمليات مدمجة (Superinstructions): ${s.superinst}`,
+      `نداءات ذيلية محسّنة O(1) ستاك (Tail-Call Opt): ${s.tcoCalls}`,
+      `عدد الدوال/الـ Fibers المجمّعة: ${bundle.functions.length}`,
+    ].join('\n');
+  }
+}
+
+function compileOnly(src=code.value){
+  try{
+    if(lastBundle&&src===lastSource){if(document.body.dataset.tab==='vm')updateInspector(lastBundle);return lastBundle}
+    const ast=TOHI.parseProgram(src);
+    const bundle=TOHI.compileBytecode(ast);
+    lastBundle=bundle;lastSource=src;
+    if(document.body.dataset.tab==='vm')updateInspector(bundle);
+    return bundle;
+  }catch(e){
+    say(diagnostic(e),'e');
+    const k=String(e).match(/سطر (\d+)/);
+    if(k && src===code.value){
+      const L=src.split('\n'), ln=Number(k[1]);
+      const a=L.slice(0,ln-1).join('\n').length+(ln>1?1:0);
+      tab('code'); code.focus(); code.setSelectionRange(a, a+(L[ln-1]||'').length);
+    }
+    return null;
+  }
+}
+
+function run(src=code.value){
+  const start=performance.now(), cached=src===lastSource;const bundle=compileOnly(src);
+  if(!bundle) return;
+  $('vm-pill').textContent=cached?(EN?'Cached build':'تجميع محفوظ'):(EN?'Build ':'تجميع ')+(performance.now()-start).toFixed(1)+' ms';
+  const page=buildStandalonePage(bundle, store.get('db',{}));
+  tab('view');
+  say(EN?`Built ${bundle.stats.optOps} instructions. Running…`:`> تم تجميع ${bundle.stats.optOps} تعليمة Bytecode — جاري التنفيذ داخل TOHI VM...`,'d');
+  $('png').disabled=true;$('pixels').textContent='TOHI 2D';$('view').srcdoc=page;
+  $('view').focus();
+}
+
+function runBenchmark(){
+  tab('vm');
+  vmViewMode='bench';
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m==='bench'));
+  const lines=['=== تحدّي الأداء والذكاء: TOHI# 11 VM ضد JavaScript ===\n'];
+
+  // 1) Tail-Call Optimization: depth 50,000
+  const tcoSrc=`TEACH sumDown(n, acc)
+  IF YOU DARE n IS 0 THEN GIVE ME BACK acc
+  GIVE ME BACK sumDown(n - 1, acc + n)
+ENOUGH`;
+  const tcoB=TOHI.compileBytecode(TOHI.parseProgram(tcoSrc));
+  const tcoVm=TOHI.createTohiVM(tcoB,{});
+  tcoVm.runSync();
+  const t0=performance.now();const tcoVal=tcoVm.callSync(tcoVm.globals.sumDown,[50000,0]);
+  const t1=performance.now();
+
+  let jsTcoRes='';
+  try{
+    const jsSum=(n,acc)=>n===0?acc:jsSum(n-1,acc+n);
+    jsTcoRes='نجح: '+jsSum(50000,0);
+  }catch(err){
+    jsTcoRes='انفجر الستاك! ('+err.name+': '+err.message+')';
+  }
+  lines.push('1) استدعاء ذيلي عميق (50,000 مستوى):');
+  lines.push(`   TOHI# 11 VM (TCO O(1) ستاك): نجح! النتيجة = ${tcoVal}  (${(t1-t0).toFixed(2)} ms)`);
+  lines.push(`   JavaScript (V8/المتصفح):      ${jsTcoRes}\n`);
+
+  // 2) Auto-Memoization: Fibonacci(40)
+  const fibSrc=`MEMO TEACH fib(n)
+  IF YOU DARE n IS AT MOST 1 THEN GIVE ME BACK n
+  GIVE ME BACK fib(n - 1) + fib(n - 2)
+ENOUGH`;
+
+  const fibB=TOHI.compileBytecode(TOHI.parseProgram(fibSrc));
+  const fibVm=TOHI.createTohiVM(fibB,{});
+  fibVm.runSync();
+  const f0=performance.now();const fibVal=fibVm.callSync(fibVm.globals.fib,[42]);
+  const f1=performance.now();
+
+  // Compare with naive JS on n=34 (so browser doesn't freeze)
+  const j0=performance.now();
+  const cache=new Map();const jsFib=n=>{if(n<=1)return n;if(!cache.has(n))cache.set(n,jsFib(n-1)+jsFib(n-2));return cache.get(n)};
+  const jVal=jsFib(42);
+  const j1=performance.now();
+
+  lines.push('2) فيبوناتشي بالذكاء (تخزين مؤقت في المحركين):');
+  lines.push(`   TOHI# 11 VM (fib(42)): نجح بـ ${(f1-f0).toFixed(2)} ms  -> ${fibVal}`);
+  lines.push(`   JavaScript   (fib(42)): استغرق ${(j1-j0).toFixed(2)} ms -> ${jVal}  \n`);
+
+  // 3) Constant Folding & Superinstructions
+  const cfSrc=`REMEMBER x IS (10 + 20) * (5 + 3) + 100 / 4
+IF YOU DARE NO SIR
+  SCREAM "كود ميت"
+ENOUGH
+MARCH i FROM 1 TO 1000
+  NOW x IS x + 1
+ENOUGH`;
+  const cfB=TOHI.compileBytecode(TOHI.parseProgram(cfSrc));
+  lines.push('3) المحسّن الذكي (Compile-time Optimization):');
+  lines.push(`   قبل الدمج: ${cfB.stats.rawOps} تعليمة -> بعد الدمج: ${cfB.stats.optOps} تعليمة`);
+  lines.push(`   ثوابت مطوية: ${cfB.stats.folded} | كود ميت محذوف: ${cfB.stats.dead} | Superinstructions: ${cfB.stats.superinst}\n`);
+  lines.push('الأزمنة لتشغيل واحد على هذا الجهاز بعد التجميع. تختلف بحسب المتصفح وحِمل الجهاز.');
+  const out=EN?['TOHI web VM · single run','Tail recursion (50,000): '+tcoVal+' in '+(t1-t0).toFixed(2)+' ms','JavaScript recursion: '+(jsTcoRes.includes('RangeError')?'stack limit':'completed'),'Memoized Fibonacci (42)','TOHI: '+fibVal+' in '+(f1-f0).toFixed(2)+' ms','JavaScript: '+jVal+' in '+(j1-j0).toFixed(2)+' ms','Timings depend on hardware and browser load.'].join('\n'):lines.join('\n');
+  $('out').textContent=out;
+  say((EN?'Benchmark complete':'اكتمل تحدّي الأداء ضد JavaScript!'),'s');
+}
+
+function copy(t){
+  const done=()=>{toast((EN?'Copied':'تم النسخ بنجاح'),'s')};
+  const fail=()=>{
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.append(ta); ta.select(); const ok=document.execCommand('copy'); ta.remove();if(!ok)throw Error('clipboard');
+      done();
+    }catch(e){
+      $('out').textContent=t; tab('vm');
+      say((EN?'Select and copy the text manually.':'تعذّر النسخ التلقائي، حدد النص وانسخه.'),'e');
+    }
+  };
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(done,fail); else fail();
+}
+
+function setCode(v){code.value=v;store.set('code',v);paint()}
+const has=(o,k)=>Object.hasOwn(o,k);
+
+const CMD={
+  help:['قائمة الأوامر',()=>say(Object.entries(CMD).map(([k,v])=>k.padEnd(9)+v[0]).join('\n'))],
+  run:['نفّذ داخل TOHI VM',()=>run()],
+  bench:['تحدّي الأداء ضد JS',()=>runBenchmark()],
+  asm:['اعرض الـ Bytecode',()=>{if(compileOnly()){tab('vm');updateInspector(lastBundle,'asm')}}],
+  ast:['اعرض شجرة الـ AST',()=>{if(compileOnly()){tab('vm');updateInspector(lastBundle,'ast')}}],
+  opt:['تقرير المحسّن',()=>{if(compileOnly()){tab('vm');updateInspector(lastBundle,'opt')}}],
+  stop:['أوقف البرنامج',()=>{$('png').disabled=true;$('pixels').textContent='TOHI 2D';$('view').srcdoc='';say((EN?'Stopped.':'توقف.'),'d')}],
+  check:['افحص بدون تنفيذ',()=>{if(compileOnly())say((EN?'Code check passed.':'الـ Lexer والـ AST والـ Bytecode كلها سليمة.'),'s')}],
+  export:['انسخ HTML مستقل (مع VM)',()=>{const b=compileOnly();if(b)copy(buildStandalonePage(b,{}))}],
+  ai:['انسخ الدليل للـ AI',()=>copy(AI())],
+  full:['تكبير شاشة النتيجة',()=>{tab('view');full(true)}],
+  color:['بدّل لون الثيم',()=>{const c=[90,155,210,275,28],i=c.indexOf(store.get('hue',90));exec('theme '+c[(i+1)%c.length])}],
+  theme:['theme 0-360',a=>{const c=Number(a);if(!Number.isFinite(c))return say((EN?'Choose a number from 0 to 360':'انطيني رقم 0-360'),'e');document.documentElement.style.setProperty('--h',c);store.set('hue',c)}],
+  save:['save اسم',a=>{if(!a)return say((EN?'Enter a name.':'ناقصك اسم.'),'e');files={...files,[a]:code.value};store.set('files',files);say((EN?'Saved ':'انحفظ ')+a,'s')}],
+  open:['open اسم',a=>{if(has(files,a)){setCode(files[a]);say((EN?'Opened ':'انفتح ')+a,'s')}else say((EN?'File not found.':'ماكو ملف بهالاسم.'),'e')}],
+  rm:['rm اسم',a=>{if(!has(files,a))return say((EN?'File not found.':'ماكو ملف بهالاسم.'),'e');delete files[a];store.set('files',files);say((EN?'Deleted ':'انحذف ')+a)}],
+  ls:['ملفاتك المحفوظة',()=>say(Object.keys(files).join('  ')||(EN?'No saved files':'ماكو ملفات'))],
+  undo:['رجّع الكود السابق',()=>setCode(store.get('backup',code.value))],
+  clear:['امسح الطرفية',()=>term.replaceChildren()],
+  ver:['الإصدار',()=>say('TOHI# 11 — Native Bytecode VM (No JS Transpilation)')],
+};
+
+function exec(line){
+  const [c,a]=line.split(/\s+/);
+  if(has(CMD,c)) CMD[c][1](a);
+  else run(line);
+}
+
+$('cli').onkeydown=e=>{
+  const i=e.target;
+  if(e.key==='ArrowUp'){e.preventDefault();if(hIdx>0)i.value=hist[--hIdx]}
+  else if(e.key==='ArrowDown'){e.preventDefault();hIdx=Math.min(hIdx+1,hist.length);i.value=hist[hIdx]||''}
+  else if(e.key==='Tab'&&i.value){
+    const m=Object.keys(CMD).filter(k=>k.startsWith(i.value));
+    if(m.length){e.preventDefault();if(m.length===1)i.value=m[0]+' ';else say(m.join('  '),'d')}
+  } else if(e.key==='Enter'&&i.value.trim()){
+    const v=i.value.trim(); i.value='';
+    hist=[...hist,v].slice(-50); hIdx=hist.length; store.set('hist',hist);
+    say('tohi> '+v,'d');
+    v.split('&&').forEach(x=>x.trim()&&exec(x.trim()));
+  }
+};
+
+/* Syntax Highlighting */
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const color=src=>src.split(/(استعد الحالة|احفظ الحالة|مستطيل ناعم|امسح اللوحة|قص مسار|خط النص|كل إطار|مستطيل|بيضاوي|شفافية|خلفية|دائرة|منحنى|إزاحة|دوران|تحجيم|تقطيع|نهاية|لوحة|مضلع|نجمة|مسار|بذرة|حلقة|توهج|اكتب|اطبع|حبر|قوس|دمج|خط|خلي|لف|من|الى|عند|[٠-٩]+|^[ \t]*(?:NOTE\b|#|\/\/).*$|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b\d+(?:\.\d+)?\b|\bMEMO\b|\b[A-Z]{2,}\b)/m).map((p,i)=>i%2?`<span class="${/^\s*(NOTE|#|\/\/)/.test(p)?'c':/^["']/.test(p)?'t':/^\d/.test(p)?'n':p==='MEMO'?'m':'k'}">${esc(p)}</span>`:esc(p)).join('');
+function paint(){
+  const v=code.value,L=v.split('\n').length;
+  $('hl').innerHTML=color(v)+'\n ';
+  $('ln').textContent=Array.from({length:L},(_,i)=>i+1).join('\n');
+  $('stats').textContent=EN?`${L} lines · ${v.length} characters`:`${L} سطر، ${v.length} حرف`;
+  sync();
+}
+function sync(){$('hl').scrollTop=$('ln').scrollTop=code.scrollTop;$('hl').scrollLeft=code.scrollLeft}
+
+const AR_OPEN=/^(كل إطار$|لف |اذا |كرر |طالما |سوي )/;
+const OPEN_RE=/^(IF YOU|DO IT|AS LONG|FOR EACH|MEMO TEACH|TEACH|EVERY|MEANWHILE|WHEN|CHOOSE|MARCH|BLUEPRINT|SKILL|TRY|IF(?! IT)|REPEAT|ALL THE|WHILE|HOW TO|FOR EVERY)\b(?!.*\) ?= )/;
+function insert(x){
+  x=x.split(' / ')[0];
+  if(x==='كل إطار'||x.startsWith('لف '))x+='\n  \nنهاية';
+  else if(/^TRY/.test(x)) x+='\n  \nIF IT EXPLODES err\n  \nENOUGH';
+  else if(OPEN_RE.test(x)&&!x.includes(' THEN ')) x+='\n  \nENOUGH';
+  const a=code.selectionStart,b=code.value.slice(0,a);
+  code.setRangeText((b&&!b.endsWith('\n')?'\n':'')+x+'\n',a,code.selectionEnd,'end');
+  code.oninput();tab('code');code.focus(); toast((EN?'Inserted into the editor':'انضاف للمحرر'),'s');
+}
+
+/* =====================================================================
+   EXAMPLE PROJECTS (SHOWCASING NATIVE VM + AI + GAMES)
+   ===================================================================== */
+const EX={...{"بحيرة الغروب": "# بحيرة الغروب • غيّر موقع الشمس وألوان السماء\nلوحة 960، 720\nخلي شمس = 608\nخلي سماء = LINEAR(0, 0, 0, 465, \"#191938\", \"#69447e\", \"#ed8175\", \"#ffce8c\")\nخلفية سماء\nبذرة 26\nلف i من 1 الى 130\n  دائرة RANDOM(0,960)، RANDOM(0,260)، RANDOM(0.4,1.7)، \"#fff1dd99\"\nنهاية\n\n# وهج الشمس وطبقات الجبال\nدائرة شمس، 300، 260، RADIAL(شمس,300,260,\"#ffd38999\",\"#ff915000\")\nدائرة شمس، 300، 101، LINEAR(0,200,0,405,\"#fff5bd\",\"#ffa367\")\nمسار \"M0 300 L85 267 196 333 245 307 456 376 510 353 620 395 794 302 840 315 960 243 V480 H0Z\"، \"#ab5269\"\nمسار \"M0 245 L180 332 257 350 322 384 458 409 600 438 769 370 824 376 960 305 V470 H0Z\"، \"#663e67\"\nمسار \"M0 324 Q110 327 235 402 T550 460 H0Z\"، \"#362952\"\nمسار \"M960 348 L830 387 770 425 615 460 H960Z\"، \"#39294f\"\n\n# انعكاس الضوء على الماء\nمستطيل 0، 460، 960، 260، LINEAR(0,460,0,720,\"#fa9379\",\"#884b78\",\"#242344\")\nلف i من 1 الى 185\n  خلي y = RANDOM(462,710)\n  خلي x = شمس + RANDOM(-95,95)\n  بيضاوي x، y، RANDOM(2,54)، RANDOM(0.4,2.4)، \"#ffdd9944\"\nنهاية\nلف i من 1 الى 95\n  مستطيل RANDOM(0,960)، RANDOM(462,720)، RANDOM(12,115)، 1، \"#37244150\"\nنهاية\n\n# ضفاف وأشجار\nمسار \"M0 450 Q170 510 405 562 L0 580Z M960 483 Q810 519 715 525 L960 539Z\"، \"#211d3f\"\nمسار \"M0 524 Q180 673 454 674 L960 575 V720 H0Z\"، \"#12152e\"\nلف i من 1 الى 46\n  احفظ الحالة\n  خلي u = RANDOM(0,960)\n  إزاحة u، 692 - ABS(u - 490) * 0.22\n  تحجيم RANDOM(0.1,0.85) * ABS(u - 490) / 325\n  مسار \"M0 -240 L-23 -154 -12 -160 -39 -93 -21 -101 -55 -20 -6 -28 -6 70 6 70 6 -28 55 -20 21 -101 39 -93 12 -160 23 -154Z\"، \"#12152e\"\n  استعد الحالة\nنهاية", "أول رسمة بالعربية": "لوحة ٦٤٠، ٤٨٠\nخلفية \"#152338\"\nنجمة ٣٢٠، ٢٠٠، ١٣٠، ٦٠، ٥، \"gold\"\nخط النص \"sans-serif\"، ٧٠٠، \"center\"، \"rtl\"\nاكتب \"نجمتي الأولى\" عند ٣٢٠، ٤١٠، \"white\"، ٣٢", "مدارات متحركة": "CANVAS 600, 600\nEVERY FRAME\n  BACKGROUND \"#09122b\"\n  PUSH STYLE\n  TRANSLATE 300, 300\n  ROTATE TIME * 0.2\n  MARCH i FROM 1 TO 36\n    ROTATE TAU / 36\n    DRAW ELLIPSE 90, 0, 144, 54 + 25 * SIN(TIME), HSL(i * 10), 0, 2\n  ENOUGH\n  POP STYLE\nENOUGH", "عدسة تفاعلية باللمس": "CANVAS 640, 480\nEVERY FRAME\n  BACKGROUND \"#151428\"\n  PUSH STYLE\n  TRANSLATE MOUSE.x, MOUSE.y\n  CLIP PATH \"M-105 0 A105 105 0 1 0 105 0 A105 105 0 1 0 -105 0\"\n  ROTATE TIME\n  MARCH i FROM -12 TO 12\n    DRAW LINE -120, i * 10, 120, i * 10, HSL(180 + i * 6), 6\n  ENOUGH\n  POP STYLE\n  DRAW RING MOUSE.x, MOUSE.y, 105, 3, \"white\"\nENOUGH", "وردة هندسية": "لوحة 600، 600\nخلفية \"#102436\"\nإزاحة 300، 300\nدمج \"screen\"\nلف i من 1 الى 24\n  دوران RAD(15)\n  مسار \"M0 0 Q-100 -160 0 -254 Q100 -160 0 0Z\"، \"#188caa44\"\n  منحنى 0، 0، -100، -160، 0، -180، 0، -254، \"#7ef8e7\"، 1\nنهاية"},
+'مفردات عراقية':`سوي rate(n) = VIBE(n % 3, 0, "أسطورة 🔥", 1, "يمشي الحال", "روح نام 😴")
+لف i من 1 الى 4 يلا گول "لاعب " + i + ": " + rate(i)
+SQUAD s IS 90, 45, 77, 99, 12
+گول "أقوى 3: " + JOIN(TOP(s))
+گول "أوليّة: " + JOIN(PRIMES(50))
+خلي kind = "x"
+اذا kind IS "x" يلا گول "إكس يا وحش"
+لو اذا kind IS "o" يلا گول "دائرة"
+لو لا گول ROAST(kind)`,
+'فيبوناتشي بالتخزين المؤقت':`NOTE تُحفظ نتيجة كل استدعاء لتجنب تكرار الحساب
+MEMO TEACH fib(n)
+  IF YOU DARE n IS AT MOST 1 THEN GIVE ME BACK n
+  GIVE ME BACK fib(n - 1) + fib(n - 2)
+ENOUGH
+
+SCREAM "فيبوناتشي 45 = " + fib(45)
+SHUT UP AND PRINT "فيبوناتشي 50 = " + fib(50)
+SHUT UP AND PRINT "فيبوناتشي 70 = " + fib(70)`,
+
+'تحدّي JS: استدعاء ذيلي 50,000 (TCO)':`NOTE JavaScript ينهار بـ RangeError هنا — محرك TOHI# ينفذها بذاكرة O(1)!
+TEACH sumDown(n, acc)
+  IF YOU DARE n IS 0 THEN GIVE ME BACK acc
+  GIVE ME BACK sumDown(n - 1, acc + n)
+ENOUGH
+
+SCREAM "مجموع 1 إلى 50,000 = " + sumDown(50000, 0)`,
+
+'لعبة جمع النجوم (صوت + جزيئات + تصادم)':`CANVAS 420, 320
+SPRITE player AT 190, 270 SIZE 46, 18 COLOR "#c3e59a"
+SPRITE star AT 160, 20 SIZE 18, 18 COLOR "#f9e2af"
+REMEMBER score IS 0
+REMEMBER speed IS 160
+EVERY FRAME
+  SMOKE SCREEN 0.35
+  IF YOU DARE HELD("ArrowLeft") THEN DEMOTE player.x BY 290 * DT
+  IF YOU DARE HELD("ArrowRight") THEN PROMOTE player.x BY 290 * DT
+  IF YOU DARE MOUSE.down THEN NOW player.x IS LERP(player.x, MOUSE.x - 23, 0.2)
+  BOUNCE player
+  PROMOTE star.y BY speed * DT
+  IF YOU DARE COLLIDE(player, star)
+    PROMOTE score BY 1
+    PROMOTE speed BY 6
+    PARTICLES star.x + 9, star.y + 9 COUNT 24 COLOR "#f9e2af"
+    SOUND "coin"
+    NOW star.y IS 0
+    NOW star.x IS RANDOM(20, 380)
+  ENOUGH
+  IF YOU DARE star.y IS BIGGER THAN HEIGHT
+    PARTICLES star.x, HEIGHT - 10 COUNT 18 COLOR "#f38ba8"
+    SOUND "boom"
+    NOW star.y IS 0
+    NOW star.x IS RANDOM(20, 380)
+    NOW score IS MAX(0, score - 1)
+  ENOUGH
+  DRAW ROUND BOX player.x, player.y, player.w, player.h, 9, player.c
+  DRAW RING star.x + 9, star.y + 9, 11, 2, "#f9e2af"
+  DRAW CIRCLE star.x + 9, star.y + 9, 7, "#f9e2af"
+  BRAG "النجوم: " + score
+ENOUGH`,
+
+'تطبيق عدّاد ومهام (UI + حفظ دائم)':`LOAD count FROM "tohi_count" OTHERWISE 0
+LOAD goal FROM "tohi_goal" OTHERWISE 20
+TEACH inc()
+  PROMOTE count BY 1
+  SAVE count AS "tohi_count"
+  SOUND "click"
+  IF YOU DARE count IS goal THEN SOUND "win"
+  DO render()
+ENOUGH
+TEACH dec()
+  NOW count IS MAX(0, count - 1)
+  SAVE count AS "tohi_count"
+  SOUND "click"
+  DO render()
+ENOUGH
+TEACH resetAll()
+  NOW count IS 0
+  SAVE count AS "tohi_count"
+  DO render()
+ENOUGH
+TEACH render()
+  UI CLEAR
+  MAKE TITLE "مدير الإنجاز اليومي"
+  UI BADGE "محفوظ محلياً داخل VM" COLOR "#c3e59a"
+  UI CARD "التقدم الحالي", "أنجزت " + count + " من " + goal + " مهمة"
+  UI PROGRESS count OF goal
+  MAKE BUTTON "إنجاز +1" DOES inc
+  MAKE BUTTON "تراجع -1" DOES dec
+  MAKE BUTTON "تصفير" DOES resetAll
+ENOUGH
+DO render()`,
+
+'أنميشن ناعم (Tween + Bounce + Rings)':`CANVAS 420, 280
+RECORD orb IS x: 60, y: 140, r: 24, hue: 90
+TEACH launch()
+  NOW orb.x IS 60
+  DO TWEEN(orb, "x", 360, 1.3, "BOUNCE")
+  DO TWEEN(orb, "hue", 290, 1.3, "EASE")
+  PARTICLES 60, 140 COUNT 20 COLOR "#89dceb"
+  SOUND "jump"
+ENOUGH
+DO launch()
+WHEN TAP tx, ty
+  DO launch()
+ENOUGH
+EVERY FRAME
+  SMOKE SCREEN 0.18
+  DRAW RING orb.x, orb.y, orb.r + 12 + SIN(TIME * 6) * 4, 2, HSL(orb.hue, 75, 68)
+  DRAW CIRCLE orb.x, orb.y, orb.r, HSL(orb.hue, 70, 65)
+  WRITE "انقر لإعادة الأنميشن" AT 130, 252, "#8c9184", 14
+ENOUGH`,
+
+'XO ضد عقل ما ينغلب (Minimax داخل VM)':`CANVAS 300, 300
+SQUAD board IS 0, 0, 0, 0, 0, 0, 0, 0, 0
+SQUAD lines IS [0,1,2], [3,4,5], [6,7,8], [0,3,6], [1,4,7], [2,5,8], [0,4,8], [2,4,6]
+TEACH winner(b)
+  FOR EACH SOLDIER l IN lines
+    IF YOU DARE b[l[0]] AND b[l[0]] IS b[l[1]] AND b[l[0]] IS b[l[2]] THEN GIVE ME BACK b[l[0]]
+  ENOUGH
+  GIVE ME BACK 0
+ENOUGH
+TEACH moves(b, me) = winner(b) ? [] : RANGE(0, 8).filter(i => !b[i])
+TEACH play(b, i, me) = CHANGED(b, i, me ? "O" : "X")
+TEACH judge(b, d) = winner(b) IS "O" ? 10 + d : winner(b) IS "X" ? -10 - d : 0
+TEACH show()
+  WIPE CANVAS
+  FOR EACH CELL r, c IN 3 BY 3
+    DRAW ROUND BOX c * 100 + 4, r * 100 + 4, 92, 92, 14, "#1c1e19"
+    IF YOU DARE board[r * 3 + c] THEN WRITE board[r * 3 + c] AT c * 100 + 30, r * 100 + 68, "#c3e59a", 52
+  ENOUGH
+ENOUGH
+DO show()
+WHEN TAP x, y
+  REMEMBER i IS FLOOR(y / 100) * 3 + FLOOR(x / 100)
+  IF YOU DARE moves(board, NO SIR).length IS 0 OR board[i] THEN GIVE ME BACK 0
+  board[i] = "X"
+  SOUND "click"
+  IF YOU DARE moves(board, YES SIR).length
+    OUTSMART m FOR board DEPTH 9 USING moves, play, judge
+    board[m] = "O"
+  ENOUGH
+  DO show()
+ENOUGH`,
+
+'مخطط كائنات (BLUEPRINT + SKILL + ME)':`BLUEPRINT Soldier(name, hp)
+  SKILL hit(power)
+    NOW ME.hp IS ME.hp - power
+    SHUT UP AND PRINT ME.name + " انضرب! الطاقة: " + ME.hp
+  ENOUGH
+  SKILL heal(amount)
+    NOW ME.hp IS ME.hp + amount
+    SHUT UP AND PRINT ME.name + " اتعالج! الطاقة: " + ME.hp
+  ENOUGH
+ENOUGH
+
+REMEMBER ali IS Soldier("علي", 100)
+DO ali.hit(30)
+DO ali.heal(15)
+DO ali.hit(20)`,
+
+'هجوم الجيش (6 أسطر)':`DEPLOY 80 TROOPS AS army
+EVERY FRAME
+  SMOKE SCREEN 0.25
+  CHARGE army
+  PARADE army
+ENOUGH`
+};
+
+const HELP=EN?starterHelp:[
+ ['ابدأ برسم نجمة','اختر «أول رسمة بالعربية» من المشاريع أدناه لتشغيلها. غيّر عدد الرؤوس من ٥ إلى ٨ ثم اضغط نفّذ أو Ctrl + Enter. يمكنك استعادة النص السابق من قائمة ⋯.'],
+ ['كيف أستخدم المرجع؟','ابحث باسم الأمر أو معناه بالعربية. اضغط السطر لإدراجه عند المؤشر أو رمز النسخ لأخذه وحده. في الأسطر التي تفصل بينها / يؤخذ البديل الأول. استبدل أسماء المتغيرات مثل x بقيم مشروعك.'],
+ ['الإحداثيات والطبقات','تبدأ اللوحة من الزاوية العليا اليسرى. يزيد x يمينًا وy إلى الأسفل. ارسم الخلفية أولًا ثم الأشكال الأقرب. في مشروع الغروب غيّر قيمة شمس ولاحظ تحرك الانعكاس معها.'],
+ ['التحويل والقص','جرّب وردة هندسية. تنقل الإزاحة مركز الدوران. احفظ الحالة قبل التحويل واستعدها بعده، خصوصًا داخل كل إطار. في المسار تعني M الانتقال وL الخط وQ المنحنى التربيعي وC التكعيبي وZ الإغلاق.'],
+ ['حركة مستقلة عن سرعة الجهاز','جرّب مدارات متحركة. TIME هو الزمن بالثواني وDT الفاصل بين إطارين بحد أقصى 0.1 ثانية. استخدم NOW x IS x + 80 * DT لسرعة 80 وحدة في الثانية. خفّض الدقة إلى ×1 عند كثرة المؤثرات.'],
+ ['الحفظ والتصدير','يحفظ المتصفح النص محليًا إن سمحت إعداداته. نزّل ملف TOHI قبل تغيير الجهاز. PNG يحفظ لوحة الرسم وحدها بدقتها الفعلية، وقد تكون الخلفية شفافة. HTML يشغّل البرنامج مع المحرك. تحتاج مشاهد Three.js إلى اتصال بالإنترنت.'],
+ ['تصحيح الأخطاء','استخدم فحص لتحديد موضع خطأ الصياغة ثم راجع الطرفية. إذا فشل الرسم راجع عدد القيم والفواصل وأغلق النصوص والكتل. يعرض تبويب المحرك تعليمات آخر تجميع ناجح.']
+];
+function guide(q=''){
+  const box=$('ref'); box.replaceChildren();
+  const add=(t,open)=>{const d=document.createElement('details');d.open=open;d.innerHTML='<summary></summary>';d.firstChild.textContent=t;box.append(d);return d};
+  q=q.trim().toUpperCase();
+  {
+    HELP.filter(a=>!q||a.join(' ').toUpperCase().includes(q)).forEach(([t,x],i)=>{const p=document.createElement('p');p.textContent=x;p.dir='auto';add(t,!!q||!i).append(p)});
+    const d=add(EN?'Examples':'مشاريع جاهزة للتجربة',true);
+    const copyIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"></rect><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"></path></svg>';
+    for(const [k,v] of Object.entries(EX)){
+      if(q&&!exampleName(k).toUpperCase().includes(q)&&!k.toUpperCase().includes(q)&&!v.toUpperCase().includes(q))continue;
+      const row=document.createElement('div'); row.className='item-row';
+      const b=document.createElement('button'); b.className='item'; b.type='button'; b.textContent=exampleName(k);
+      b.onclick=()=>loadExample(k);
+      const cb=document.createElement('button');
+      cb.className='item-copy'; cb.type='button'; cb.title=(EN?'Copy source':'نسخ كود المشروع'); cb.setAttribute('aria-label',(EN?'Copy source':'نسخ كود المشروع'));
+      cb.innerHTML=copyIcon;
+      cb.onclick=ev=>{ev.stopPropagation();copy(exampleSource(k))};
+      row.append(b,cb); d.append(row);
+    }
+    if(!d.querySelector(".item"))d.remove();
+  }
+  for(const sec of REF.split(/^## /m).slice(1)){
+    const [t,...rows]=sec.trim().split('\n');
+    const hit=rows.filter(l=>l&&(t.toUpperCase().includes(q)||l.toUpperCase().includes(q)));
+    if(!hit.length) continue;
+    const d=add(t,!!q);
+    const copySvg='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"></rect><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"></path></svg>';
+    for(const l of hit){
+      const [x,desc]=l.split('|');
+      const row=document.createElement('div'); row.className='item-row';
+      const b=document.createElement('button');
+      b.className='item'; b.type='button'; b.innerHTML='<code></code><span></span>';
+      b.firstChild.innerHTML=color(x); b.lastChild.textContent=desc||'';
+      b.onclick=()=>insert(x);
+      const alias=Object.entries({"لوحة": "CANVAS", "خلفية": "BACKGROUND", "حبر": "INK", "دائرة": "DRAW CIRCLE", "مستطيل": "DRAW BOX", "خط": "DRAW LINE", "بيضاوي": "DRAW ELLIPSE", "مضلع": "DRAW POLYGON", "نجمة": "DRAW STAR", "قوس": "DRAW ARC", "منحنى": "DRAW CURVE", "مسار": "DRAW PATH", "قص مسار": "CLIP PATH", "احفظ الحالة": "PUSH STYLE", "استعد الحالة": "POP STYLE", "إزاحة": "TRANSLATE", "دوران": "ROTATE", "تحجيم": "SCALE", "شفافية": "OPACITY", "دمج": "BLEND", "تقطيع": "DASH", "خط النص": "FONT", "بذرة": "SEED", "مستطيل ناعم": "DRAW ROUND BOX", "حلقة": "DRAW RING", "توهج": "GLOW", "اكتب": "WRITE", "امسح اللوحة": "WIPE CANVAS", "كل إطار": "EVERY FRAME", "اطبع": "SHUT UP AND PRINT", "نهاية": "ENOUGH"}).find(([ar,en])=>x===en||x.startsWith(en+' '));
+      if(alias&&(EN||desc.startsWith(alias[0]+' —'))){
+        const ar=document.createElement('button');ar.className='btn-pill';ar.textContent=EN?'Arabic':'عربي';
+        ar.onclick=()=>insert(alias[0]+x.slice(alias[1].length));row.append(ar)
+      }
+      const cb=document.createElement('button');
+      cb.className='item-copy'; cb.type='button'; cb.title=(EN?'Copy command':'نسخ الأمر'); cb.setAttribute('aria-label',(EN?'Copy command':'نسخ الأمر'));
+      cb.innerHTML=copySvg;
+      cb.onclick=ev=>{ev.stopPropagation();copy(x.split(' / ')[0])};
+      row.prepend(b);row.append(cb); d.append(row);
+    }
+  }
+  if(!box.children.length)box.textContent=(EN?'No matches. Try DRAW or circle.':'لا توجد نتائج. جرّب دائرة أو DRAW.');
+  $('guide').scrollTop=0;
+}
+
+addEventListener('message',e=>{
+  if(e.source!==$('view').contentWindow||!e.data||typeof e.data!=='object') return;
+  if(e.data.cleared){$('png').disabled=true;$('pixels').textContent='TOHI 2D'}
+  if(e.data.png instanceof Blob)saveFile(e.data.png,'TOHI.png');
+  if(Array.isArray(e.data.resolution)){$('pixels').textContent=e.data.resolution.join(' × ')+' px';$('png').disabled=false}
+  if(Array.isArray(e.data.save)){const d=store.get('db',{});d[e.data.save[0]]=e.data.save[1];store.set('db',d)}
+  if(e.data.stats){$('vm-pill').textContent+=(EN?' · Run ':' · تنفيذ ')+e.data.stats.ms+' ms';
+    say(EN?`✓ ${e.data.stats.ops.toLocaleString()} instructions in ${e.data.stats.ms} ms`:`✓ اكتمل التنفيذ داخل TOHI VM: ${e.data.stats.ops.toLocaleString()} تعليمة في ${e.data.stats.ms} ms`,'s');
+  }
+  if('tohi' in e.data) say(e.data.c==='e'?diagnostic(e.data.tohi):e.data.tohi,e.data.c);
+});
+
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>tab(b.dataset.v));
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.m==='bench') runBenchmark();
+  else updateInspector(lastBundle||compileOnly(), b.dataset.m);
+});
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{$('menu').open=false;exec(b.dataset.c)});
+addEventListener('click',e=>{if(!$('menu').contains(e.target))$('menu').open=false});
+$('run').onclick=()=>run();
+$('bench-btn').onclick=()=>runBenchmark();
+$('copy-guide').onclick=()=>{
+  copy(AI());
+};
+function full(on){document.querySelector('.side').classList.toggle('max',on);document.body.classList.toggle('full',on)}
+$('exit').onclick=()=>full(false);
+addEventListener('keydown',e=>{if(e.key==='Escape')full(false)});
+$('q').oninput=e=>guide(e.target.value);
+let paintId,saveId;
+code.oninput=()=>{cancelAnimationFrame(paintId);paintId=requestAnimationFrame(paint);clearTimeout(saveId);saveId=setTimeout(()=>store.set('code',code.value),220)};
+addEventListener('pagehide',()=>store.set('code',code.value));
+code.onscroll=sync;
+code.onkeydown=e=>{
+  const put=t=>{e.preventDefault();code.setRangeText(t,code.selectionStart,code.selectionEnd,'end');code.oninput()};
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
+  else if(e.key==='Enter'&&!e.isComposing){
+    const l=code.value.slice(0,code.selectionStart).split('\n').pop(),t=l.trim();
+    put('\n'+l.match(/^\s*/)[0]+((AR_OPEN.test(t)&&!t.includes(' يلا '))||(OPEN_RE.test(t)&&!t.includes(' THEN '))||/^(ELSE|CASE|TRY|IF IT|NO MATTER)/.test(t)?'  ':''));
+  } else if(e.key==='Tab'&&!e.shiftKey) put('  ');
+};
+
+const hue=store.get('hue'); if(hue!=null) document.documentElement.style.setProperty('--h',hue);
+const project=$('project');
+for(const name of Object.keys(EX))project.add(new Option(name,name))
+function loadExample(k){
+ if(code.value!==exampleSource(k))store.set('backup',code.value);
+ setCode(EX[k]);run();toast((EN?'Example opened. Restore your last draft from More.':'تم فتح المشروع. يمكنك استعادة النص السابق من القائمة.'),'s')
+}
+project.onchange=()=>{if(project.value)loadExample(project.value);project.value=''}
+$('restore').onclick=()=>{const old=store.get('backup',null);if(old===null)return toast((EN?'No previous draft':'لا توجد نسخة سابقة'));store.set('backup',code.value);setCode(old);tab('code');$('menu').open=false};
+function saveFile(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.download=name;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
+}
+$('png').onclick=()=>$('view').contentWindow.postMessage('png','*');
+$('web').onclick=()=>{$('menu').open=false;const b=compileOnly();if(b)saveFile(new Blob([buildStandalonePage(b,{})],{type:'text/html'}),'TOHI.html')};
+$('source').onclick=()=>{$('menu').open=false;saveFile(new Blob([code.value],{type:'text/plain'}),'project.tohi')};
+$('import').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(file.size>2000000)return toast((EN?'File limit is 2 MB':'الحد الأقصى للملف ٢ ميغابايت'),'e');
+ const v=await file.text();store.set('backup',code.value);setCode(v);tab('code');e.target.value='';$('menu').open=false
+};
+$('settings').onclick=()=>$('prefs').showModal();
+for(const [key,def] of Object.entries({theme:'night',quality:2,sz:15,split:50,h:173})){
+ const field=$(key),root=document.documentElement;
+ field.value=store.get(key==='h'?'hue':key,def);
+ const apply=()=>{
+   if(key==='theme')root.dataset.theme=field.value;
+   else root.style.setProperty('--'+key,field.value+(key==='sz'?'px':key==='split'?'%':''));
+   $('scaleLabel').textContent=$('sz').value+' px';
+   $('ratioLabel').textContent=$('split').value+'%';sync()
+ };
+ apply();field.oninput=()=>{apply();store.set(key==='h'?'hue':key,field.value)}
+}
+$('pick').oninput=e=>$('swatch').textContent=e.target.value;
+$('insertColor').onclick=()=>{code.setRangeText('"'+$('pick').value+'"',code.selectionStart,code.selectionEnd,'end');code.oninput();$('prefs').close();tab('code');code.focus()};
+
+const initialCode=(resetSample?null:store.get('code',null))??exampleSource('بحيرة الغروب');
+setCode(initialCode);
+guide();
+if(initialCode===exampleSource('بحيرة الغروب'))run();else{tab(innerWidth>860?'view':'code');compileOnly(initialCode)}
+say(EN?'TOHI# 11 ready':'TOHI# 11 جاهز','d');
+</script>
+</body>
+</html>

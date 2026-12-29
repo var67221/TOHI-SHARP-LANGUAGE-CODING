@@ -9,7 +9,7 @@ with sync_playwright() as pw:
         page = browser.new_page(viewport={"width": 390, "height": 800})
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.route("https://studio.test/**", lambda route: route.fulfill(path=Path("index.html")))
+        page.route("https://studio.test/**", lambda route: route.fulfill(path=Path("studio/index.html")))
         page.goto("https://studio.test/?lang=" + lang)
         assert page.evaluate("document.documentElement.lang") == lang
         page.wait_for_function("!document.querySelector('#png').disabled")

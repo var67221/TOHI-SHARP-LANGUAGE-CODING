@@ -1,0 +1,14 @@
+{
+  "name":"tohi-lang",
+  "version":"14.0.0",
+  "description":"TOHI# Programming Language — compiler, VM, Linux x86-64 emitter, CLI and Language Server",
+  "bin":{"tohi":"cli/tohi.cjs","tohi-lsp":"language-server/server.cjs"},
+  "main":"compiler/index.cjs",
+  "license":"MIT",
+  "repository":"https://github.com/var67221/tohi.git",
+  "homepage":"https://tohi-82x.pages.dev/",
+  "keywords":["tohi","arabic","iraqi","compiler","bytecode","lsp","creative-coding"],
+  "engines":{"node":">=20"},
+  "files":["cli","compiler","vm","native/emit.js","native/runtime.json","native/cli.cjs","language-server","examples","LICENSE"],
+  "scripts":{"test":"node --test tests/*.test.cjs","test:native":"node native/tests.cjs","studio":"python3 native/build.py","site":"python3 site/build.py"}
+}

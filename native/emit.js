@@ -1,3 +1,4 @@
+const { IO_SYMBOLS, IO_HEX } = require('./runtime.json')
 // TOHI Native • x86-64 SSE2, Linux ELF. Only used at build/export time.
 function nativeELF(ast){
   const code=[], refs=[], labels=new Map(), pool=new Map(), utf=new TextEncoder()
@@ -437,3 +438,4 @@ function nativeELF(ast){
   u(120,0x6474e551);u(124,6);u(168,16)
   out.set(code,head);return {out,svg}
 }
+module.exports = { nativeELF }

@@ -6,7 +6,7 @@
 <meta name="description" content="Write TOHI# in English or Arabic. Draw, animate, explore bytecode and export native Linux programs in your browser.">
 <meta name="theme-color" content="#171c26">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23171c26'/%3E%3Cpath d='M5 13L20 5L35 13L20 21ZM5 20L20 28L35 20M5 27L20 35L35 27' fill='none' stroke='%2378ead2' stroke-width='3'/%3E%3C/svg%3E">
-<title>TOHI Studio 13 • مرسم البرمجة</title>
+<title>TOHI Studio 14 • مرسم البرمجة</title>
 <style>
 :root{
   box-sizing:border-box;
@@ -201,7 +201,7 @@ button,summary,select{transition:background .16s,color .16s}
 <header>
   <div class="brand">
     <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 10 18 2 33 10 18 18Z M3 17 18 25 33 17 M3 24 18 32 33 24"/></svg>
-    <h1>TOHI <span>STUDIO</span></h1><span class="badge">v13</span>
+    <h1>TOHI <span>STUDIO</span></h1><span class="badge">v14</span>
   </div>
   <button id="bench-btn" class="btn-pill">قياس الأداء</button>
   <button class="btn-pill" id="language">EN</button>
@@ -260,7 +260,7 @@ button,summary,select{transition:background .16s,color .16s}
     </div>
     <div class="meta-bar">
       <small id="stats"></small>
-      <span id="vm-pill">TOHI# 13</span>
+      <span id="vm-pill">TOHI# 14</span>
     </div>
   </section>
   <section class="pane side">
@@ -434,7 +434,7 @@ ROTATE RAD(45)|تحويل الدرجات إلى راديان، الدورة ال
 امسح اللوحة|امسح البكسلات داخل منطقة القص الحالية
 لف i من 1 الى 10|تكرار بعدّاد
 نهاية|إغلاق كتلة
-## 1. معمارية TOHI# 13 وقواعد الكتابة (اقرأها أولاً)
+## 1. معمارية TOHI# 14 وقواعد الكتابة (اقرأها أولاً)
 NOTE one-command|كل أمر بسطر مستقل. الكلمات المفتاحية UPPERCASE، التعليقات تبدأ بـ NOTE أو # أو //
 ENOUGH|يغلق أي بلوك مفتوح (IF YOU DARE, MARCH, DO IT AGAIN, AS LONG AS, FOR EACH, TEACH, MEMO TEACH, BLUEPRINT, SKILL, TRY, CHOOSE, EVERY, MEANWHILE, WHEN)
 THEN|اختصار سطر واحد يغلق البلوكات تلقائياً: IF YOU DARE x > 5 THEN SCREAM "كبير"
@@ -530,11 +530,11 @@ KEYS, JSON_PARSE, JSON_STR, CLOCK, NOW_MS|كائنات و JSON وزمن
 ## 9. أوامر الطرفية (CLI)
 help / run / bench / asm / ast / opt / check / stop / export / ai / full / color / save / open / rm / ls / undo / clear / ver|أدوات التطوير والفحص داخل المحرر`;
 
-const AI=()=>`# TOHI# 13 — AI Specification & Language Reference
+const AI=()=>`# TOHI# 14 — AI Specification & Language Reference
 > Reference for writing TOHI# programs.
 
 ## Execution Architecture (NOT JavaScript transpilation!)
-TOHI# 13 runs on its own 4-stage pipeline:
+TOHI# 14 runs on its own 4-stage pipeline:
   Source -> Lexer -> Recursive-Descent Parser (AST) -> Optimizer (Constant Folding, Dead Code Elimination, Peephole Superinstructions) -> Stack Bytecode VM (Cooperative Fibers, O(1) Tail-Call Optimization, Auto-Memoization).
 
 ## Critical Syntax Rules for AI Code Generation
@@ -547,7 +547,7 @@ TOHI# 13 runs on its own 4-stage pipeline:
 7. Prefer \`MEMO TEACH\` for recursive DP/combinatorics (auto-caches results). Prefer tail recursion in \`TEACH\` for deep loops (executes in O(1) stack space).
 8. Inside \`BLUEPRINT\`/\`SKILL\`, \`ME\` refers to the current object instance automatically.
 9. Inside \`EVERY FRAME\`, use \`DT\` (seconds since last frame) for smooth motion. Keep UI updates clean using \`UI CLEAR\` before re-rendering declarative screens.
-10. Do NOT emit JavaScript \`function\`, \`let\`, \`const\`, \`var\`, \`if (...){}\`, or \`console.log\`. Emit pure TOHI# 13 syntax only.
+10. Do NOT emit JavaScript \`function\`, \`let\`, \`const\`, \`var\`, \`if (...){}\`, or \`console.log\`. Emit pure TOHI# 14 syntax only.
 
 ## Canonical Patterns
 
@@ -622,7 +622,7 @@ ${REF}`;
    STAGE 1: LEXER (TOKENIZER)
    Built from scratch — emits typed tokens with exact line & column
    ===================================================================== */
-const TOHI_ENGINE_SOURCE = `
+const TOHI = (()=>{
 const OP = {
   NOP:0, CONST:1, POP:2, DUP:3,
   LOAD_L:4, STORE_L:5, LOAD_G:6, STORE_G:7, DEF_CONST:8,
@@ -642,50 +642,49 @@ const OP = {
 const OP_NAME = Object.fromEntries(Object.entries(OP).map(([k,v])=>[v,k]));
 
 function tohiError(code, msg, line, col, srcLine){
-  const e = new Error(\`ERROR \${code}: \${msg}\${line?' (سطر '+line+(col?':'+col:'')+')':''}\`);
+  const e = new Error(`ERROR ${code}: ${msg}${line?' (سطر '+line+(col?':'+col:'')+')':''}`);
   e.tohiCode = code;
   e.line = line||0;
   e.col = col||0;
   e.srcLine = srcLine||'';
   return e;
 }
-
 /* ---------- Human-friendly phrase normalizer (lexical preprocessor) ---------- */
-const STR_RE = /("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\`[^\`]*\`)/;
+const STR_RE = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`)/;
 const mapOutside = (s, fn) => s.split(STR_RE).map((p,i)=>i%2?p:fn(p)).join('');
 
 const WORD_OPS = [
-  [/\\bPLUS\\b/g,'+'],
-  [/\\bMINUS\\b/g,'-'],
-  [/\\bMULTIPLIED BY\\b/g,'*'],
-  [/\\bDIVIDED BY\\b/g,'/'],
-  [/\\bIS MORE THAN\\b/g,'>'],
-  [/\\bIS LESS THAN\\b/g,'<'],
-  [/\\bIS BIGGER THAN\\b/g,'>'],
-  [/\\bIS SMALLER THAN\\b/g,'<'],
-  [/\\bIS AT LEAST\\b/g,'>='],
-  [/\\bIS AT MOST\\b/g,'<='],
-  [/\\bIS EQUAL TO\\b/g,'=='],
-  [/\\bIS NOT\\b/g,'!='],
-  [/\\bIS\\b/g,'=='],
-  [/\\bAND\\b/g,'&&'],
-  [/\\bOR\\b/g,'||'],
-  [/\\bNOT\\b/g,'!'],
-  [/\\bYES SIR\\b/g,'true'],
-  [/\\bNO SIR\\b/g,'false'],
-  [/\\bNULL\\b/g,'null'],
+  [/\bPLUS\b/g,'+'],
+  [/\bMINUS\b/g,'-'],
+  [/\bMULTIPLIED BY\b/g,'*'],
+  [/\bDIVIDED BY\b/g,'/'],
+  [/\bIS MORE THAN\b/g,'>'],
+  [/\bIS LESS THAN\b/g,'<'],
+  [/\bIS BIGGER THAN\b/g,'>'],
+  [/\bIS SMALLER THAN\b/g,'<'],
+  [/\bIS AT LEAST\b/g,'>='],
+  [/\bIS AT MOST\b/g,'<='],
+  [/\bIS EQUAL TO\b/g,'=='],
+  [/\bIS NOT\b/g,'!='],
+  [/\bIS\b/g,'=='],
+  [/\bAND\b/g,'&&'],
+  [/\bOR\b/g,'||'],
+  [/\bNOT\b/g,'!'],
+  [/\bYES SIR\b/g,'true'],
+  [/\bNO SIR\b/g,'false'],
+  [/\bNULL\b/g,'null'],
 ];
 
 const KEYNAME={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown',space:' '};
 const AXIS={LEFT:['DEMOTE','x'],RIGHT:['PROMOTE','x'],UP:['PROMOTE','y'],DOWN:['DEMOTE','y'],FORWARD:['DEMOTE','z'],BACK:['PROMOTE','z']};
-const NM='[^\\\\s+\\\\-*/(),]+';
+const NM='[^\\s+\\-*/(),]+';
 
 function normalizeHumanExpr(t){
-  t=t.replace(/\\bI HOLD "(\\w+)"/g,(_,k)=>'HELD("'+(KEYNAME[k]||k)+'")')
-     .replace(new RegExp('\\\\bTHE (COUNT|SUM|FIRST|LAST|AVERAGE) OF ('+NM+')','g'),(_,f,x)=>(f==='AVERAGE'?'AVG':f)+'('+x+')')
-     .replace(new RegExp('\\\\bITEM ('+NM+') OF ('+NM+')','g'),'$2[($1)-1]')
+  t=t.replace(/\bI HOLD "(\w+)"/g,(_,k)=>'HELD("'+(KEYNAME[k]||k)+'")')
+     .replace(new RegExp('\\bTHE (COUNT|SUM|FIRST|LAST|AVERAGE) OF ('+NM+')','g'),(_,f,x)=>(f==='AVERAGE'?'AVG':f)+'('+x+')')
+     .replace(new RegExp('\\bITEM ('+NM+') OF ('+NM+')','g'),'$2[($1)-1]')
      .replace(new RegExp('('+NM+') (?:TOUCHES|BONKS) ('+NM+')','g'),'HIT($1, $2)');
-  const of=new RegExp('\\\\bTHE ('+NM+') OF (?!THE )('+NM+')');
+  const of=new RegExp('\\bTHE ('+NM+') OF (?!THE )('+NM+')');
   while(of.test(t)) t=t.replace(of,'$2.$1');
   return t;
 }
@@ -695,49 +694,49 @@ const shapeKeys=Object.keys(shapes);
 const arabicKeys=Object.keys(arabic).sort((a,b)=>b.length-a.length);
 const IRAQI = [
 [/^(?:گول|كول|احچي) (.+)$/,'SHUT UP AND PRINT $1'],
-[/^خلي (\\S+) ?= ?(.+)$/,'REMEMBER $1 IS $2'],
+[/^خلي (\S+) ?= ?(.+)$/,'REMEMBER $1 IS $2'],
 [/^اذا (.+)$/,'IF YOU DARE $1'],
 [/^(?:بس|خلص)$/,'ENOUGH'],
 [/^كرر (.+?)(?: مرات| مرة)?$/,'DO IT AGAIN $1 TIMES'],
 [/^طالما (.+)$/,'AS LONG AS $1'],
-[/^لف (\\S+) من (.+) الى (.+)$/,'MARCH $1 FROM $2 TO $3'],
+[/^لف (\S+) من (.+) الى (.+)$/,'MARCH $1 FROM $2 TO $3'],
 [/^سوي (.+)$/,'TEACH $1'],
 [/^رجع (.+)$/,'GIVE ME BACK $1'],
 [/^ELSE IF (?!YOU DARE)(.+)$/,'ELSE IF YOU DARE $1'],
 [/^ELSE$/,'ELSE FINE'],
 ];
 const HUMAN_STMTS = [
-  [/^LET (\\S+) BE A RANDOM NUMBER FROM (.+) TO (.+)$/,'ROLL $1 FROM $2 TO $3'],
-  [/^LET (\\S+) BE A LIST(?: OF (.+))?$/,'SQUAD $1 IS $2'],
-  [/^LET (\\S+) BE (.+)$/,'REMEMBER $1 IS $2'],
+  [/^LET (\S+) BE A RANDOM NUMBER FROM (.+) TO (.+)$/,'ROLL $1 FROM $2 TO $3'],
+  [/^LET (\S+) BE A LIST(?: OF (.+))?$/,'SQUAD $1 IS $2'],
+  [/^LET (\S+) BE (.+)$/,'REMEMBER $1 IS $2'],
   [/^(.+?) BECOMES (.+)$/,'NOW $1 IS $2'],
-  [/^ADD (.+) TO (\\S+)$/,'PROMOTE $2 BY $1'],
-  [/^TAKE (.+) FROM (\\S+)$/,'DEMOTE $2 BY $1'],
-  [/^DOUBLE (\\S+)$/,'NOW $1 IS $1 * 2'],
-  [/^HALVE (\\S+)$/,'NOW $1 IS $1 / 2'],
-  [/^PUT (.+) INTO (\\S+)$/,'RECRUIT $1 INTO $2'],
+  [/^ADD (.+) TO (\S+)$/,'PROMOTE $2 BY $1'],
+  [/^TAKE (.+) FROM (\S+)$/,'DEMOTE $2 BY $1'],
+  [/^DOUBLE (\S+)$/,'NOW $1 IS $1 * 2'],
+  [/^HALVE (\S+)$/,'NOW $1 IS $1 / 2'],
+  [/^PUT (.+) INTO (\S+)$/,'RECRUIT $1 INTO $2'],
   [/^SAY (.+)$/,'SHUT UP AND PRINT $1'],
   [/^WAIT (.+) SECONDS?$/,'SLEEP $1'],
   [/^REPEAT (.+) TIMES$/,'DO IT AGAIN $1 TIMES'],
-  [/^FOR EVERY (\\S+) IN (.+)$/,'FOR EACH SOLDIER $1 IN $2'],
+  [/^FOR EVERY (\S+) IN (.+)$/,'FOR EACH SOLDIER $1 IN $2'],
   [/^ALL THE TIME$/,'EVERY FRAME'],
   [/^(?:DONE|THE END|SHUT IT)$/,'ENOUGH'],
   [/^OTHERWISE IF (.+)$/,'ELSE IF YOU DARE $1'],
   [/^OTHERWISE$/,'ELSE FINE'],
   [/^IF (?!YOU DARE|IT EXPLODES)(.+)$/,'IF YOU DARE $1'],
   [/^WHILE (.+)$/,'AS LONG AS $1'],
-  [/^HOW TO (\\S+)(?: USING (.+))?$/,'TEACH $1($2)'],
-  [/^PLEASE (\\S+)(?: WITH (.+))?$/,'DO $1($2)'],
+  [/^HOW TO (\S+)(?: USING (.+))?$/,'TEACH $1($2)'],
+  [/^PLEASE (\S+)(?: WITH (.+))?$/,'DO $1($2)'],
   [/^ANSWER WITH (.+)$/,'GIVE ME BACK $1'],
   [/^MAKE A 3D WORLD$/,'STAGE 3D'],
-  [/^CREATE AN? (\\S+) CALLED (\\S+)(?: COLORED ("[^"]*"))?(?: AT (.+))?$/,(_,t,n,c,at)=>'SPAWN '+t+' AS '+n+(c?' COLOR '+c:'')+(at?' AT '+at:'')],
-  [/^MOVE (\\S+) (LEFT|RIGHT|UP|DOWN|FORWARD|BACK) BY (.+)$/,(_,o,d,v)=>AXIS[d][0]+' '+o+'.position.'+AXIS[d][1]+' BY '+v],
-  [/^TURN (\\S+) BY (.+)$/,'PROMOTE $1.rotation.y BY $2'],
-  [/^PLACE (\\S+) AT (.+)$/,'DO $1.position.set($2)'],
-  [/^COLOR (\\S+) (.+)$/,'DO $1.material.color.set($2)'],
-  [/^HIDE (\\S+)$/,'NOW $1.visible IS NO SIR'],
-  [/^SHOW (\\S+)$/,'NOW $1.visible IS YES SIR'],
-  [/^GROW (\\S+) BY (.+)$/,'DO $1.scale.multiplyScalar($2)'],
+  [/^CREATE AN? (\S+) CALLED (\S+)(?: COLORED ("[^"]*"))?(?: AT (.+))?$/,(_,t,n,c,at)=>'SPAWN '+t+' AS '+n+(c?' COLOR '+c:'')+(at?' AT '+at:'')],
+  [/^MOVE (\S+) (LEFT|RIGHT|UP|DOWN|FORWARD|BACK) BY (.+)$/,(_,o,d,v)=>AXIS[d][0]+' '+o+'.position.'+AXIS[d][1]+' BY '+v],
+  [/^TURN (\S+) BY (.+)$/,'PROMOTE $1.rotation.y BY $2'],
+  [/^PLACE (\S+) AT (.+)$/,'DO $1.position.set($2)'],
+  [/^COLOR (\S+) (.+)$/,'DO $1.material.color.set($2)'],
+  [/^HIDE (\S+)$/,'NOW $1.visible IS NO SIR'],
+  [/^SHOW (\S+)$/,'NOW $1.visible IS YES SIR'],
+  [/^GROW (\S+) BY (.+)$/,'DO $1.scale.multiplyScalar($2)'],
   [/^DRAW A CIRCLE AT (.+) SIZE (.+) COLORED (.+)$/,'DRAW CIRCLE $1, $2, $3'],
   [/^DRAW A BOX AT (.+) SIZE (.+) BY (.+) COLORED (.+)$/,'DRAW BOX $1, $2, $3, $4'],
   [/^YAP (.+)$/,'SHUT UP AND PRINT $1'],
@@ -749,11 +748,11 @@ function splitMultiDecl(l){
   const out=[]; let d=0,q='',from=0;
   for(let i=0;i<l.length;i++){
     const c=l[i];
-    if(q){if(c==='\\\\')i++;else if(c===q)q=''}
-    else if('"\`\\''.includes(c))q=c;
+    if(q){if(c==='\\')i++;else if(c===q)q=''}
+    else if('"`\''.includes(c))q=c;
     else if('([{'.includes(c))d++;
     else if(')]}'.includes(c))d--;
-    else if(c===',' && !d && /^ *[^\\s,()"]+ (IS|BE) /.test(l.slice(i+1))){
+    else if(c===',' && !d && /^ *[^\s,()"]+ (IS|BE) /.test(l.slice(i+1))){
       out.push(l.slice(from,i).trim()); from=i+1;
     }
   }
@@ -772,14 +771,14 @@ function lexExpr(src, line=1){
   let i=0;
   while(i<s.length){
     const c=s[i];
-    if(/\\s/.test(c)){i++;continue}
+    if(/\s/.test(c)){i++;continue}
     const start=i;
-    if(c==='"'||c==="'"||c==='\`'){
+    if(c==='"'||c==="'"||c==='`'){
       const q=c; i++; let v='';
       while(i<s.length && s[i]!==q){
-        if(s[i]==='\\\\' && i+1<s.length){
+        if(s[i]==='\\' && i+1<s.length){
           const n=s[++i];
-          v += n==='n'?'\\n':n==='t'?'\\t':n==='r'?'\\r':n;
+          v += n==='n'?'\n':n==='t'?'\t':n==='r'?'\r':n;
         } else v+=s[i];
         i++;
       }
@@ -800,8 +799,8 @@ function lexExpr(src, line=1){
     if('+-*/%<>=!(),[]:.;?{}'.includes(c)){
       toks.push({t:'OP',v:c,line,col:start+1});i++;continue;
     }
-    if(/[\\w$\\u0600-\\u06FF]/.test(c)){
-      while(i<s.length&&/[\\w$\\u0600-\\u06FF]/.test(s[i]))i++;
+    if(/[\w$\u0600-\u06FF]/.test(c)){
+      while(i<s.length&&/[\w$\u0600-\u06FF]/.test(s[i]))i++;
       const w=s.slice(start,i);
       if(w==='true') toks.push({t:'BOOL',v:true,line,col:start+1});
       else if(w==='false') toks.push({t:'BOOL',v:false,line,col:start+1});
@@ -809,7 +808,7 @@ function lexExpr(src, line=1){
       else toks.push({t:'ID',v:w,line,col:start+1});
       continue;
     }
-    throw tohiError('001',\`رمز غير معروف: \${c}\`,line,start+1);
+    throw tohiError('001',`رمز غير معروف: ${c}`,line,start+1);
   }
   toks.push({t:'EOF',v:'',line,col:i+1});
   return toks;
@@ -822,7 +821,7 @@ function parseExpr(src, line=1){
   const peek=()=>toks[p];
   const next=()=>toks[p++];
   const match=(t,v)=>peek().t===t&&(v===undefined||peek().v===v)?(p++,true):false;
-  const expect=(t,v)=>{const x=next();if(x.t!==t||(v!==undefined&&x.v!==v))throw tohiError('001',\`متوقع '\${v||t}' بدل '\${x.v||'نهاية السطر'}'\`,x.line,x.col);return x};
+  const expect=(t,v)=>{const x=next();if(x.t!==t||(v!==undefined&&x.v!==v))throw tohiError('001',`متوقع '${v||t}' بدل '${x.v||'نهاية السطر'}'`,x.line,x.col);return x};
 
   function expr(){ return assign(); }
   function assign(){
@@ -965,10 +964,10 @@ function parseExpr(src, line=1){
       }
       return {type:'Object',pairs,line};
     }
-    throw tohiError('001',\`تعبير غير مكتمل عند '\${x.v||'نهاية السطر'}'\`,x.line,x.col);
+    throw tohiError('001',`تعبير غير مكتمل عند '${x.v||'نهاية السطر'}'`,x.line,x.col);
   }
   const ast=expr();
-  if(peek().t!=='EOF') throw tohiError('001',\`بقايا غير متوقعة: '\${peek().v}'\`,peek().line,peek().col);
+  if(peek().t!=='EOF') throw tohiError('001',`بقايا غير متوقعة: '${peek().v}'`,peek().line,peek().col);
   return ast;
 }
 
@@ -987,15 +986,15 @@ function parseSmartValue(raw, line){
    ===================================================================== */
 function splitTopLines(src){
   const out=[];
-  const lines=src.split('\\n');
+  const lines=src.split('\n');
   for(let i=0;i<lines.length;i++){
     const raw=lines[i];
     const trimmed=raw.trim();
-    if(!trimmed||/^(NOTE\\b|#|\\/\\/)/.test(trimmed)) continue;
+    if(!trimmed||/^(NOTE\b|#|\/\/)/.test(trimmed)) continue;
     // Handle THEN chaining on single line
-    let src1 = mapOutside(trimmed, s=>s.replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)&15)).replace(/،/g,',').replace(/٫/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/(^|\\s)لو اذا(?=\\s)/g,'$1ELSE IF').replace(/(^|\\s)لو لا(?=\\s|$)/g,'$1ELSE').replace(/ يلا /g,' THEN '));
-    if(/^(IF|اذا) /.test(src1)) src1 = mapOutside(src1, s=>s.replace(/\\s+(?=(?:ELSE|OTHERWISE)\\b)/g,' THEN '));
-    const parts = mapOutside(src1, s=>s.replace(/\\s+THEN\\s+/g,'\\u0001')).split('\\u0001')
+    let src1 = mapOutside(trimmed, s=>s.replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)&15)).replace(/،/g,',').replace(/٫/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/(^|\s)لو اذا(?=\s)/g,'$1ELSE IF').replace(/(^|\s)لو لا(?=\s|$)/g,'$1ELSE').replace(/ يلا /g,' THEN '));
+    if(/^(IF|اذا) /.test(src1)) src1 = mapOutside(src1, s=>s.replace(/\s+(?=(?:ELSE|OTHERWISE)\b)/g,' THEN '));
+    const parts = mapOutside(src1, s=>s.replace(/\s+THEN\s+/g,'\u0001')).split('\u0001')
       .flatMap(p=>{const e=p.trim().match(/^(ELSE FINE|ELSE|OTHERWISE) (?!IF )(.+)$/);return e?[e[1],e[2]]:[p]});
     const expanded=[];
     for(const part of parts){
@@ -1021,7 +1020,7 @@ function splitTopLines(src){
   return out;
 }
 
-const BLOCK_OPENERS=/^(IF YOU DARE|DO IT AGAIN|AS LONG AS|FOR EACH SOLDIER|FOR EACH CELL|MARCH|TEACH|MEMO TEACH|BLUEPRINT|SKILL|TRY YOUR LUCK|CHOOSE|EVERY|MEANWHILE|WHEN KEY|WHEN TAP|WHEN SIGNAL)\\b(?!.*\\) ?= )/;
+const BLOCK_OPENERS=/^(IF YOU DARE|DO IT AGAIN|AS LONG AS|FOR EACH SOLDIER|FOR EACH CELL|MARCH|TEACH|MEMO TEACH|BLUEPRINT|SKILL|TRY YOUR LUCK|CHOOSE|EVERY|MEANWHILE|WHEN KEY|WHEN TAP|WHEN SIGNAL)\b(?!.*\) ?= )/;
 
 function parseProgram(src){
   const groups=splitTopLines(src);
@@ -1038,7 +1037,7 @@ function parseProgram(src){
     let opened=0;
     for(const it of g.items){
       flat.push(it);
-      if(BLOCK_OPENERS.test(it.text) && !/^TEACH \\S+ ?\\([^()]*\\) ?= /.test(it.text)) opened++;
+      if(BLOCK_OPENERS.test(it.text) && !/^TEACH \S+ ?\([^()]*\) ?= /.test(it.text)) opened++;
       else if(/^ENOUGH$/.test(it.text)) opened--;
     }
     if(g.hasThen && opened>0){
@@ -1066,7 +1065,7 @@ function parseProgram(src){
     const res=[]; let d=0, q='', start=0;
     for(let i=0;i<str.length;i++){
       const c=str[i];
-      if(q){if(c==='\\\\')i++;else if(c===q)q=''}
+      if(q){if(c==='\\')i++;else if(c===q)q=''}
       else if(c==='"'||c==="'")q=c;
       else if('([{'.includes(c))d++;
       else if(')]}'.includes(c))d--;
@@ -1080,25 +1079,25 @@ function parseProgram(src){
   function parseStmt(){
     const {text:l, line}=next();
     let m;
-    if(m=l.match(/^REMEMBER (\\S+) IS (.+)$/))
+    if(m=l.match(/^REMEMBER (\S+) IS (.+)$/))
       return {type:'Var',name:m[1],init:parseSmartValue(m[2],line),isConst:false,line};
-    if(m=l.match(/^SWEAR (\\S+) IS (.+)$/))
+    if(m=l.match(/^SWEAR (\S+) IS (.+)$/))
       return {type:'Var',name:m[1],init:parseSmartValue(m[2],line),isConst:true,line};
     if(m=l.match(/^NOW (.+?) IS (.+)$/))
       return {type:'AssignStmt',target:parseExpr(m[1],line),op:'=',value:parseSmartValue(m[2],line),line};
-    if(m=l.match(/^SQUAD (\\S+) IS ?(.*)$/))
+    if(m=l.match(/^SQUAD (\S+) IS ?(.*)$/))
       return {type:'Var',name:m[1],init:parseExpr('['+(m[2]||'')+']',line),isConst:false,line};
-    if(m=l.match(/^RECORD (\\S+) IS (.+)$/))
+    if(m=l.match(/^RECORD (\S+) IS (.+)$/))
       return {type:'Var',name:m[1],init:parseExpr('{'+m[2]+'}',line),isConst:false,line};
-    if(m=l.match(/^GRID (\\S+) IS (.+?) BY (.+?)(?: WITH (.+))?$/))
+    if(m=l.match(/^GRID (\S+) IS (.+?) BY (.+?)(?: WITH (.+))?$/))
       return {type:'Var',name:m[1],init:{type:'Call',callee:{type:'Id',name:'__GRID',line},args:[parseExpr(m[2],line),parseExpr(m[3],line),m[4]?parseSmartValue(m[4],line):{type:'Lit',val:0,line}],line},isConst:false,line};
-    if(m=l.match(/^RECRUIT (.+) INTO (\\S+)$/))
+    if(m=l.match(/^RECRUIT (.+) INTO (\S+)$/))
       return {type:'Expr',expr:{type:'Call',callee:{type:'Id',name:'__PUSH',line},args:[{type:'Id',name:m[2],line},parseSmartValue(m[1],line)],line},line};
-    if(m=l.match(/^DISMISS (\\S+)$/))
+    if(m=l.match(/^DISMISS (\S+)$/))
       return {type:'Expr',expr:{type:'Call',callee:{type:'Id',name:'__POP',line},args:[{type:'Id',name:m[1],line}],line},line};
-    if(m=l.match(/^ROLL (\\S+) FROM (.+) TO (.+)$/))
+    if(m=l.match(/^ROLL (\S+) FROM (.+) TO (.+)$/))
       return {type:'Var',name:m[1],init:{type:'Call',callee:{type:'Id',name:'__ROLL',line},args:[parseExpr(m[2],line),parseExpr(m[3],line)],line},isConst:false,line};
-    if(m=l.match(/^(PROMOTE|DEMOTE) (\\S+?)(?: BY (.+))?$/))
+    if(m=l.match(/^(PROMOTE|DEMOTE) (\S+?)(?: BY (.+))?$/))
       return {type:'AssignStmt',target:parseExpr(m[2],line),op:m[1]==='PROMOTE'?'+=':'-=',value:parseExpr(m[3]||'1',line),line};
     if(m=l.match(/^SHUT UP AND PRINT (.+)$/))
       return {type:'Print',value:parseSmartValue(m[1],line),scream:false,line};
@@ -1107,7 +1106,7 @@ function parseProgram(src){
     if(l==='STOP EATING MY RAM') return {type:'Clear',line};
     if(l==='WIPE CANVAS') return {type:'Expr',expr:{type:'Call',callee:{type:'Id',name:'__WIPE',line},args:[],line},line};
     if(m=l.match(/^SLEEP (.+)$/)) return {type:'Sleep',value:parseExpr(m[1],line),line};
-    if(m=l.match(/^ASK (\\S+) (.+)$/)) return {type:'Ask',name:m[1],prompt:parseSmartValue(m[2],line),line};
+    if(m=l.match(/^ASK (\S+) (.+)$/)) return {type:'Ask',name:m[1],prompt:parseSmartValue(m[2],line),line};
     if(m=l.match(/^WAIT UNTIL (.+)$/)) return {type:'While',test:{type:'Unary',op:'!',arg:parseExpr(m[1],line),line},body:[{type:'Sleep',value:{type:'Lit',val:0.05,line},line}],line};
     if(l==='RETREAT') return {type:'Break',line};
     if(l==='KEEP MARCHING') return {type:'Continue',line};
@@ -1118,12 +1117,12 @@ function parseProgram(src){
     if(m=l.match(/^DO (?!IT AGAIN )(.+)$/)) return {type:'Expr',expr:parseExpr(m[1],line),line};
 
     /* Single-line function definition: TEACH f(x) = expr */
-    if(m=l.match(/^(MEMO )?TEACH ([^\\s(]+) ?\\(([^()]*)\\) ?= ?(.+)$/)){
+    if(m=l.match(/^(MEMO )?TEACH ([^\s(]+) ?\(([^()]*)\) ?= ?(.+)$/)){
       const params=m[3].split(',').map(x=>x.trim()).filter(Boolean);
       return {type:'FnDecl',name:m[2],params,memo:!!m[1],body:[{type:'Return',value:parseExpr(m[4],line),line}],line};
     }
     /* Block function definition */
-    if(m=l.match(/^(MEMO )?TEACH ([^\\s(]+) ?\\(([^()]*)\\)$/)){
+    if(m=l.match(/^(MEMO )?TEACH ([^\s(]+) ?\(([^()]*)\)$/)){
       const params=m[3].split(',').map(x=>x.trim()).filter(Boolean);
       const body=parseBlock(/^ENOUGH$/);
       if(!peek()) throw tohiError('002','دالة TEACH مفتوحة بلا ENOUGH',line);
@@ -1131,12 +1130,12 @@ function parseProgram(src){
       return {type:'FnDecl',name:m[2],params,memo:!!m[1],body,line};
     }
     /* BLUEPRINT */
-    if(m=l.match(/^BLUEPRINT ([^\\s(]+) ?\\(([^()]*)\\)$/)){
+    if(m=l.match(/^BLUEPRINT ([^\s(]+) ?\(([^()]*)\)$/)){
       const fields=m[2].split(',').map(x=>x.trim()).filter(Boolean);
       const methods=[];
       while(idx<flat.length && !/^ENOUGH$/.test(peek().text)){
         const sk=next();
-        const sm=sk.text.match(/^SKILL ([^\\s(]+) ?\\(([^()]*)\\)$/);
+        const sm=sk.text.match(/^SKILL ([^\s(]+) ?\(([^()]*)\)$/);
         if(!sm) throw tohiError('002','داخل BLUEPRINT يُسمح بـ SKILL فقط',sk.line);
         const sbody=parseBlock(/^ENOUGH$/);
         if(!peek()) throw tohiError('002','SKILL مفتوح بلا ENOUGH',sk.line);
@@ -1201,19 +1200,19 @@ function parseProgram(src){
       next();
       return {type:'While',test,body,line};
     }
-    if(m=l.match(/^MARCH (\\S+) FROM (.+?) TO (.+?)(?: STEP (.+))?$/)){
+    if(m=l.match(/^MARCH (\S+) FROM (.+?) TO (.+?)(?: STEP (.+))?$/)){
       const body=parseBlock(/^ENOUGH$/);
       if(!peek()) throw tohiError('002','حلقة MARCH مفتوحة بلا ENOUGH',line);
       next();
       return {type:'March',name:m[1],from:parseExpr(m[2],line),to:parseExpr(m[3],line),step:m[4]?parseExpr(m[4],line):null,body,line};
     }
-    if(m=l.match(/^FOR EACH SOLDIER (\\S+) IN (.+)$/)){
+    if(m=l.match(/^FOR EACH SOLDIER (\S+) IN (.+)$/)){
       const body=parseBlock(/^ENOUGH$/);
       if(!peek()) throw tohiError('002','حلقة FOR EACH مفتوحة بلا ENOUGH',line);
       next();
       return {type:'ForEach',name:m[1],list:parseExpr(m[2],line),body,line};
     }
-    if(m=l.match(/^FOR EACH CELL (\\S+?) ?, ?(\\S+) IN (.+?) BY (.+)$/)){
+    if(m=l.match(/^FOR EACH CELL (\S+?) ?, ?(\S+) IN (.+?) BY (.+)$/)){
       const body=parseBlock(/^ENOUGH$/);
       if(!peek()) throw tohiError('002','حلقة FOR EACH CELL مفتوحة بلا ENOUGH',line);
       next();
@@ -1223,7 +1222,7 @@ function parseProgram(src){
     if(l==='TRY YOUR LUCK'){
       const tryBody=parseBlock(/^(IF IT EXPLODES|NO MATTER WHAT|ENOUGH)$/);
       let errName=null, catchBody=null, finallyBody=null;
-      if(peek() && (m=peek().text.match(/^IF IT EXPLODES (\\S+)$/))){
+      if(peek() && (m=peek().text.match(/^IF IT EXPLODES (\S+)$/))){
         errName=m[1]; next();
         catchBody=parseBlock(/^(NO MATTER WHAT|ENOUGH)$/);
       }
@@ -1260,7 +1259,7 @@ function parseProgram(src){
       next();
       return {type:'Event',kind:'key',arg:parseSmartValue(m[1],line),body,line};
     }
-    if(m=l.match(/^WHEN TAP (\\S+?) ?, ?(\\S+)$/)){
+    if(m=l.match(/^WHEN TAP (\S+?) ?, ?(\S+)$/)){
       const body=parseBlock(/^ENOUGH$/);
       if(!peek()) throw tohiError('002','WHEN TAP مفتوح بلا ENOUGH',line);
       next();
@@ -1272,33 +1271,33 @@ function parseProgram(src){
       next();
       return {type:'Event',kind:'signal',arg:parseExpr(m[1],line),body,line};
     }
-    if(m=l.match(/^WHEN SIGNAL ("[^"]*") WITH (\\S+)$/)){
+    if(m=l.match(/^WHEN SIGNAL ("[^"]*") WITH (\S+)$/)){
       const body=parseBlock(/^ENOUGH$/);
       if(!peek()) throw tohiError('002','WHEN SIGNAL مفتوح بلا ENOUGH',line);
       next();
       return {type:'Event',kind:'signal',arg:parseExpr(m[1],line),param:m[2],body,line};
     }
     /* High-level data commands */
-    if(m=l.match(/^DRAFT (\\S+) FROM (.+?) AS (\\S+) WHERE (.+)$/))
+    if(m=l.match(/^DRAFT (\S+) FROM (.+?) AS (\S+) WHERE (.+)$/))
       return {type:'Var',name:m[1],init:{type:'Call',callee:{type:'Id',name:'__FILTER',line},args:[parseExpr(m[2],line),{type:'Lambda',params:[m[3]],body:parseExpr(m[4],line),line}],line},isConst:false,line};
-    if(m=l.match(/^DRILL (\\S+) FROM (.+?) AS (\\S+) TO (.+)$/))
+    if(m=l.match(/^DRILL (\S+) FROM (.+?) AS (\S+) TO (.+)$/))
       return {type:'Var',name:m[1],init:{type:'Call',callee:{type:'Id',name:'__MAP',line},args:[parseExpr(m[2],line),{type:'Lambda',params:[m[3]],body:parseExpr(m[4],line),line}],line},isConst:false,line};
-    if(m=l.match(/^RANK (\\S+) FROM (.+?) AS (\\S+) BY (.+)$/))
+    if(m=l.match(/^RANK (\S+) FROM (.+?) AS (\S+) BY (.+)$/))
       return {type:'Var',name:m[1],init:{type:'Call',callee:{type:'Id',name:'__SORTBY',line},args:[parseExpr(m[2],line),{type:'Lambda',params:[m[3]],body:parseExpr(m[4],line),line}],line},isConst:false,line};
-    if(m=l.match(/^(BEST|WORST) (\\S+) FROM (.+?) AS (\\S+) BY (.+)$/))
+    if(m=l.match(/^(BEST|WORST) (\S+) FROM (.+?) AS (\S+) BY (.+)$/))
       return {type:'Var',name:m[2],init:{type:'Call',callee:{type:'Id',name:m[1]==='BEST'?'__BEST':'__WORST',line},args:[parseExpr(m[3],line),{type:'Lambda',params:[m[4]],body:parseExpr(m[5],line),line}],line},isConst:false,line};
-    if(m=l.match(/^OUTSMART (\\S+) FOR (.+?) DEPTH (.+?) USING (\\S+?) ?, ?(\\S+?) ?, ?(\\S+)$/))
+    if(m=l.match(/^OUTSMART (\S+) FOR (.+?) DEPTH (.+?) USING (\S+?) ?, ?(\S+?) ?, ?(\S+)$/))
       return {type:'Var',name:m[1],init:{type:'Call',callee:{type:'Id',name:'__MIND',line},args:[parseExpr(m[2],line),{type:'Id',name:m[4],line},{type:'Id',name:m[5],line},{type:'Id',name:m[6],line},parseExpr(m[3],line)],line},isConst:false,line};
 
     /* Built-in game / graphics / UI shortcuts mapped to VM native intrinsics */
     const native=(fn,args)=>({type:'Expr',expr:{type:'Call',callee:{type:'Id',name:fn,line},args,line},line});
-    if(m=l.match(/^DEPLOY (.+) TROOPS AS (\\S+)$/)) return {type:'Var',name:m[2],init:{type:'Call',callee:{type:'Id',name:'__ARMY',line},args:[parseExpr(m[1],line)],line},isConst:false,line};
-    if(m=l.match(/^BIRTH (\\S+)(?: ("[^"]*"))?$/)) return {type:'Var',name:m[1],init:{type:'Call',callee:{type:'Id',name:'__DOT',line},args:m[2]?[parseExpr(m[2],line)]:[],line},isConst:false,line};
-    if(m=l.match(/^(CHARGE|PARADE|YEET|KABOOM) (\\S+)$/)) return native('__'+m[1],[parseExpr(m[2],line)]);
+    if(m=l.match(/^DEPLOY (.+) TROOPS AS (\S+)$/)) return {type:'Var',name:m[2],init:{type:'Call',callee:{type:'Id',name:'__ARMY',line},args:[parseExpr(m[1],line)],line},isConst:false,line};
+    if(m=l.match(/^BIRTH (\S+)(?: ("[^"]*"))?$/)) return {type:'Var',name:m[1],init:{type:'Call',callee:{type:'Id',name:'__DOT',line},args:m[2]?[parseExpr(m[2],line)]:[],line},isConst:false,line};
+    if(m=l.match(/^(CHARGE|PARADE|YEET|KABOOM) (\S+)$/)) return native('__'+m[1],[parseExpr(m[2],line)]);
     if(m=l.match(/^SMOKE SCREEN(?: (.+))?$/)) return native('__SMOKE',m[1]?[parseExpr(m[1],line)]:[]);
-    if(m=l.match(/^OBEY MY ARROWS (\\S+)(?: AT (.+))?$/)) return native('__OBEY',m[2]?[parseExpr(m[1],line),parseExpr(m[2],line)]:[parseExpr(m[1],line)]);
-    if(m=l.match(/^HUNT (\\S+) (\\S+)(?: AT (.+))?$/)) return native('__HUNT',m[3]?[parseExpr(m[1],line),parseExpr(m[2],line),parseExpr(m[3],line)]:[parseExpr(m[1],line),parseExpr(m[2],line)]);
-    if(m=l.match(/^DANCE MONKEY (\\S+)$/)) return native('__DANCE',[parseExpr(m[1],line)]);
+    if(m=l.match(/^OBEY MY ARROWS (\S+)(?: AT (.+))?$/)) return native('__OBEY',m[2]?[parseExpr(m[1],line),parseExpr(m[2],line)]:[parseExpr(m[1],line)]);
+    if(m=l.match(/^HUNT (\S+) (\S+)(?: AT (.+))?$/)) return native('__HUNT',m[3]?[parseExpr(m[1],line),parseExpr(m[2],line),parseExpr(m[3],line)]:[parseExpr(m[1],line),parseExpr(m[2],line)]);
+    if(m=l.match(/^DANCE MONKEY (\S+)$/)) return native('__DANCE',[parseExpr(m[1],line)]);
     if(l==='PANIC') return native('__PANIC',[]);
     if(l==='CEASE FIRE') return native('__CEASE',[]);
     if(m=l.match(/^BRAG (.+)$/)) return native('__BRAG',[parseSmartValue(m[1],line)]);
@@ -1323,19 +1322,19 @@ function parseProgram(src){
     if(m=l.match(/^WRITE (.+) AT (.+)$/)) return native('__TEXT',[parseSmartValue(m[1],line),...splitArgs(m[2]).map(x=>parseExpr(x,line))]);
     if(m=l.match(/^BEEP (.+)$/)) return native('__BEEP',splitArgs(m[1]).map(x=>parseExpr(x,line)));
     if(m=l.match(/^MAKE (TITLE|TEXT) (.+)$/)) return native('__MAKE',[ {type:'Lit',val:m[1]==='TITLE'?'h1':'p',line}, parseSmartValue(m[2],line) ]);
-    if(m=l.match(/^MAKE BUTTON (.+) DOES (\\S+)$/)) return native('__BUTTON',[parseSmartValue(m[1],line),{type:'Id',name:m[2],line}]);
+    if(m=l.match(/^MAKE BUTTON (.+) DOES (\S+)$/)) return native('__BUTTON',[parseSmartValue(m[1],line),{type:'Id',name:m[2],line}]);
     if(m=l.match(/^PAINT (BACKGROUND|TEXT) (.+)$/)) return native('__PAINT',[{type:'Lit',val:m[1],line},parseSmartValue(m[2],line)]);
     if(m=l.match(/^STYLE ("[^"]*") ("[^"]*")$/)) return native('__STYLE',[parseExpr(m[1],line),parseExpr(m[2],line)]);
     if(m=l.match(/^SEND SIGNAL ("[^"]*")$/)) return native('__SIGNAL',[parseExpr(m[1],line)]);
     if(m=l.match(/^SEND SIGNAL ("[^"]*") WITH (.+)$/)) return native('__SIGNAL',[parseExpr(m[1],line),parseSmartValue(m[2],line)]);
     if(m=l.match(/^SAVE (.+) AS (.+)$/)) return native('__SAVE',[parseSmartValue(m[2],line),parseExpr(m[1],line)]);
-    /* === TOHI# 13: Creative UI / App / Animation / Game Engine === */
-    if(m=l.match(/^SPRITE (\\S+) AT (.+?) SIZE (.+?) COLOR (.+)$/)){
+    /* === TOHI# 14: Creative UI / App / Animation / Game Engine === */
+    if(m=l.match(/^SPRITE (\S+) AT (.+?) SIZE (.+?) COLOR (.+)$/)){
       const pos=splitArgs(m[2]).map(x=>parseExpr(x,line));
       const sz=splitArgs(m[3]).map(x=>parseExpr(x,line));
       return {type:'Var',name:m[1],init:{type:'Call',callee:{type:'Id',name:'__SPRITE',line},args:[pos[0],pos[1],sz[0],sz[1]||sz[0],parseSmartValue(m[4],line)],line},isConst:false,line};
     }
-    if(m=l.match(/^TWEEN (\\S+) (\\S+) TO (.+?) IN (.+?)(?: EASE (\\S+))?$/))
+    if(m=l.match(/^TWEEN (\S+) (\S+) TO (.+?) IN (.+?)(?: EASE (\S+))?$/))
       return native('__TWEEN',[parseExpr(m[1],line),{type:'Lit',val:m[2],line},parseExpr(m[3],line),parseExpr(m[4],line),{type:'Lit',val:(m[5]||'EASE').toUpperCase(),line}]);
     if(m=l.match(/^PARTICLES (.+?) COUNT (.+?) COLOR (.+)$/)){
       const xy=splitArgs(m[1]).map(x=>parseExpr(x,line));
@@ -1344,34 +1343,34 @@ function parseProgram(src){
     if(m=l.match(/^SOUND (.+)$/)) return native('__SOUND',[parseSmartValue(m[1],line)]);
     if(m=l.match(/^CAMERA (.+)$/)) return native('__CAMERA',splitArgs(m[1]).map(x=>parseExpr(x,line)));
     if(l==='RESET CAMERA') return native('__RESET_CAM',[]);
-    if(m=l.match(/^APPLY GRAVITY (\\S+) (.+)$/)) return native('__GRAVITY',[parseExpr(m[1],line),parseExpr(m[2],line)]);
-    if(m=l.match(/^MOVE_OBJ (\\S+)$/)) return native('__MOVE_OBJ',[parseExpr(m[1],line)]);
-    if(m=l.match(/^BOUNCE (\\S+)$/)) return native('__BOUNCE',[parseExpr(m[1],line)]);
+    if(m=l.match(/^APPLY GRAVITY (\S+) (.+)$/)) return native('__GRAVITY',[parseExpr(m[1],line),parseExpr(m[2],line)]);
+    if(m=l.match(/^MOVE_OBJ (\S+)$/)) return native('__MOVE_OBJ',[parseExpr(m[1],line)]);
+    if(m=l.match(/^BOUNCE (\S+)$/)) return native('__BOUNCE',[parseExpr(m[1],line)]);
     if(m=l.match(/^UI CARD (.+?) BODY (.+)$/)) return native('__CARD',[parseSmartValue(m[1],line),parseSmartValue(m[2],line)]);
     if(m=l.match(/^UI CARD (.+)$/)){ const parts=splitArgs(m[1]); if(parts.length>=2) return native('__CARD',[parseSmartValue(parts[0],line),parseSmartValue(parts.slice(1).join(', '),line)]); }
     if(m=l.match(/^UI BADGE (.+?) COLOR (.+)$/)) return native('__BADGE',[parseSmartValue(m[1],line),parseSmartValue(m[2],line)]);
     if(m=l.match(/^UI PROGRESS (.+?) OF (.+)$/)) return native('__PROGRESS',[parseExpr(m[1],line),parseExpr(m[2],line)]);
-    if(m=l.match(/^UI INPUT (\\S+) PLACEHOLDER (.+)$/)) return native('__INPUT',[{type:'Lit',val:m[1],line},parseSmartValue(m[2],line)]);
-    if(m=l.match(/^UI SLIDER (\\S+) FROM (.+?) TO (.+?) VALUE (.+)$/)) return native('__SLIDER',[{type:'Lit',val:m[1],line},parseExpr(m[2],line),parseExpr(m[3],line),parseExpr(m[4],line)]);
-    if(m=l.match(/^UI TOGGLE (\\S+) LABEL (.+?) VALUE (.+)$/)) return native('__TOGGLE',[{type:'Lit',val:m[1],line},parseSmartValue(m[2],line),parseExpr(m[3],line)]);
+    if(m=l.match(/^UI INPUT (\S+) PLACEHOLDER (.+)$/)) return native('__INPUT',[{type:'Lit',val:m[1],line},parseSmartValue(m[2],line)]);
+    if(m=l.match(/^UI SLIDER (\S+) FROM (.+?) TO (.+?) VALUE (.+)$/)) return native('__SLIDER',[{type:'Lit',val:m[1],line},parseExpr(m[2],line),parseExpr(m[3],line),parseExpr(m[4],line)]);
+    if(m=l.match(/^UI TOGGLE (\S+) LABEL (.+?) VALUE (.+)$/)) return native('__TOGGLE',[{type:'Lit',val:m[1],line},parseSmartValue(m[2],line),parseExpr(m[3],line)]);
     if(m=l.match(/^UI ROW (.+)$/)) return native('__ROW',splitArgs(m[1]).map(x=>parseSmartValue(x,line)));
     if(m=l.match(/^UI CLEAR$/)) return native('__CLEAR_UI',[]);
     if(m=l.match(/^DELETE SAVE (.+)$/)) return native('__DEL_SAVE',[parseSmartValue(m[1],line)]);
     if(m=l.match(/^DRAW ROUND BOX (.+)$/)) return native('__RBOX',splitArgs(m[1]).map(x=>parseExpr(x,line)));
     if(m=l.match(/^DRAW RING (.+)$/)) return native('__RING',splitArgs(m[1]).map(x=>parseExpr(x,line)));
-    if(m=l.match(/^LOAD (\\S+) FROM (.+) OTHERWISE (.+)$/)) return {type:'Var',name:m[1],init:{type:'Call',callee:{type:'Id',name:'__LOAD',line},args:[parseSmartValue(m[2],line),parseSmartValue(m[3],line)],line},isConst:false,line};
+    if(m=l.match(/^LOAD (\S+) FROM (.+) OTHERWISE (.+)$/)) return {type:'Var',name:m[1],init:{type:'Call',callee:{type:'Id',name:'__LOAD',line},args:[parseSmartValue(m[2],line),parseSmartValue(m[3],line)],line},isConst:false,line};
     if(l==='STAGE 3D') return native('__STAGE3D',[]);
-    if(m=l.match(/^SPAWN (\\S+) AS (\\S+?)(?: COLOR ("[^"]*"|\\S+))?(?: AT (.+))?$/)){
+    if(m=l.match(/^SPAWN (\S+) AS (\S+?)(?: COLOR ("[^"]*"|\S+))?(?: AT (.+))?$/)){
       const args=[{type:'Lit',val:m[1],line}, m[3]?parseExpr(m[3],line):{type:'Lit',val:'#88cc66',line}];
       if(m[4]) args.push(...splitArgs(m[4]).map(x=>parseExpr(x,line)));
       return {type:'Var',name:m[2],init:{type:'Call',callee:{type:'Id',name:'__SPAWN3D',line},args,line},isConst:false,line};
     }
 
-    if(l==='ENOUGH'||l==='ELSE FINE'||/^ELSE IF\\b/.test(l)||l==='NO MATTER WHAT'||/^IF IT EXPLODES/.test(l))
+    if(l==='ENOUGH'||l==='ELSE FINE'||/^ELSE IF\b/.test(l)||l==='NO MATTER WHAT'||/^IF IT EXPLODES/.test(l))
       throw tohiError('002','إغلاق أو فرع بلوك في غير مكانه: '+l,line);
 
     /* Direct assignment statement: x = expr, x += expr, board[i] = "X" */
-    if(/^([\\w$\\u0600-\\u06FF]+(?:\\.[\\w$\\u0600-\\u06FF]+|\\[[^=]*?\\])*) *([-+*/%]?=)(?!=) *(.+)$/.test(l)){
+    if(/^([\w$\u0600-\u06FF]+(?:\.[\w$\u0600-\u06FF]+|\[[^=]*?\])*) *([-+*/%]?=)(?!=) *(.+)$/.test(l)){
       const e=parseExpr(l,line);
       return {type:'Expr',expr:e,line};
     }
@@ -2068,24 +2067,23 @@ function peephole(ch, stats){
 function disassemble(bundle){
   const lines=[];
   for(const fn of bundle.functions){
-    lines.push(\`=== \${fn.name} (id=\${fn.id}, params=[\${fn.params.join(', ')}]\${fn.memo?', MEMO':''}\${fn.tcoCalls?', TCO='+fn.tcoCalls:''}) ===\`);
+    lines.push(`=== ${fn.name} (id=${fn.id}, params=[${fn.params.join(', ')}]${fn.memo?', MEMO':''}${fn.tcoCalls?', TCO='+fn.tcoCalls:''}) ===`);
     for(let i=0;i<fn.code.length;i++){
       const [op,a,b]=fn.code[i];
       const nm=(OP_NAME[op]||('OP_'+op)).padEnd(16);
       let extra='';
-      if(op===OP.CONST) extra=\` ; \${JSON.stringify(fn.consts[a])}\`;
-      else if(op===OP.LOAD_G||op===OP.STORE_G||op===OP.DEF_CONST||op===OP.GET_PROP||op===OP.SET_PROP) extra=\` ; \${fn.consts[a]}\`;
-      else if(op===OP.INC_L) extra=\` ; local[\${a}] += \${b}\`;
-      else if(op===OP.INC_G) extra=\` ; \${fn.consts[a]} += \${b}\`;
-      else if(op===OP.LOAD_L_CONST_ADD) extra=\` ; local[\${a}] + \${JSON.stringify(fn.consts[b])}\`;
-      else if(op===OP.LOAD_L_CONST_MUL) extra=\` ; local[\${a}] * \${JSON.stringify(fn.consts[b])}\`;
-      lines.push(\`  \${String(i).padStart(4,'0')}  \${nm} \${String(a).padStart(4)} \${String(b).padStart(4)}\${extra}\`);
+      if(op===OP.CONST) extra=` ; ${JSON.stringify(fn.consts[a])}`;
+      else if(op===OP.LOAD_G||op===OP.STORE_G||op===OP.DEF_CONST||op===OP.GET_PROP||op===OP.SET_PROP) extra=` ; ${fn.consts[a]}`;
+      else if(op===OP.INC_L) extra=` ; local[${a}] += ${b}`;
+      else if(op===OP.INC_G) extra=` ; ${fn.consts[a]} += ${b}`;
+      else if(op===OP.LOAD_L_CONST_ADD) extra=` ; local[${a}] + ${JSON.stringify(fn.consts[b])}`;
+      else if(op===OP.LOAD_L_CONST_MUL) extra=` ; local[${a}] * ${JSON.stringify(fn.consts[b])}`;
+      lines.push(`  ${String(i).padStart(4,'0')}  ${nm} ${String(a).padStart(4)} ${String(b).padStart(4)}${extra}`);
     }
     lines.push('');
   }
-  return lines.join('\\n');
+  return lines.join('\n');
 }
-
 /* =====================================================================
    STAGE 5: TOHI VIRTUAL MACHINE (Stack VM + Cooperative Fibers + Memo)
    Executes TOHI Bytecode DIRECTLY — zero eval, zero new Function!
@@ -2147,7 +2145,7 @@ function createTohiVM(bundle, env){
     LERP: N((a,b,t)=>a+(b-a)*t),
     MAP: N((v,a,b,c,d)=>c+(v-a)*(d-c)/(b-a)),
     RANDOM: N((a=0,b=1)=>a+Math.random()*(b-a)),
-    HSL: N((h,s=80,l=60)=>\`hsl(\${h},\${s}%,\${l}%)\`),
+    HSL: N((h,s=80,l=60)=>`hsl(${h},${s}%,${l}%)`),
     CHANGED: N((a,i,v)=>{const b=a.slice();b[i]=v;return b}),
     /* Strings & Data */
     TRIM: N(s=>String(s).trim()),
@@ -2570,8 +2568,8 @@ function createTohiVM(bundle, env){
           frames[frames.length-1].ip=handler.catchIp;
         } else {
           if(!e.line) e.line=fr.fn.lines[Math.max(0,fr.ip-1)]||0;
-          const trace=frames.slice().reverse().map(f=>\`  ↳ \${f.fn.name} (سطر \${f.fn.lines[Math.max(0,f.ip-1)]||0})\`).join('\\n');
-          const err=new Error(\`\${e.message||e}\\n\${trace}\`);
+          const trace=frames.slice().reverse().map(f=>`  ↳ ${f.fn.name} (سطر ${f.fn.lines[Math.max(0,f.ip-1)]||0})`).join('\n');
+          const err=new Error(`${e.message||e}\n${trace}`);
           err.line=e.line;
           throw err;
         }
@@ -2589,17 +2587,13 @@ function createTohiVM(bundle, env){
     getOps: () => opsExecuted
   };
 }
-`;
-
-// Instantiate compiler & VM locally inside the IDE
-const TOHI = (new Function(TOHI_ENGINE_SOURCE + `\nreturn { OP, OP_NAME, parseProgram, optimizeAST, compileBytecode, disassemble, createTohiVM };`))();
-
+return {OP,OP_NAME,parseProgram,optimizeAST,compileBytecode,disassemble,createTohiVM};})();
+const TOHI_ENGINE_SOURCE = "const OP = {\n  NOP:0, CONST:1, POP:2, DUP:3,\n  LOAD_L:4, STORE_L:5, LOAD_G:6, STORE_G:7, DEF_CONST:8,\n  ADD:10, SUB:11, MUL:12, DIV:13, MOD:14, NEG:15, NOT:16, POW:17,\n  EQ:20, NEQ:21, LT:22, LTE:23, GT:24, GTE:25,\n  JMP:30, JMP_F:31, JMP_T:32,\n  CALL:40, TAIL_CALL:41, RET:42, CALL_NATIVE:43,\n  MAKE_ARR:50, MAKE_OBJ:51, GET_IDX:52, SET_IDX:53, GET_PROP:54, SET_PROP:55,\n  MAKE_FN:56, TRY_BEGIN:60, TRY_END:61, THROW:62,\n  ITER_INIT:70, ITER_NEXT:71,\n  PRINT:80, SCREAM:81, SLEEP:82, ASK:83, CLEAR:84,\n  /* Superinstructions fused by Optimizer */\n  INC_L:90, INC_G:91, FOR_LT_JMP:92, LOAD_L_CONST_ADD:93, LOAD_L_CONST_MUL:94,\n  HALT:99\n};\n\nconst OP_NAME = Object.fromEntries(Object.entries(OP).map(([k,v])=>[v,k]));\n\nfunction tohiError(code, msg, line, col, srcLine){\n  const e = new Error(`ERROR ${code}: ${msg}${line?' (\u0633\u0637\u0631 '+line+(col?':'+col:'')+')':''}`);\n  e.tohiCode = code;\n  e.line = line||0;\n  e.col = col||0;\n  e.srcLine = srcLine||'';\n  return e;\n}\n/* =====================================================================\n   STAGE 5: TOHI VIRTUAL MACHINE (Stack VM + Cooperative Fibers + Memo)\n   Executes TOHI Bytecode DIRECTLY \u2014 zero eval, zero new Function!\n   ===================================================================== */\nfunction createTohiVM(bundle, env){\n  const fnMap = new Map();\n  for(const f of bundle.functions) fnMap.set(f.id, f);\n  const globals = Object.create(null);\n  const consts = new Set();\n  const memoCaches = new Map();\n  let opsExecuted = 0;\n\n  // Bind standard library & host intrinsics\n  const N = (fn) => ({ __tohiNative: true, fn });\n  const toArr = x => Array.isArray(x)?x:[x];\n\n  const std = {\n    PI: Math.PI, TAU: 2*Math.PI,\n    RAD:N(x=>x*Math.PI/180), DEG:N(x=>x*180/Math.PI),\n    RGBA:N((r,g,b,a=1)=>'rgba('+[r,g,b,a].join(',')+')'),\n    SMOOTH:N((a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)}),\n    WRAP:N((x,n)=>((x%n)+n)%n),\n    MIX:N((a,b,t)=>{if(![a,b].every(x=>/^#[a-f0-9]{6}$/i.test(x)))throw Error('MIX \u064a\u062d\u062a\u0627\u062c \u0644\u0648\u0646\u064a\u0646 \u0628\u0635\u064a\u063a\u0629 #rrggbb');return 'rgb('+[1,3,5].map(i=>{const v=x=>parseInt(x.slice(i,i+2),16);return Math.round(v(a)+(v(b)-v(a))*Math.max(0,Math.min(t,1)))}).join(',')+')'}),\n    DT: 1/60,\n    WIDTH: 360,\n    HEIGHT: 240,\n    TIME: 0,\n    MOUSE: {x:0,y:0,down:false},\n    ABS: N(Math.abs), ROUND: N(Math.round), FLOOR: N(Math.floor), CEIL: N(Math.ceil),\n    MIN: N(Math.min), MAX: N(Math.max), SQRT: N(Math.sqrt), POW: N(Math.pow),\n    SIN: N(Math.sin), COS: N(Math.cos), TAN: N(Math.tan), ATAN2: N(Math.atan2), SIGN: N(Math.sign),\n    LENGTH: N(a=>a?a.length:0), COUNT: N(a=>a?a.length:0),\n    SUM: N(a=>a.reduce((x,y)=>x+y,0)),\n    AVG: N(a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0),\n    PICK: N(a=>a[Math.floor(Math.random()*a.length)]),\n    SORT: N(a=>[...a].sort((x,y)=>x>y?1:x\u003cy?-1:0)),\n    REVERSE: N(a=>[...a].reverse()),\n    JOIN: N((a,s=', ')=>a.join(s)),\n    HAS: N((a,v)=>a.includes(v)),\n    UNIQUE: N(a=>[...new Set(a)]),\n    VIBE: N((x,...a)=>{for(let i=0;i+1\u003ca.length;i+=2)if(x===a[i])return a[i+1];return a.length%2?a[a.length-1]:null}),\n    TOP: N((a,n=3)=>[...a].sort((x,y)=>y-x).slice(0,n)),\n    MEDIAN: N(a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2}),\n    FREQ: N(a=>a.reduce((o,x)=>(o[x]=(o[x]||0)+1,o),{})),\n    PRIMES: N(n=>{n=Math.min(n,1e6);const no=[],r=[];for(let i=2;i\u003c=n;i++)if(!no[i]){r.push(i);for(let j=i*i;j\u003c=n;j+=i)no[j]=1}return r}),\n    ROAST: N((w='\u0623\u0646\u062a')=>w+[' \u064a\u062d\u062a\u0627\u062c\u0644\u0647 \u0686\u0627\u064a \u0648\u062a\u0631\u062a\u064a\u0628 \ud83e\uded6',' \u0645\u0646\u0637\u0642\u0647 \u0637\u0627\u064a\u0631 \u0648\u064a\u0647 \u0627\u0644\u0647\u0648\u0627 \ud83e\ude81',' \u062d\u062a\u0649 \u0627\u0644\u0640 VM \u0627\u0633\u062a\u063a\u0631\u0628 \ud83e\udd28'][Math.random()*3|0]),\n    SHUFFLE: N(a=>[...a].sort(()=>Math.random()-.5)),\n    FIRST: N(a=>a[0]),\n    LAST: N(a=>a[a.length-1]),\n    SPLIT: N((s,d=' ')=>String(s).split(d)),\n    KEYS: N(Object.keys),\n    RANGE: N((a,b)=>Array.from({length:Math.max(0,Math.min(100000,b-a+1))},(_,i)=>a+i)),\n    CLAMP: N((x,a,b)=>Math.min(b,Math.max(a,x))),\n    SHOUT: N(s=>String(s).toUpperCase()),\n    WHISPER: N(s=>String(s).toLowerCase()),\n    NUM: N(Number), TEXT: N(String),\n    CLOCK: N(()=>Date.now()/1000),\n    DIST: N((a,b,c,d)=>Math.hypot(c-a,d-b)),\n    LERP: N((a,b,t)=>a+(b-a)*t),\n    MAP: N((v,a,b,c,d)=>c+(v-a)*(d-c)/(b-a)),\n    RANDOM: N((a=0,b=1)=>a+Math.random()*(b-a)),\n    HSL: N((h,s=80,l=60)=>`hsl(${h},${s}%,${l}%)`),\n    CHANGED: N((a,i,v)=>{const b=a.slice();b[i]=v;return b}),\n    /* Strings & Data */\n    TRIM: N(s=>String(s).trim()),\n    REPLACE: N((s,a,b)=>String(s).replaceAll(String(a),String(b))),\n    SUBSTR: N((s,a,b)=>String(s).slice(a,b)),\n    CONTAINS: N((s,sub)=>String(s).includes(String(sub))),\n    PAD: N((s,n,ch='0')=>String(s).padStart(n,ch)),\n    FORMAT_NUM: N(n=>Number(n).toLocaleString()),\n    NOW_MS: N(()=>performance.now()),\n    JSON_PARSE: N(s=>JSON.parse(String(s))),\n    JSON_STR: N(o=>JSON.stringify(o)),\n    /* Easing & Spring Physics */\n    EASE_IN: N(t=>t*t*t),\n    EASE_OUT: N(t=>1-Math.pow(1-t,3)),\n    EASE_IO: N(t=>t\u003c.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2),\n    BOUNCE_EASE: N(t=>{const n=7.5625,d=2.75;if(t\u003c1/d)return n*t*t;if(t\u003c2/d)return n*(t-=1.5/d)*t+.75;if(t\u003c2.5/d)return n*(t-=2.25/d)*t+.9375;return n*(t-=2.625/d)*t+.984375}),\n    SPRING: N((cur,tgt,vel,k=180,d=16,dt=1/60)=>{const f=(tgt-cur)*k-vel*d;const nv=vel+f*dt;return{val:cur+nv*dt,vel:nv}}),\n    COLLIDE: N((a,b)=>{\n      if(a&&b&&a.w!=null&&b.w!=null) return a.x\u003cb.x+b.w && a.x+a.w>b.x && a.y\u003cb.y+b.h && a.y+a.h>b.y;\n      return Math.hypot((a.x||0)-(b.x||0),(a.y||0)-(b.y||0)) \u003c ((a.r||12)+(b.r||12));\n    }),\n    __GRID: N((r,c,v=0)=>Array.from({length:r},()=>Array(c).fill(v))),\n    __PUSH: N((a,v)=>a.push(v)),\n    __POP: N(a=>a.pop()),\n    __ROLL: N((a,b)=>a+Math.floor(Math.random()*(b-a+1))),\n    __FILTER: N((arr,fn)=>arr.filter(x=>callSync(fn,[x]))),\n    __MAP: N((arr,fn)=>arr.map(x=>callSync(fn,[x]))),\n    __SORTBY: N((arr,fn)=>arr.map(x=>[callSync(fn,[x]),x]).sort((a,b)=>a[0]>b[0]?1:a[0]\u003cb[0]?-1:0).map(x=>x[1])),\n    __BEST: N((arr,fn)=>{let b,top=-Infinity;for(const x of arr){const v=callSync(fn,[x]);if(v>top){top=v;b=x}}return b}),\n    __WORST: N((arr,fn)=>{let b,top=Infinity;for(const x of arr){const v=callSync(fn,[x]);if(v\u003ctop){top=v;b=x}}return b}),\n    __MIND: N((state,movesFn,playFn,judgeFn,depth)=>{\n      let nodes=0;\n      const walk=(s,d,a,b,me)=>{\n        if(++nodes>2e6) throw tohiError('003','OUTSMART: \u0642\u0644\u0644 \u0627\u0644\u0640 DEPTH');\n        const list=d>0?callSync(movesFn,[s,me]):[];\n        if(!list||!list.length) return callSync(judgeFn,[s,d]);\n        for(const m of list){\n          const v=walk(callSync(playFn,[s,m,me]),d-1,a,b,!me);\n          if(me){if(v>a)a=v} else if(v\u003cb)b=v;\n          if(a>=b) break;\n        }\n        return me?a:b;\n      };\n      let best, top=-Infinity;\n      for(const m of callSync(movesFn,[state,true])){\n        const v=walk(callSync(playFn,[state,m,true]),depth-1,top,Infinity,false);\n        if(best===undefined||v>top){top=v;best=m}\n      }\n      return best;\n    }),\n  };\n\n  Object.assign(globals, std);\n  if(env && env.natives){\n    for(const [k,v] of Object.entries(env.natives)) globals[k] = N(v);\n  }\n  if(env && env.props){\n    for(const [k,getter] of Object.entries(env.props)){\n      Object.defineProperty(globals, k, { get: getter, enumerable:true, configurable:true });\n    }\n  }\n\n  function makeClosure(fnId){\n    const fn=fnMap.get(fnId);\n    return { __tohiFn: true, fn };\n  }\n\n  /* Synchronous fast-path execution inside VM (for lambdas, minimax, benchmarks) */\n  function callSync(callee, args, budget=25000000){\n    if(callee && callee.__tohiNative) return callee.fn(...args);\n    if(!callee || !callee.__tohiFn) throw tohiError('003','\u0645\u062d\u0627\u0648\u0644\u0629 \u0627\u0633\u062a\u062f\u0639\u0627\u0621 \u0634\u064a\u0621 \u0644\u064a\u0633 \u0628\u062f\u0627\u0644\u0629');\n    const fn0=callee.fn;\n    const cacheKey = fn0.memo ? args.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join('|') : null;\n    if(cacheKey!==null){\n      let c=memoCaches.get(fn0.id);\n      if(!c){ c=new Map(); memoCaches.set(fn0.id,c); }\n      if(c.has(cacheKey)) return c.get(cacheKey);\n    }\n\n    const stack=[];\n    const frames=[{ fn: fn0, ip: 0, locals: new Array(Math.max(fn0.locals.length, args.length)), cacheKey }];\n    for(let i=0;i\u003cargs.length;i++) frames[0].locals[i]=args[i];\n    const tryStack=[];\n    let steps=0,sliceStart=performance.now();\n\n    while(frames.length){\n      if(++steps>budget) throw tohiError('003','\u062a\u062c\u0627\u0648\u0632\u062a \u0627\u0644\u0645\u0647\u0645\u0629 \u062d\u062f \u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a (STOP EATING MY RAM)',frames.at(-1).fn.lines[frames.at(-1).ip]);\n      opsExecuted++;\n      const fr=frames[frames.length-1];\n      const ins=fr.fn.code[fr.ip++];\n      if(!ins) { frames.pop(); continue; }\n      const op=ins[0], a=ins[1], b=ins[2];\n      try {\n        switch(op){\n          case OP.CONST: stack.push(fr.fn.consts[a]); break;\n          case OP.POP: stack.pop(); break;\n          case OP.DUP: stack.push(stack[stack.length-1]); break;\n          case OP.LOAD_L: stack.push(fr.locals[a]); break;\n          case OP.STORE_L: fr.locals[a]=stack.pop(); break;\n          case OP.LOAD_G: stack.push(globals[fr.fn.consts[a]]); break;\n          case OP.STORE_G: {\n            const name=fr.fn.consts[a];\n            if(consts.has(name)) throw tohiError('003','\u0644\u0627 \u064a\u0645\u0643\u0646 \u062a\u063a\u064a\u064a\u0631 \u0627\u0644\u062b\u0627\u0628\u062a: '+name,fr.fn.lines[fr.ip-1]);\n            globals[name]=stack.pop(); break;\n          }\n          case OP.DEF_CONST: {\n            const name=fr.fn.consts[a];\n            globals[name]=stack.pop(); consts.add(name); break;\n          }\n          case OP.INC_L: fr.locals[a]+=b; break;\n          case OP.INC_G: {\n            const name=fr.fn.consts[a];\n            if(consts.has(name)) throw tohiError('003','\u0644\u0627 \u064a\u0645\u0643\u0646 \u062a\u063a\u064a\u064a\u0631 \u0627\u0644\u062b\u0627\u0628\u062a: '+name,fr.fn.lines[fr.ip-1]);\n            globals[name]+=b; break;\n          }\n          case OP.LOAD_L_CONST_ADD: stack.push(fr.locals[a]+fr.fn.consts[b]); break;\n          case OP.LOAD_L_CONST_MUL: stack.push(fr.locals[a]*fr.fn.consts[b]); break;\n          case OP.ADD: { const r=stack.pop(),l=stack.pop(); stack.push(l+r); break; }\n          case OP.SUB: { const r=stack.pop(),l=stack.pop(); stack.push(l-r); break; }\n          case OP.MUL: { const r=stack.pop(),l=stack.pop(); stack.push(l*r); break; }\n          case OP.DIV: { const r=stack.pop(),l=stack.pop(); stack.push(l/r); break; }\n          case OP.MOD: { const r=stack.pop(),l=stack.pop(); stack.push(l%r); break; }\n          case OP.POW: { const r=stack.pop(),l=stack.pop(); stack.push(Math.pow(l,r)); break; }\n          case OP.NEG: stack.push(-stack.pop()); break;\n          case OP.NOT: stack.push(!stack.pop()); break;\n          case OP.EQ: { const r=stack.pop(),l=stack.pop(); stack.push(l===r); break; }\n          case OP.NEQ: { const r=stack.pop(),l=stack.pop(); stack.push(l!==r); break; }\n          case OP.LT: { const r=stack.pop(),l=stack.pop(); stack.push(l\u003cr); break; }\n          case OP.LTE: { const r=stack.pop(),l=stack.pop(); stack.push(l\u003c=r); break; }\n          case OP.GT: { const r=stack.pop(),l=stack.pop(); stack.push(l>r); break; }\n          case OP.GTE: { const r=stack.pop(),l=stack.pop(); stack.push(l>=r); break; }\n          case OP.JMP: fr.ip=a; break;\n          case OP.JMP_F: if(!stack[stack.length-1]) fr.ip=a; break;\n          case OP.JMP_T: if(stack[stack.length-1]) fr.ip=a; break;\n          case OP.MAKE_ARR: {\n            const arr=new Array(a);\n            for(let i=a-1;i>=0;i--) arr[i]=stack.pop();\n            stack.push(arr); break;\n          }\n          case OP.MAKE_OBJ: {\n            const obj={};\n            const pairs=new Array(a);\n            for(let i=a-1;i>=0;i--){ const v=stack.pop(),k=stack.pop(); pairs[i]=[k,v]; }\n            for(const [k,v] of pairs) obj[k]=v;\n            stack.push(obj); break;\n          }\n          case OP.GET_IDX: { const idx=stack.pop(),o=stack.pop(); stack.push(o[idx]); break; }\n          case OP.SET_IDX: { const v=stack.pop(),idx=stack.pop(),o=stack.pop(); o[idx]=v; if(a)stack.push(v); break; }\n          case OP.GET_PROP: {\n            const o=stack.pop(), p=fr.fn.consts[a];\n            const val=o[p];\n            if(val && val.__tohiFn) stack.push({ __tohiFn:true, fn:val.fn, self:o });\n            else stack.push(typeof val==='function'?N(val.bind(o)):val);\n            break;\n          }\n          case OP.SET_PROP: { const v=stack.pop(),o=stack.pop(); o[fr.fn.consts[a]]=v; if(b)stack.push(v); break; }\n          case OP.MAKE_FN: stack.push(makeClosure(a)); break;\n          case OP.CALL: {\n            const cl=stack.pop();\n            if(cl && cl.__tohiNative && a\u003c=6 && op===OP.CALL){\n              const p=stack.length-a;\n              const result=a==0?cl.fn() : a==1?cl.fn(stack[p+0]) : a==2?cl.fn(stack[p+0],stack[p+1]) : a==3?cl.fn(stack[p+0],stack[p+1],stack[p+2]) : a==4?cl.fn(stack[p+0],stack[p+1],stack[p+2],stack[p+3]) : a==5?cl.fn(stack[p+0],stack[p+1],stack[p+2],stack[p+3],stack[p+4]) : cl.fn(stack[p],stack[p+1],stack[p+2],stack[p+3],stack[p+4],stack[p+5]);\n              stack.length=p;stack.push(result);break;\n            }\n            const callArgs=new Array(a);\n            for(let i=a-1;i>=0;i--) callArgs[i]=stack.pop();\n            if(cl && cl.__tohiNative){\n              stack.push(cl.fn(...callArgs));\n            } else if(cl && cl.__tohiFn){\n              const tf=cl.fn;\n              if(tf.memo){\n                const ck=callArgs.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join('|');\n                let mc=memoCaches.get(tf.id);\n                if(!mc){ mc=new Map(); memoCaches.set(tf.id,mc); }\n                if(mc.has(ck)){ stack.push(mc.get(ck)); break; }\n                const nf={ fn: tf, ip:0, locals:new Array(Math.max(tf.locals.length,callArgs.length)), cacheKey: ck };\n                for(let i=0;i\u003ccallArgs.length;i++) nf.locals[i]=callArgs[i];\n                frames.push(nf);\n              } else {\n                const nf={ fn: tf, ip:0, locals:new Array(Math.max(tf.locals.length,callArgs.length)), cacheKey:null };\n                for(let i=0;i\u003ccallArgs.length;i++) nf.locals[i]=callArgs[i];\n                if(cl.self!==undefined){ const ms=tf.locals.indexOf('ME'); if(ms!==-1) nf.locals[ms]=cl.self; else globals.ME=cl.self; }\n                frames.push(nf);\n              }\n            } else if(typeof cl==='function'){\n              stack.push(cl(...callArgs));\n            } else throw tohiError('003','\u0627\u0644\u062f\u0627\u0644\u0629 \u063a\u064a\u0631 \u0645\u0639\u0631\u0641\u0629',fr.fn.lines[fr.ip-1]);\n            break;\n          }\n          case OP.TAIL_CALL: {\n            const cl=stack.pop();\n            const callArgs=new Array(a);\n            for(let i=a-1;i>=0;i--) callArgs[i]=stack.pop();\n            if(cl && cl.__tohiFn && !cl.fn.memo){\n              /* O(1) Tail-Call Optimization: REUSE current stack frame! */\n              const tf=cl.fn;\n              fr.fn=tf;\n              fr.ip=0;\n              fr.cacheKey=null;\n              const nl=new Array(Math.max(tf.locals.length,callArgs.length));\n              for(let i=0;i\u003ccallArgs.length;i++) nl[i]=callArgs[i];\n              fr.locals=nl;\n            } else if(cl && cl.__tohiNative){\n              stack.push(cl.fn(...callArgs));\n            } else if(cl && cl.__tohiFn){\n              const nf={ fn: cl.fn, ip:0, locals:new Array(Math.max(cl.fn.locals.length,callArgs.length)), cacheKey:null };\n              for(let i=0;i\u003ccallArgs.length;i++) nf.locals[i]=callArgs[i];\n              frames.push(nf);\n            } else throw tohiError('003','\u062f\u0627\u0644\u0629 \u063a\u064a\u0631 \u0645\u0639\u0631\u0641\u0629 \u0641\u064a Tail Call',fr.fn.lines[fr.ip-1]);\n            break;\n          }\n          case OP.RET: {\n            const retVal=stack.pop();\n            const done=frames.pop();\n            if(done.cacheKey!==null){\n              let mc=memoCaches.get(done.fn.id);\n              if(!mc){ mc=new Map(); memoCaches.set(done.fn.id,mc); }\n              mc.set(done.cacheKey, retVal);\n            }\n            if(frames.length===0) return retVal;\n            stack.push(retVal);\n            break;\n          }\n          case OP.TRY_BEGIN: tryStack.push({depth:frames.length, catchIp:a, stackLen:stack.length}); break;\n          case OP.TRY_END: tryStack.pop(); break;\n          case OP.THROW: { const err=stack.pop(); throw (err instanceof Error?err:tohiError('003',String(err),fr.fn.lines[fr.ip-1])); }\n          case OP.PRINT: if(env.print) env.print(stack.pop(), false); else stack.pop(); break;\n          case OP.SCREAM: if(env.print) env.print(stack.pop(), true); else stack.pop(); break;\n          case OP.CLEAR: if(env.clear) env.clear(); break;\n          case OP.HALT: return stack.pop();\n        }\n      } catch(e){\n        const handler=tryStack.pop();\n        if(handler){\n          while(frames.length>handler.depth) frames.pop();\n          stack.length=handler.stackLen;\n          stack.push(e.message||String(e));\n          frames[frames.length-1].ip=handler.catchIp;\n        } else {\n          if(!e.line) e.line=fr.fn.lines[Math.max(0,fr.ip-1)]||0;\n          throw e;\n        }\n      }\n    }\n    return stack.pop();\n  }\n\n  /* Async Cooperative Fiber Runner (never freezes UI, supports SLEEP / ASK / frames) */\n  async function runFiber(fnObj, args=[], maxOps=5000000){\n    const stack=[];\n    const frames=[{ fn: fnObj, ip:0, locals:new Array(Math.max(fnObj.locals.length,args.length)), cacheKey:null }];\n    for(let i=0;i\u003cargs.length;i++) frames[0].locals[i]=args[i];\n    const tryStack=[];\n    let steps=0,sliceStart=performance.now();\n\n    while(frames.length){\n      if(++steps>maxOps) throw tohiError('003','STOP EATING MY RAM: \u062a\u062c\u0627\u0648\u0632\u062a \u062d\u062f \u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a');\n      if((steps&16383)===0 && performance.now()-sliceStart>8){await new Promise(r=>setTimeout(r,0));sliceStart=performance.now()}\n      opsExecuted++;\n      const fr=frames[frames.length-1];\n      const ins=fr.fn.code[fr.ip++];\n      if(!ins){ frames.pop(); continue; }\n      const op=ins[0], a=ins[1], b=ins[2];\n      try {\n        switch(op){\n          case OP.CONST: stack.push(fr.fn.consts[a]); break;\n          case OP.POP: stack.pop(); break;\n          case OP.DUP: stack.push(stack[stack.length-1]); break;\n          case OP.LOAD_L: stack.push(fr.locals[a]); break;\n          case OP.STORE_L: fr.locals[a]=stack.pop(); break;\n          case OP.LOAD_G: stack.push(globals[fr.fn.consts[a]]); break;\n          case OP.STORE_G: {\n            const name=fr.fn.consts[a];\n            if(consts.has(name)) throw tohiError('003','\u0644\u0627 \u064a\u0645\u0643\u0646 \u062a\u063a\u064a\u064a\u0631 \u0627\u0644\u062b\u0627\u0628\u062a: '+name,fr.fn.lines[fr.ip-1]);\n            globals[name]=stack.pop(); break;\n          }\n          case OP.DEF_CONST: {\n            const name=fr.fn.consts[a];\n            globals[name]=stack.pop(); consts.add(name); break;\n          }\n          case OP.INC_L: fr.locals[a]+=b; break;\n          case OP.INC_G: {\n            const name=fr.fn.consts[a];\n            if(consts.has(name)) throw tohiError('003','\u0644\u0627 \u064a\u0645\u0643\u0646 \u062a\u063a\u064a\u064a\u0631 \u0627\u0644\u062b\u0627\u0628\u062a: '+name,fr.fn.lines[fr.ip-1]);\n            globals[name]+=b; break;\n          }\n          case OP.LOAD_L_CONST_ADD: stack.push(fr.locals[a]+fr.fn.consts[b]); break;\n          case OP.LOAD_L_CONST_MUL: stack.push(fr.locals[a]*fr.fn.consts[b]); break;\n          case OP.ADD: { const r=stack.pop(),l=stack.pop(); stack.push(l+r); break; }\n          case OP.SUB: { const r=stack.pop(),l=stack.pop(); stack.push(l-r); break; }\n          case OP.MUL: { const r=stack.pop(),l=stack.pop(); stack.push(l*r); break; }\n          case OP.DIV: { const r=stack.pop(),l=stack.pop(); stack.push(l/r); break; }\n          case OP.MOD: { const r=stack.pop(),l=stack.pop(); stack.push(l%r); break; }\n          case OP.POW: { const r=stack.pop(),l=stack.pop(); stack.push(Math.pow(l,r)); break; }\n          case OP.NEG: stack.push(-stack.pop()); break;\n          case OP.NOT: stack.push(!stack.pop()); break;\n          case OP.EQ: { const r=stack.pop(),l=stack.pop(); stack.push(l===r); break; }\n          case OP.NEQ: { const r=stack.pop(),l=stack.pop(); stack.push(l!==r); break; }\n          case OP.LT: { const r=stack.pop(),l=stack.pop(); stack.push(l\u003cr); break; }\n          case OP.LTE: { const r=stack.pop(),l=stack.pop(); stack.push(l\u003c=r); break; }\n          case OP.GT: { const r=stack.pop(),l=stack.pop(); stack.push(l>r); break; }\n          case OP.GTE: { const r=stack.pop(),l=stack.pop(); stack.push(l>=r); break; }\n          case OP.JMP: fr.ip=a; break;\n          case OP.JMP_F: if(!stack[stack.length-1]) fr.ip=a; break;\n          case OP.JMP_T: if(stack[stack.length-1]) fr.ip=a; break;\n          case OP.MAKE_ARR: {\n            const arr=new Array(a);\n            for(let i=a-1;i>=0;i--) arr[i]=stack.pop();\n            stack.push(arr); break;\n          }\n          case OP.MAKE_OBJ: {\n            const obj={};\n            const pairs=new Array(a);\n            for(let i=a-1;i>=0;i--){ const v=stack.pop(),k=stack.pop(); pairs[i]=[k,v]; }\n            for(const [k,v] of pairs) obj[k]=v;\n            stack.push(obj); break;\n          }\n          case OP.GET_IDX: { const idx=stack.pop(),o=stack.pop(); stack.push(o[idx]); break; }\n          case OP.SET_IDX: { const v=stack.pop(),idx=stack.pop(),o=stack.pop(); o[idx]=v; if(a)stack.push(v); break; }\n          case OP.GET_PROP: {\n            const o=stack.pop(), p=fr.fn.consts[a];\n            const val=o[p];\n            if(val && val.__tohiFn) stack.push({ __tohiFn:true, fn:val.fn, self:o });\n            else stack.push(typeof val==='function'?N(val.bind(o)):val);\n            break;\n          }\n          case OP.SET_PROP: { const v=stack.pop(),o=stack.pop(); o[fr.fn.consts[a]]=v; if(b)stack.push(v); break; }\n          case OP.MAKE_FN: stack.push(makeClosure(a)); break;\n          case OP.CALL: {\n            const cl=stack.pop();\n            if(cl && cl.__tohiNative && a\u003c=6 && op===OP.CALL){\n              const p=stack.length-a;\n              const result=a==0?cl.fn() : a==1?cl.fn(stack[p+0]) : a==2?cl.fn(stack[p+0],stack[p+1]) : a==3?cl.fn(stack[p+0],stack[p+1],stack[p+2]) : a==4?cl.fn(stack[p+0],stack[p+1],stack[p+2],stack[p+3]) : a==5?cl.fn(stack[p+0],stack[p+1],stack[p+2],stack[p+3],stack[p+4]) : cl.fn(stack[p],stack[p+1],stack[p+2],stack[p+3],stack[p+4],stack[p+5]);\n              stack.length=p;stack.push(result && typeof result.then===\"function\"?await result:result);break;\n            }\n            const callArgs=new Array(a);\n            for(let i=a-1;i>=0;i--) callArgs[i]=stack.pop();\n            if(cl && cl.__tohiNative){\n              const res=cl.fn(...callArgs);\n              stack.push(res && typeof res.then==='function' ? await res : res);\n            } else if(cl && cl.__tohiFn){\n              const tf=cl.fn;\n              if(tf.memo){\n                const ck=callArgs.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join('|');\n                let mc=memoCaches.get(tf.id);\n                if(!mc){ mc=new Map(); memoCaches.set(tf.id,mc); }\n                if(mc.has(ck)){ stack.push(mc.get(ck)); break; }\n                const nf={ fn: tf, ip:0, locals:new Array(Math.max(tf.locals.length,callArgs.length)), cacheKey:ck };\n                for(let i=0;i\u003ccallArgs.length;i++) nf.locals[i]=callArgs[i];\n                frames.push(nf);\n              } else {\n                const nf={ fn: tf, ip:0, locals:new Array(Math.max(tf.locals.length,callArgs.length)), cacheKey:null };\n                for(let i=0;i\u003ccallArgs.length;i++) nf.locals[i]=callArgs[i];\n                if(cl.self!==undefined){ const ms=tf.locals.indexOf('ME'); if(ms!==-1) nf.locals[ms]=cl.self; else globals.ME=cl.self; }\n                frames.push(nf);\n              }\n            } else if(typeof cl==='function'){\n              stack.push(await cl(...callArgs));\n            } else throw tohiError('003','\u0627\u0644\u062f\u0627\u0644\u0629 \u063a\u064a\u0631 \u0645\u0639\u0631\u0641\u0629',fr.fn.lines[fr.ip-1]);\n            break;\n          }\n          case OP.TAIL_CALL: {\n            const cl=stack.pop();\n            const callArgs=new Array(a);\n            for(let i=a-1;i>=0;i--) callArgs[i]=stack.pop();\n            if(cl && cl.__tohiFn && !cl.fn.memo){\n              const tf=cl.fn;\n              fr.fn=tf; fr.ip=0; fr.cacheKey=null;\n              const nl=new Array(Math.max(tf.locals.length,callArgs.length));\n              for(let i=0;i\u003ccallArgs.length;i++) nl[i]=callArgs[i];\n              fr.locals=nl;\n            } else if(cl && cl.__tohiNative){\n              stack.push(await cl.fn(...callArgs));\n            } else if(cl && cl.__tohiFn){\n              const nf={ fn: cl.fn, ip:0, locals:new Array(Math.max(cl.fn.locals.length,callArgs.length)), cacheKey:null };\n              for(let i=0;i\u003ccallArgs.length;i++) nf.locals[i]=callArgs[i];\n              frames.push(nf);\n            } else throw tohiError('003','\u062f\u0627\u0644\u0629 \u063a\u064a\u0631 \u0645\u0639\u0631\u0641\u0629 \u0641\u064a Tail Call',fr.fn.lines[fr.ip-1]);\n            break;\n          }\n          case OP.RET: {\n            const retVal=stack.pop();\n            const done=frames.pop();\n            if(done.cacheKey!==null){\n              let mc=memoCaches.get(done.fn.id);\n              if(!mc){ mc=new Map(); memoCaches.set(done.fn.id,mc); }\n              mc.set(done.cacheKey, retVal);\n            }\n            if(frames.length===0) return retVal;\n            stack.push(retVal);\n            break;\n          }\n          case OP.TRY_BEGIN: tryStack.push({depth:frames.length, catchIp:a, stackLen:stack.length}); break;\n          case OP.TRY_END: tryStack.pop(); break;\n          case OP.THROW: { const err=stack.pop(); throw (err instanceof Error?err:tohiError('003',String(err),fr.fn.lines[fr.ip-1])); }\n          case OP.PRINT: if(env.print) env.print(stack.pop(), false); else stack.pop(); break;\n          case OP.SCREAM: if(env.print) env.print(stack.pop(), true); else stack.pop(); break;\n          case OP.CLEAR: if(env.clear) env.clear(); break;\n          case OP.SLEEP: {\n            const sec=Number(stack.pop())||0;\n            await new Promise(r=>setTimeout(r, Math.max(0, sec*1000)));\n            steps=0;\n            break;\n          }\n          case OP.ASK: {\n            const q=stack.pop();\n            const ans = env.ask ? await env.ask(String(q)) : '';\n            stack.push(ans);\n            steps=0;\n            break;\n          }\n          case OP.HALT: return stack.pop();\n        }\n      } catch(e){\n        const handler=tryStack.pop();\n        if(handler){\n          while(frames.length>handler.depth) frames.pop();\n          stack.length=handler.stackLen;\n          stack.push(e.message||String(e));\n          frames[frames.length-1].ip=handler.catchIp;\n        } else {\n          if(!e.line) e.line=fr.fn.lines[Math.max(0,fr.ip-1)]||0;\n          const trace=frames.slice().reverse().map(f=>`  \u21b3 ${f.fn.name} (\u0633\u0637\u0631 ${f.fn.lines[Math.max(0,f.ip-1)]||0})`).join('\\n');\n          const err=new Error(`${e.message||e}\\n${trace}`);\n          err.line=e.line;\n          throw err;\n        }\n      }\n    }\n    return stack.pop();\n  }\n\n  return {\n    globals,\n    run: () => runFiber(fnMap.get(bundle.entry)),\n    runSync: () => callSync({ __tohiFn: true, fn: fnMap.get(bundle.entry) }, []),\n    runFiber,\n    callSync,\n    getOps: () => opsExecuted\n  };\n}";
 /* =====================================================================
    STANDALONE RUNTIME PAGE (SHIPS ONLY BYTECODE + TOHI VM — NO USER JS!)
    ===================================================================== */
 const END='<\/script>';
-function buildStandalonePage(bundle, db={}){
-  const quality=Number(store.get('quality',2));
+function makeWebPage(bundle, db, quality, TOHI_ENGINE_SOURCE){
   const hostRuntime = `
 const __BYTECODE = ${JSON.stringify({entry:bundle.entry,functions:bundle.functions,stats:bundle.stats}).replace(/</g,'\\u003c')};
 const __DB = ${JSON.stringify(db).replace(/</g,'\\u003c')};
@@ -2915,6 +2909,9 @@ ${hostRuntime}
 ${END}
 </body>`;
 }
+function buildStandalonePage(bundle,db={}){
+  return makeWebPage(bundle,db,Number(store.get('quality',2)),TOHI_ENGINE_SOURCE)
+}
 
 /* =====================================================================
    IDE STATE, INSPECTOR & LIVE BENCHMARK ("تحدّى JS")
@@ -2965,7 +2962,7 @@ function updateInspector(bundle, mode=vmViewMode){
     const s=bundle.stats;
     const saved=s.rawOps?Math.round((1-s.optOps/s.rawOps)*100):0;
     $('out').textContent = EN?[`Raw instructions: ${s.rawOps}`,`Optimized: ${s.optOps} (${saved}% saved)`,`Folded constants: ${s.folded}`,`Removed branches: ${s.dead}`,`Fused operations: ${s.superinst}`,`Tail calls: ${s.tcoCalls}`,`Functions: ${bundle.functions.length}`].join('\n'):[
-      '=== تقرير محسّن TOHI# 13 ===',
+      '=== تقرير محسّن TOHI# 14 ===',
       `تعليمات قبل الدمج: ${s.rawOps}`,
       `تعليمات بعد الدمج: ${s.optOps}  (توفير ${saved}%)`,
       `ثوابت تم طيها وقت الترجمة (Constant Folding): ${s.folded}`,
@@ -3012,7 +3009,7 @@ function runBenchmark(){
   tab('vm');
   vmViewMode='bench';
   document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m==='bench'));
-  const lines=['=== تحدّي الأداء والذكاء: TOHI# 13 VM ضد JavaScript ===\n'];
+  const lines=['=== تحدّي الأداء والذكاء: TOHI# 14 VM ضد JavaScript ===\n'];
 
   // 1) Tail-Call Optimization: depth 50,000
   const tcoSrc=`TEACH sumDown(n, acc)
@@ -3033,7 +3030,7 @@ ENOUGH`;
     jsTcoRes='انفجر الستاك! ('+err.name+': '+err.message+')';
   }
   lines.push('1) استدعاء ذيلي عميق (50,000 مستوى):');
-  lines.push(`   TOHI# 13 VM (TCO O(1) ستاك): نجح! النتيجة = ${tcoVal}  (${(t1-t0).toFixed(2)} ms)`);
+  lines.push(`   TOHI# 14 VM (TCO O(1) ستاك): نجح! النتيجة = ${tcoVal}  (${(t1-t0).toFixed(2)} ms)`);
   lines.push(`   JavaScript (V8/المتصفح):      ${jsTcoRes}\n`);
 
   // 2) Auto-Memoization: Fibonacci(40)
@@ -3055,7 +3052,7 @@ ENOUGH`;
   const j1=performance.now();
 
   lines.push('2) فيبوناتشي بالذكاء (تخزين مؤقت في المحركين):');
-  lines.push(`   TOHI# 13 VM (fib(42)): نجح بـ ${(f1-f0).toFixed(2)} ms  -> ${fibVal}`);
+  lines.push(`   TOHI# 14 VM (fib(42)): نجح بـ ${(f1-f0).toFixed(2)} ms  -> ${fibVal}`);
   lines.push(`   JavaScript   (fib(42)): استغرق ${(j1-j0).toFixed(2)} ms -> ${jVal}  \n`);
 
   // 3) Constant Folding & Superinstructions
@@ -3115,7 +3112,7 @@ const CMD={
   ls:['ملفاتك المحفوظة',()=>say(Object.keys(files).join('  ')||(EN?'No saved files':'ماكو ملفات'))],
   undo:['رجّع الكود السابق',()=>setCode(store.get('backup',code.value))],
   clear:['امسح الطرفية',()=>term.replaceChildren()],
-  ver:['الإصدار',()=>say('TOHI# 13 — Native Bytecode VM (No JS Transpilation)')],
+  ver:['الإصدار',()=>say('TOHI# 14 — Native Bytecode VM (No JS Transpilation)')],
 };
 
 function exec(line){
@@ -3471,7 +3468,7 @@ for(const [key,def] of Object.entries({theme:'night',quality:2,sz:15,split:50,h:
 $('pick').oninput=e=>$('swatch').textContent=e.target.value;
 $('insertColor').onclick=()=>{code.setRangeText('"'+$('pick').value+'"',code.selectionStart,code.selectionEnd,'end');code.oninput();$('prefs').close();tab('code');code.focus()};
 
-const IO_SYMBOLS={"__bss_start": 4096, "_edata": 4096, "_end": 4096, "append": 0, "failure": 100, "flush": 54, "number": 114}, IO_HEX="4989f04989d1b9000001004c29e97507e821000000ebef4c39c9490f47c94c89c64b8d3c2c4901cd4929c94901c8f3a44d85c975d1c34c89e64c89ea4531ed4885d2741fb801000000bf010000000f054883f8fc74e94885c07e094801c64829c2ebdcc3bf02000000b83c0000000f050f0b4883ec3066490f7ec24c89d0480fbaf03f66480f6ec0f24c0f2cc04d85c078d2f2490f2ac8f20f5cc1b940420f00f20f2ac9f20f59c1f2480f2dc039c8750549ffc031c0488d742430b90a00000085c07427bf0600000031d2f7f185d27508ffcfebf431d2f7f180c23048ffce8816ffcf75f048ffcec6062e4c89c04885c0750d488d5424304839d675034531d231d248f7f180c23048ffce88164885c075ee4d85d2790648ffcec6062d488d5424304829f2e8d6feffff4883c430c3";
+const { IO_SYMBOLS, IO_HEX } = {"IO_SYMBOLS": {"__bss_start": 4096, "_edata": 4096, "_end": 4096, "append": 0, "failure": 100, "flush": 54, "number": 114}, "IO_HEX": "4989f04989d1b9000001004c29e97507e821000000ebef4c39c9490f47c94c89c64b8d3c2c4901cd4929c94901c8f3a44d85c975d1c34c89e64c89ea4531ed4885d2741fb801000000bf010000000f054883f8fc74e94885c07e094801c64829c2ebdcc3bf02000000b83c0000000f050f0b4883ec3066490f7ec24c89d0480fbaf03f66480f6ec0f24c0f2cc04d85c078d2f2490f2ac8f20f5cc1b940420f00f20f2ac9f20f59c1f2480f2dc039c8750549ffc031c0488d742430b90a00000085c07427bf0600000031d2f7f185d27508ffcfebf431d2f7f180c23048ffce8816ffcf75f048ffcec6062e4c89c04885c0750d488d5424304839d675034531d231d248f7f180c23048ffce88164885c075ee4d85d2790648ffcec6062d488d5424304829f2e8d6feffff4883c430c3"};
 // TOHI Native • x86-64 SSE2, Linux ELF. Only used at build/export time.
 function nativeELF(ast){
   const code=[], refs=[], labels=new Map(), pool=new Map(), utf=new TextEncoder()
@@ -3911,7 +3908,6 @@ function nativeELF(ast){
   u(120,0x6474e551);u(124,6);u(168,16)
   out.set(code,head);return {out,svg}
 }
-
 // Compilation stays in the editor. The downloaded executable contains no editor code.
 const nativeBox=document.createElement('dialog')
 nativeBox.id='nativeBox'
@@ -3979,7 +3975,7 @@ const initialCode=(resetSample?null:store.get('code',null))??exampleSource('بح
 setCode(initialCode);
 guide();
 if(initialCode===exampleSource('بحيرة الغروب'))run();else{tab(innerWidth>860?'view':'code');compileOnly(initialCode)}
-say(EN?'TOHI# 13 ready':'TOHI# 13 جاهز','d');
+say(EN?'TOHI# 14 ready':'TOHI# 14 جاهز','d');
 </script>
 </body>
 </html>

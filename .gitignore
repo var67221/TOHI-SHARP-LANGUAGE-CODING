@@ -3,3 +3,9 @@ __pycache__/
 *.run
 .env*
 .DS_Store
+node_modules/
+dist/
+out/
+.vscode-test/
+*.tgz
+*.vsix
