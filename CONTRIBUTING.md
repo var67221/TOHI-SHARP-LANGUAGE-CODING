@@ -49,3 +49,7 @@ For a VS Code extension-host test on a Linux desktop, run `npm run test:host --p
 ## Review guidelines
 
 Write a focused change, include a regression case, explain any syntax changes and link the relevant documentation. Do not commit secrets, local drafts, node_modules or generated executable files. Time measurements must report the input, host, execution mode and timing boundaries.
+
+## Release attachments
+
+Maintainers can run **Attach verified release files** from the Actions tab on main. Use an existing release tag. Review and commit the matching `releases/<tag>/SHA256SUMS` before dispatch. The job downloads the official distribution, requires every digest to match, and uploads the packages and checksum manifest without replacing assets. It does not publish to npm or an editor marketplace.
