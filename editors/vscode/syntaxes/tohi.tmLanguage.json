@@ -1,0 +1,59 @@
+{
+  "name": "TOHI#",
+  "scopeName": "source.tohi",
+  "patterns": [
+    {
+      "name": "comment.line.tohi",
+      "match": "^\\s*(?:#|//|NOTE\\b).*$"
+    },
+    {
+      "name": "string.quoted.tohi",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.tohi",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.tohi",
+      "begin": "'",
+      "end": "'|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.tohi",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.tohi",
+      "begin": "`",
+      "end": "`|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.tohi",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "keyword.control.tohi",
+      "match": "(?<![\\p{L}\\p{N}_])(?:استعد الحالة|احفظ الحالة|مستطيل ناعم|امسح اللوحة|قص مسار|خط النص|كل إطار|مستطيل|بيضاوي|شفافية|خلفية|دائرة|منحنى|إزاحة|دوران|تحجيم|تقطيع|نهاية|طالما|لوحة|مضلع|نجمة|مسار|بذرة|حلقة|توهج|اكتب|اطبع|احچي|مرات|حبر|قوس|دمج|خلي|اذا|الى|خلص|يلا|سوي|رجع|گول|كول|كرر|عند|خط|لف|من|لو|لا|بس)(?![\\p{L}\\p{N}_])"
+    },
+    {
+      "name": "constant.numeric.tohi",
+      "match": "(?<![\\p{L}\\p{N}_])[0-9٠-٩۰-۹]+(?:[.٫][0-9٠-٩۰-۹]+)?"
+    },
+    {
+      "name": "support.function.tohi",
+      "match": "\\b[A-Z][A-Z_]+(?=\\()"
+    },
+    {
+      "name": "keyword.control.tohi",
+      "match": "\\b(?:IF|ELSE|ENOUGH|THEN|MARCH|TO|FROM|TEACH|GIVE|BACK|SAY|REMEMBER|LET|DRAW|CANVAS|DO|REPEAT|[A-Z]{2,})\\b"
+    }
+  ]
+}

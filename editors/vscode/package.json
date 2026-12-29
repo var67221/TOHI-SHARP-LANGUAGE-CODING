@@ -1,0 +1,137 @@
+{
+  "name": "tohi-language-support",
+  "displayName": "TOHI# Language Support",
+  "publisher": "var67221",
+  "version": "14.0.0",
+  "description": "English, Arabic and Iraqi Arabic language tools for TOHI# with a bundled compiler, bytecode VM and Linux x86-64 exporter.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/var67221/tohi.git",
+    "directory": "editors/vscode"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "tohi",
+    "arabic",
+    "iraqi",
+    "compiler",
+    "creative coding"
+  ],
+  "main": "./out/extension.cjs",
+  "icon": "icons/tohi.png",
+  "activationEvents": [
+    "onLanguage:tohi"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "package": "npm run build && vsce package --no-dependencies --out ../../dist/tohi.vsix"
+  },
+  "dependencies": {
+    "vscode-languageclient": "9.0.1"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "3.6.2",
+    "esbuild": "0.25.12",
+    "@vscode/test-electron": "2.5.2"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "tohi",
+        "extensions": [
+          ".tohi"
+        ],
+        "aliases": [
+          "TOHI#",
+          "tohi"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/tohi.svg",
+          "dark": "./icons/tohi.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "tohi",
+        "scopeName": "source.tohi",
+        "path": "./syntaxes/tohi.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "tohi",
+        "path": "./snippets/tohi.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "tohi.run",
+        "category": "TOHI#",
+        "title": "Run in VM",
+        "enablement": "editorLangId == tohi"
+      },
+      {
+        "command": "tohi.build",
+        "category": "TOHI#",
+        "title": "Build Native (Linux x86-64)",
+        "enablement": "editorLangId == tohi"
+      },
+      {
+        "command": "tohi.check",
+        "category": "TOHI#",
+        "title": "Check Program",
+        "enablement": "editorLangId == tohi"
+      },
+      {
+        "command": "tohi.asm",
+        "category": "TOHI#",
+        "title": "Show Bytecode",
+        "enablement": "editorLangId == tohi"
+      },
+      {
+        "command": "tohi.web",
+        "category": "TOHI#",
+        "title": "Export Web HTML",
+        "enablement": "editorLangId == tohi"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "tohi.run",
+          "when": "editorLangId == tohi"
+        },
+        {
+          "command": "tohi.build",
+          "when": "editorLangId == tohi"
+        },
+        {
+          "command": "tohi.check",
+          "when": "editorLangId == tohi"
+        },
+        {
+          "command": "tohi.asm",
+          "when": "editorLangId == tohi"
+        },
+        {
+          "command": "tohi.web",
+          "when": "editorLangId == tohi"
+        }
+      ]
+    }
+  }
+}

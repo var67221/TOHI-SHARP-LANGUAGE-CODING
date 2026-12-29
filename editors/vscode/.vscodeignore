@@ -1,0 +1,7 @@
+node_modules/**
+.vscode-test/**
+test/**
+build.cjs
+extension.cjs
+package-lock.json
+**/*.vsix

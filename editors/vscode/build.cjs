@@ -1,0 +1,10 @@
+const fs=require('node:fs')
+const path=require('node:path')
+const esbuild=require('esbuild')
+const root='../..'
+fs.mkdirSync('../../dist',{recursive:true})
+esbuild.buildSync({entryPoints:['extension.cjs'],bundle:true,platform:'node',external:['vscode'],
+ target:'node18',outfile:'out/extension.cjs',legalComments:'eof'})
+for(const item of ['compiler','vm','cli','language-server','native/cli.cjs','native/runtime.json','native/emit.js','package.json'])
+ fs.cpSync(path.join(root,item),path.join('out/tools',item),{recursive:true})
+fs.copyFileSync('../../LICENSE','LICENSE')

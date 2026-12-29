@@ -1,0 +1,8 @@
+{
+ "Print":{"prefix":"say","body":["SAY \"${1:Hello}\""]},
+ "Function":{"prefix":"teach","body":["TEACH ${1:twice}(${2:x})","  GIVE ME BACK ${2:x} * 2","ENOUGH"]},
+ "Loop":{"prefix":"march","body":["MARCH ${1:i} FROM 1 TO ${2:10}","  SAY ${1:i}","ENOUGH"]},
+ "Iraqi loop":{"prefix":"كرر","body":["كرر ${1:٣} مرات","  گول \"${2:هلا}\"","بس"]},
+ "Arabic canvas":{"prefix":"لوحة","body":["لوحة ٦٤٠، ٤٨٠","خلفية \"#102920\"","دائرة ٣٢٠، ٢٤٠، ٨٠، \"gold\""]},
+ "Animation":{"prefix":"frame","body":["CANVAS 640, 480","EVERY FRAME","  BACKGROUND \"#102920\"","  DRAW CIRCLE 320 + 80 * SIN(TIME), 240, 50, \"gold\"","ENOUGH"]}
+}
