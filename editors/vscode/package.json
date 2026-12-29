@@ -36,7 +36,8 @@
   },
   "scripts": {
     "build": "node build.cjs",
-    "package": "npm run build && vsce package --no-dependencies --out ../../dist/tohi.vsix"
+    "package": "npm run build && vsce package --no-dependencies --out ../../dist/tohi.vsix",
+    "test:host": "node test/run.cjs"
   },
   "dependencies": {
     "vscode-languageclient": "9.0.1"

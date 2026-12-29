@@ -1,0 +1,4 @@
+LET name BE "TOHI#"
+REPEAT 3 TIMES
+  SAY "Hello, " + name
+ENOUGH

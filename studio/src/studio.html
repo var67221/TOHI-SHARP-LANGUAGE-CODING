@@ -6,6 +6,7 @@
 <meta name="description" content="Write TOHI# in English or Arabic. Draw, animate, explore bytecode and export native Linux programs in your browser.">
 <meta name="theme-color" content="#171c26">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23171c26'/%3E%3Cpath d='M5 13L20 5L35 13L20 21ZM5 20L20 28L35 20M5 27L20 35L35 27' fill='none' stroke='%2378ead2' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://tohi-82x.pages.dev/studio/">
 <title>TOHI Studio 11 • مرسم البرمجة</title>
 <style>
 :root{
@@ -196,8 +197,9 @@ nav button,.tools button{font-size:13px;padding:7px 3px}
       <button data-c="ai">انسخ الدليل للـ AI</button>
       <button data-c="full">كبّر النتيجة</button>
       <button data-c="color">بدّل اللون</button>
+      <a href="https://tohi-82x.pages.dev/">TOHI#</a>
       <a href="https://github.com/var67221/tohi" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-      <a href="https://tohi-82x.pages.dev/tohi-13.zip" target="_blank" rel="noopener noreferrer">تنزيل الاستوديو</a>
+      <a href="https://tohi-82x.pages.dev/files/tohi-studio.zip" target="_blank" rel="noopener noreferrer">تنزيل الاستوديو</a>
     </div>
   </details>
 </header>
@@ -423,8 +425,8 @@ const AI=()=>`# TOHI# 11 — AI Specification & Language Reference
 > Reference for writing TOHI# programs.
 
 ## Execution Architecture (NOT JavaScript transpilation!)
-TOHI# 11 runs on its own 4-stage pipeline:
-  Source -> Lexer -> Recursive-Descent Parser (AST) -> Optimizer (Constant Folding, Dead Code Elimination, Peephole Superinstructions) -> Stack Bytecode VM (Cooperative Fibers, O(1) Tail-Call Optimization, Auto-Memoization).
+TOHI# 11 web execution pipeline:
+  Source -> Lexer -> Recursive-Descent Parser (AST) -> Optimizer (Constant Folding, Dead Code Elimination, Peephole Superinstructions) -> Stack Bytecode VM (Cooperative Fibers, tail-call optimization, opt-in MEMO caching).
 
 ## Critical Syntax Rules for AI Code Generation
 1. One statement per line. Core keywords are UPPERCASE.
@@ -433,7 +435,7 @@ TOHI# 11 runs on its own 4-stage pipeline:
 4. Single-line function: \`TEACH add(a, b) = a + b\` (no \`ENOUGH\`).
 5. Equality & booleans: \`IS\` (\`==\`), \`IS NOT\` (\`!=\`), \`IS BIGGER THAN\` (\`>\`), \`IS SMALLER THAN\` (\`<\`), \`IS AT LEAST\` (\`>=\`), \`IS AT MOST\` (\`<=\`), \`AND\`, \`OR\`, \`NOT\`, \`YES SIR\` (\`true\`), \`NO SIR\` (\`false\`), \`NULL\`. Standard operators \`== != < <= > >= && || ! + - * / % **\` also work.
 6. Arrays are 0-indexed (\`list[0]\`). Use \`REMEMBER x IS val\` to declare, \`NOW x IS val\` or \`x = val\` to update.
-7. Prefer \`MEMO TEACH\` for recursive DP/combinatorics (auto-caches results). Prefer tail recursion in \`TEACH\` for deep loops (executes in O(1) stack space).
+7. Prefer \`MEMO TEACH\` for recursive DP/combinatorics (auto-caches results). Prefer tail recursion in \`TEACH\` for deep loops (eligible tail calls reuse the current frame).
 8. Inside \`BLUEPRINT\`/\`SKILL\`, \`ME\` refers to the current object instance automatically.
 9. Inside \`EVERY FRAME\`, use \`DT\` (seconds since last frame) for smooth motion. Keep UI updates clean using \`UI CLEAR\` before re-rendering declarative screens.
 10. Do NOT emit JavaScript \`function\`, \`let\`, \`const\`, \`var\`, \`if (...){}\`, or \`console.log\`. Emit pure TOHI# 11 syntax only.
@@ -616,7 +618,7 @@ function runBenchmark(){
   tab('vm');
   vmViewMode='bench';
   document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m==='bench'));
-  const lines=['=== تحدّي الأداء والذكاء: TOHI# 11 VM ضد JavaScript ===\n'];
+  const lines=['=== قياسات محلية • تشغيل واحد للمحرك داخل المتصفح ===\n'];
 
   // 1) Tail-Call Optimization: depth 50,000
   const tcoSrc=`TEACH sumDown(n, acc)
@@ -634,11 +636,11 @@ ENOUGH`;
     const jsSum=(n,acc)=>n===0?acc:jsSum(n-1,acc+n);
     jsTcoRes='نجح: '+jsSum(50000,0);
   }catch(err){
-    jsTcoRes='انفجر الستاك! ('+err.name+': '+err.message+')';
+    jsTcoRes='توقف الاستدعاء ('+err.name+': '+err.message+')';
   }
   lines.push('1) استدعاء ذيلي عميق (50,000 مستوى):');
   lines.push(`   TOHI# 11 VM (TCO O(1) ستاك): نجح! النتيجة = ${tcoVal}  (${(t1-t0).toFixed(2)} ms)`);
-  lines.push(`   JavaScript (V8/المتصفح):      ${jsTcoRes}\n`);
+  lines.push(`   JavaScript (المتصفح):      ${jsTcoRes}\n`);
 
   // 2) Auto-Memoization: Fibonacci(40)
   const fibSrc=`MEMO TEACH fib(n)
@@ -652,7 +654,7 @@ ENOUGH`;
   const f0=performance.now();const fibVal=fibVm.callSync(fibVm.globals.fib,[42]);
   const f1=performance.now();
 
-  // Compare with naive JS on n=34 (so browser doesn't freeze)
+  // Same Fibonacci input, both implementations memoized
   const j0=performance.now();
   const cache=new Map();const jsFib=n=>{if(n<=1)return n;if(!cache.has(n))cache.set(n,jsFib(n-1)+jsFib(n-2));return cache.get(n)};
   const jVal=jsFib(42);
@@ -677,7 +679,7 @@ ENOUGH`;
   lines.push('الأزمنة لتشغيل واحد على هذا الجهاز بعد التجميع. تختلف بحسب المتصفح وحِمل الجهاز.');
   const out=EN?['TOHI web VM · single run','Tail recursion (50,000): '+tcoVal+' in '+(t1-t0).toFixed(2)+' ms','JavaScript recursion: '+(jsTcoRes.includes('RangeError')?'stack limit':'completed'),'Memoized Fibonacci (42)','TOHI: '+fibVal+' in '+(f1-f0).toFixed(2)+' ms','JavaScript: '+jVal+' in '+(j1-j0).toFixed(2)+' ms','Timings depend on hardware and browser load.'].join('\n'):lines.join('\n');
   $('out').textContent=out;
-  say((EN?'Benchmark complete':'اكتمل تحدّي الأداء ضد JavaScript!'),'s');
+  say((EN?'Benchmark complete':'اكتملت القياسات المحلية'),'s');
 }
 
 function copy(t){
@@ -702,7 +704,7 @@ const has=(o,k)=>Object.hasOwn(o,k);
 const CMD={
   help:['قائمة الأوامر',()=>say(Object.entries(CMD).map(([k,v])=>k.padEnd(9)+v[0]).join('\n'))],
   run:['نفّذ داخل TOHI VM',()=>run()],
-  bench:['تحدّي الأداء ضد JS',()=>runBenchmark()],
+  bench:['قياسات محلية',()=>runBenchmark()],
   asm:['اعرض الـ Bytecode',()=>{if(compileOnly()){tab('vm');updateInspector(lastBundle,'asm')}}],
   ast:['اعرض شجرة الـ AST',()=>{if(compileOnly()){tab('vm');updateInspector(lastBundle,'ast')}}],
   opt:['تقرير المحسّن',()=>{if(compileOnly()){tab('vm');updateInspector(lastBundle,'opt')}}],
@@ -790,7 +792,7 @@ SCREAM "فيبوناتشي 45 = " + fib(45)
 SHUT UP AND PRINT "فيبوناتشي 50 = " + fib(50)
 SHUT UP AND PRINT "فيبوناتشي 70 = " + fib(70)`,
 
-'تحدّي JS: استدعاء ذيلي 50,000 (TCO)':`NOTE JavaScript ينهار بـ RangeError هنا — محرك TOHI# ينفذها بذاكرة O(1)!
+'استدعاء ذيلي 50,000 (TCO)':`NOTE مثال على إعادة استخدام إطار الاستدعاء في دالة ذيلية
 TEACH sumDown(n, acc)
   IF YOU DARE n IS 0 THEN GIVE ME BACK acc
   GIVE ME BACK sumDown(n - 1, acc + n)

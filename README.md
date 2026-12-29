@@ -1,73 +1,71 @@
-# TOHI Studio
+# TOHI#
 
-[**Open Studio**](https://tohi-82x.pages.dev/?lang=en) · [**افتح الاستوديو بالعربية**](https://tohi-82x.pages.dev/?lang=ar) · [الدليل العربي](docs/README.ar.md) · [Native compiler](#native-linux-export) · [MIT](LICENSE)
+**TOHI# is an open-source programming language for writing programs, drawing graphics and building interactive projects in English, Arabic and Iraqi Arabic.** Run a `.tohi` file from the terminal, work in VS Code, or try it in a browser. The compiler also exports a subset of the language to standalone Linux x86-64 executables.
 
-TOHI# is a creative coding language with English and Arabic syntax. Draw a scene, animate it, inspect the bytecode, or compile a supported program to a standalone Linux executable. The browser IDE ships in one HTML file.
+**TOHI# لغة برمجة مفتوحة المصدر** تكتب بيها برامجك وترسم وتبني مشاريع تفاعلية بالعربية واللهجة العراقية والإنجليزية. تقدر تستخدم الطرفية أو محررك المفضّل أو تجرّبها بالمتصفح.
 
-![TOHI Studio showing the Sunset Lake source beside its rendered illustration](docs/studio.png)
+[**Try TOHI#**](https://tohi-82x.pages.dev/playground/) · [**جرّب بالعربي**](https://tohi-82x.pages.dev/ar/playground/) · [Language reference](https://tohi-82x.pages.dev/reference/) · [Install tools](https://tohi-82x.pages.dev/downloads/) · [الدليل العربي](docs/README.ar.md) · [MIT](LICENSE)
 
-## Try it in a minute
+## A first loop
 
-Open [the studio](https://tohi-82x.pages.dev/) or download [TOHI Studio 13](https://tohi-82x.pages.dev/tohi-13.zip), unzip it and open `index.html` locally. Choose **Examples → Your first star**, or paste either program below and press **Run**. Try changing 7 to 12.
-
-```text
-CANVAS 640, 480
-BACKGROUND "#12152e"
-DRAW STAR 320, 240, 160, 72, 7, "#ffcd76"
-```
+These programs use the same parser and VM. Save either as `hello.tohi`.
 
 ```text
-لوحة ٦٤٠، ٤٨٠
-خلفية "#12152e"
-نجمة ٣٢٠، ٢٤٠، ١٦٠، ٧٢، ٧، "#ffcd76"
+LET name BE "TOHI#"
+REPEAT 3 TIMES
+  SAY "Hello, " + name
+ENOUGH
 ```
 
-The language switch changes the interface, layout and reference. It keeps your own source intact. Both syntaxes work in either layout. The guide includes searchable commands and 15 examples. Save source with **Save** and export the canvas with **Save PNG**. Drafts and preferences live in browser storage, so save a copy before clearing browser data.
+```text
+خلي اسم = "TOHI#"
+كرر ٣ مرات
+  گول "هلا بيكم من " + اسم
+بس
+```
 
-## Two execution paths
+## Install the CLI
 
-| | Run in Studio | Export executable |
-|---|---|---|
-| Target | Sandboxed browser preview | Linux x86-64 ELF |
-| Execution | TOHI bytecode on a VM implemented in JavaScript | x86-64 instructions and Linux system calls |
-| Output | Interactive UI, canvas, sound, terminal | Standard output, text or static SVG |
-| Requirements | Modern browser, internet for optional Three.js scenes | Linux x86-64, no Node.js or shared runtime libraries |
-
-## Native Linux export
-
-Choose **More → Export executable**. Inspect the source first. Native binaries run with your account permissions outside the browser sandbox. For a drawing, redirect output to an SVG file.
+With Node.js 20 or newer and npm, install the versioned package directly from the official site. No Studio installation is needed.
 
 ```sh
-chmod +x tohi.run
-./tohi.run > drawing.svg
+npm install -g https://tohi-82x.pages.dev/files/tohi-lang-14.0.0.tgz
+tohi version
+tohi check hello.tohi
+tohi run hello.tohi
 ```
 
-For a numeric or text program, run `./tohi.run` without redirection. Try [scores.tohi](examples/scores.tohi) for list operations, [stars.tohi](examples/stars.tohi) for drawing in Arabic, and [sunset.tohi](native/sunset.tohi) for gradients and paths.
+| Command | Purpose |
+| --- | --- |
+| `tohi help` | List commands and arguments |
+| `tohi fmt hello.tohi` | Reindent in place after an AST comparison. Use `--check` to keep the file unchanged |
+| `tohi asm hello.tohi` | Inspect bytecode without running it |
+| `tohi web hello.tohi` | Produce a standalone HTML program using the web VM |
+| `tohi build hello.tohi` | Create a new Linux x86-64 ELF file, `hello.run` |
+| `tohi-lsp` | Start the Language Server over stdio |
 
-The experimental emitter reads the optimized syntax tree directly. It supports numeric functions, tail recursion, loops, fixed top-level numeric lists, checked indexing, reductions, seeded random values, transforms and static drawing. Use one canvas and define gradients outside loops. Printing rounds to six decimal places. A failed bounds check exits with status 2. Interactive events, audio, mutable-length lists, objects, memoization and 3D belong to the browser path. Some programs can produce different output on the two targets. The editor and compiler still use JavaScript at build time.
+## Creative coding
 
-## Build and test
+[![Dunes, a TOHI# sunset drawn with Bézier curves](site/dunes.svg)](https://tohi-82x.pages.dev/playground/?example=dunes)
 
-On Linux x86-64, use Python 3.10+, GNU binutils and Node.js 20+. No npm dependencies are needed.
+[Edit Dunes online](https://tohi-82x.pages.dev/playground/?example=dunes) · [Read its source](examples/dunes.tohi) · [Explore Iraqi Arabic programming](examples/iraqi.tohi) · [Open TOHI Studio](https://tohi-82x.pages.dev/studio/)
 
-```sh
-python3 native/build.py
-node native/tests.cjs
-node native/cli.cjs examples/scores.tohi scores.run
-./scores.run
-readelf -l -d scores.run
-```
+## How execution works
 
-The CLI requires a new output filename. The example should finish with `Mean = 23`. Tests compile and run trusted fixtures. The optional browser tests use Python Playwright and Chromium.
+The [lexer and parser](compiler/index.cjs) normalize language aliases and build an AST. The optimizer folds constants and removes unreachable branches. The bytecode compiler emits instructions for the [TOHI stack VM](vm/index.cjs). The [native backend](native/emit.js) reads the optimized AST directly. JavaScript implements the tools and VM. Neither execution path transpiles TOHI# programs to JavaScript.
 
-```sh
-python3 -m pip install playwright
-python3 -m playwright install chromium
-python3 tests/studio.py
-```
+| Target | Runs where | Capabilities |
+| --- | --- | --- |
+| CLI VM | Node.js | Terminal I/O, arithmetic, control flow, functions, lists and records |
+| Web VM | Browser | Canvas, input, UI, animation and audio. Optional Three.js scenes use a network connection |
+| Native compiler, experimental | Build with Node.js or Studio, run on Linux x86-64 | Numeric functions, checked fixed lists, loops, text and static SVG. No Node.js or shared runtime libraries required by the emitted executable |
 
-## Contributing
+Native support is partial. Events, sound, objects, dynamic lists, MEMO and 3D need the VM. Check [target limits](https://tohi-82x.pages.dev/native/) and [trust boundaries](SECURITY.md) before running downloaded code.
 
-Edit [the studio template](src/studio.html), [localization](src/locale.js), [native emitter](native/emit.js) or [output routines](native/output.S). Regenerate `index.html` and include the result with your changes. Add a small regression test for language changes. For interface changes, check both writing directions and a narrow phone layout.
+## Developer tools
 
-[MIT license](LICENSE). The optional 3D preview loads [Three.js r128](https://github.com/mrdoob/three.js/tree/r128) from cdnjs.
+- [TOHI# Language Support for VS Code](https://tohi-82x.pages.dev/files/tohi.vsix) includes a compiler and LSP client. Install the VSIX manually in a trusted workspace.
+- [Vim, Neovim and TextMate](editors/README.md) have different feature sets. Visual Studio IDE and Zed do not have dedicated releases.
+- [TOHI Studio](studio/) is the official IDE. [The playground](https://tohi-82x.pages.dev/playground/) runs examples without setup.
+
+See the [language specification](docs/language.md), [architecture](https://tohi-82x.pages.dev/architecture/), [change history](CHANGELOG.md) and [contribution guide](CONTRIBUTING.md).
