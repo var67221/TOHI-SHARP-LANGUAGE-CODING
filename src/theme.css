@@ -1,0 +1,26 @@
+:root{--h:169}
+header button,#menu summary,#run,.tools select,nav button,#prefs button,#prefs select,.tools button{border-radius:24px}
+.pane{border-radius:24px}dialog,#menu div{border-radius:26px}
+#menu div{width:min(275px,90vw);padding:10px}
+#menu div button{border-radius:16px}
+#menu div button:hover,.tools button:hover{background:var(--s3)}
+#exportNative{color:var(--p)}
+#language{color:var(--p);border:1px solid var(--s3);background:none;min-width:48px}
+#project{cursor:pointer;max-width:52%}
+#stats,#vm-pill{font-size:11px}
+[dir=ltr] .brand{margin:0 auto 0 0}
+[dir=ltr] #menu div{right:0;left:auto}
+[dir=ltr] #menu div button,[dir=ltr] .item{text-align:left}
+[dir=ltr] #pixels,[dir=ltr] .tools select{margin:0 auto 0 0}
+[dir=ltr] #stagebar{gap:10px}
+#stagebar{flex-wrap:wrap}
+#stagebar button{padding:2px 6px}
+#vm-pill{white-space:normal}
+#ref code{overflow-wrap:anywhere}
+#project{min-width:0}
+#guide summary{border-radius:10px}
+#guide p{line-height:1.75}
+button,summary,select{transition:background .16s,color .16s}
+@media(max-width:560px){h1 span{display:none}#run{gap:5px}#language{min-width:38px}nav button{font-size:12px}#stagebar button{font-size:12px;padding:0}#prefs{padding:16px}}
+@media(max-width:380px){.brand svg{display:none}header{gap:3px}header .btn-pill,#run,#menu summary{padding:6px;font-size:12px}.vm-tabs button{font-size:11px;padding:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -1,0 +1,6 @@
+SQUAD scores IS 12, 18, 24, 36
+NOW scores[0] IS 14
+FOR EACH SOLDIER score IN scores
+  SAY "Score = " + score
+ENOUGH
+SAY "Mean = " + AVG(scores)

@@ -1,0 +1,147 @@
+## Native export • Linux x86-64
+Open More → Export executable. The editor emits an ELF file. Run previews still use the web VM.
+In the download folder, use chmod +x tohi.run followed by ./tohi.run for text or ./tohi.run > art.svg for graphics. Run trusted programs only.
+Binary64 math, loops, numeric functions and tail calls. Printed values round to six decimal places and must have magnitude below 2^63.
+Start with Sunset Lake. Use one canvas, static colors, transforms, gradients and paths. Set SEED before RANDOM. Keep text output separate from SVG.
+Objects, audio, events, UI, MEMO and 3D require the web VM. Unsupported exports show a diagnostic.
+Fixed numeric lists support indexed reads and writes, iteration, SUM, AVG, FIRST, LAST and LENGTH. Indices start at zero.
+## Drawing in English and Arabic
+Set logical width and height
+Fill the canvas independently of transforms
+Default fill, outline and stroke width
+Center, radius and optional color
+Origin, width, height and color
+Endpoints, color and stroke width
+Center, radii, color, rotation and optional outline width
+Center, radius, sides, color, rotation and outline width
+Center, outer and inner radii, points, color and optional rotation
+Center, radius, start and end angles, color and width
+Cubic Bézier with two control points
+SVG path and fill color. Add a positive stroke width for an outline
+Limit drawing to a path until the next restore
+Save the transform, pen, font, clipping and opacity
+Restore the last saved state
+Move the origin
+Rotate around the origin in radians
+Scale one or both axes
+Opacity from 0 to 1
+Set the blend mode. Use source-over to reset
+Dash and gap lengths. Use DASH alone to reset
+Family, weight, alignment and direction for WRITE
+Repeat a sequence of RANDOM values
+Rounded rectangle
+Circle outline
+Shadow color and blur. Use GLOW OFF to reset
+## Color, math and motion
+Linear gradient between two points with two or more stops
+Radial gradient from the center to the edge
+Blend two six-digit hex colors with a ratio from 0 to 1
+RGB channels from 0 to 255 and opacity from 0 to 1
+Convert degrees to radians. TAU is a full turn
+Convert radians to degrees
+Smooth interpolation between distinct limits
+Wrap an angle into a positive interval
+## Writing in Arabic
+Arabic digits, decimal separators, × and ÷ work outside strings
+Declare a variable
+Draw a circle with a named color
+Write a label at a position
+Start a frame loop
+Clear the current clip region
+Loop with a counter
+Close a block
+## Syntax
+One command per line. English keywords use capitals. Start comments with #, NOTE or //
+End a block
+Chain single-line commands
+Boolean values and null
+Logical operators
+Comparisons
+## Variables and collections
+Declare a variable
+Declare a constant
+Update an existing value
+Add in place
+Create a list
+Append or remove the last item
+Create a record
+Create a matrix of zeros
+Roll an inclusive random integer
+Filter a list
+Transform each element
+Sort by a field
+Select a maximum by score
+Choose a move with minimax
+## Control flow and errors
+Conditional branches
+Iraqi Arabic keyword alternatives
+Selection, statistics, primes and messages
+Inclusive count with an optional step
+Repeat a block
+Repeat while the condition holds
+Iterate over a list
+Iterate over grid coordinates
+Select a case
+Break or continue a loop
+Handle errors and clean up
+Check an invariant
+Raise an error
+## Functions and objects
+Declare a function and return a value
+Define a one-line function
+Cache results by argument
+Call a function
+Declare a class and method
+## User interfaces
+Clear the preview
+Add a heading or paragraph
+Connect a button to a function
+Display a content card
+Create a status badge
+Show progress
+Add a text field
+Add a numeric range
+Add a switch
+Arrange items in a row
+Set background or text color
+Apply a CSS rule
+Store, load or remove local data
+## Graphics and sound
+Create a fixed or full-size canvas
+Set fill and stroke defaults
+Control glow
+Rectangle
+Rounded rectangle
+Filled circle
+Circle outline
+Line segment
+Write a label
+Clear or apply a motion trail
+Position and zoom the camera
+Animate a property
+Emit particles
+Play a sound effect
+Play a tone by frequency and duration
+## Games and physics
+Create a sprite with position, size and color
+Apply gravity, move or bounce
+Test collision
+Create, animate and draw particles
+Keyboard movement or pursuit
+Reposition, explode or shake
+Score display or game over
+Frame callback, timer or parallel task
+Respond to keys or taps
+Send and receive signals
+Timing and input
+Pointer, keyboard, clock and canvas dimensions
+Three.js scene, objects and rotation. Requires network access
+## Built-in functions
+Arithmetic and constants
+Trigonometry, interpolation and color
+Easing and springs
+List operations
+String and number formatting
+Objects, JSON and time
+## Terminal
+Type help in Terminal to list available commands

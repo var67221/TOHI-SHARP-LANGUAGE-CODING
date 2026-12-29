@@ -1,0 +1,67 @@
+قياس الأداء|Benchmark
+تخصيص|Settings
+نفّذ|Run
+المزيد|More
+تصدير تنفيذي • Linux x64|Export executable · Linux x64
+تنزيل HTML مستقل|Download standalone HTML
+حفظ كود TOHI|Save TOHI source
+فتح ملف|Open file
+استعادة النص السابق|Restore previous code
+أوقف البرنامج|Stop program
+افحص الكود|Check code
+اعرض الـ Bytecode|View bytecode
+اعرض شجرة الـ AST|View syntax tree
+تقرير المحسّن|Optimizer report
+انسخ HTML مستقل (مع VM)|Copy standalone HTML
+انسخ الدليل للـ AI|Copy AI reference
+كبّر النتيجة|Expand preview
+بدّل اللون|Cycle accent color
+تخصيص الاستوديو|Studio settings
+ألوان الواجهة|Theme
+ليلي|Midnight
+بنفسجي|Plum
+ورقي|Paper
+لون التمييز|Accent
+حجم الخط|Font size
+عرض المحرر|Editor width
+دقة الرسم|Render scale
+حسب الشاشة|Device
+اقتصادية ×1|Draft ×1
+عالية ×2|High ×2
+فائقة ×3|Ultra ×3
+فائقة ×4|Ultra ×4
+تطبَّق الدقة عند التنفيذ التالي. الحد الأقصى ١٦ ميغابكسل و٨١٩٢ بكسل لكل بُعد. يتغير عرض المحرر على الشاشات الواسعة فقط.|Render scale applies on the next run. Limit of 16 MP and 8192 px per side. Editor width applies on wide screens.
+لون للرسم|Drawing color
+إدراج|Insert
+تم|Done
+مشاريع جاهزة|Example projects
+المشاريع الجاهزة|Examples
+حفظ|Save
+فحص|Check
+إيقاف|Stop
+الكود|Code
+النتيجة|Preview
+المحرك|VM
+الطرفية|Terminal
+الدليل|Guide
+كود TOHI#|TOHI# code
+تنزيل PNG|Save PNG
+تكبير ⛶|Expand ⛶
+المحسن والذكاء|Optimizer
+مقارنة JS|Benchmark
+تعليمة Bytecode|Instructions
+ثوابت مطوية|Folded constants
+كود ميت محذوف|Removed branches
+دمج Superinst|Fused instructions
+أمر الطرفية|Terminal command
+دوّر على أمر أو ميزة|Find a command or example
+بحث في الدليل|Search the guide
+نسخ الدليل الكامل|Copy full guide
+نسخ الدليل|Copy guide
+خروج|Exit
+تصدير تنفيذي|Export executable
+شغّل الملف في مجلد التنزيلات على لينكس باستخدام الأمرين التاليين.|In your Linux download folder, run these commands.
+الملف يعمل مباشرة بصلاحياتك خارج المتصفح. راجع الكود قبل تشغيله. زر «نفّذ» في الاستوديو يظل للمعاينة بمحرك الويب.|The program runs outside the browser with your permissions. Review the source first. Run in Studio uses the web VM.
+تنزيل tohi.run|Download tohi.run
+دليل التنفيذ المستقل|Native export guide
+إغلاق|Close
