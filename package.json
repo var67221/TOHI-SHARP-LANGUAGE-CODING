@@ -5,7 +5,7 @@
   "bin":{"tohi":"cli/tohi.cjs","tohi-lsp":"language-server/server.cjs"},
   "main":"compiler/index.cjs",
   "license":"MIT",
-  "repository":"https://github.com/var67221/tohi.git",
+  "repository":"https://github.com/var67221/TOHI-SHARP-LANGUAGE-CODING.git",
   "homepage":"https://tohi-82x.pages.dev/",
   "keywords":["tohi","arabic","iraqi","compiler","bytecode","lsp","creative-coding"],
   "engines":{"node":">=20"},

@@ -6,7 +6,7 @@ site=root/'site'
 dist=root/'dist'
 out=dist/'public'
 BASE='https://tohi-82x.pages.dev'
-GH='https://github.com/var67221/tohi'
+GH='https://github.com/var67221/TOHI-SHARP-LANGUAGE-CODING'
 routes={
  '':('Overview','نظرة عامة'),
  'getting-started':('Getting Started','ابدأ هنا'),

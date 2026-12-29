@@ -10,4 +10,4 @@
 ## 13.0.0
 
 - Bilingual Studio, native fixed-size lists with index checks, reductions and extra numeric operations.
-- [Release](https://github.com/var67221/tohi/releases/tag/v13.0.0)
+- [Release](https://github.com/var67221/TOHI-SHARP-LANGUAGE-CODING/releases/tag/v13.0.0)
