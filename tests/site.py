@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 base=Path('dist/public')
 urls=XML.parse(base/'sitemap.xml').findall('.//{*}loc')
-assert len(urls)==27
+assert len(urls)==29
 class Links(HTMLParser):
     def handle_starttag(self,tag,attrs):
         values=dict(attrs)
@@ -53,6 +53,8 @@ with sync_playwright() as p:
         if path.endswith('/playground/'):
             frame=page.frame_locator('#preview')
             frame.locator('canvas').wait_for()
+            page.select_option('#selector','budget')
+            frame.get_by_text('26000',exact=True).wait_for()
             page.select_option('#selector','iraqi')
             frame.get_by_text('6',exact=True).wait_for()
             page.fill('#editor','SAY 13')
@@ -114,4 +116,4 @@ with sync_playwright() as p:
     assert page.locator('#code').input_value()=='SAY "prior"'
     assert not errors,errors
     b.close()
-print('Validated 26 localized pages, downloads and playground')
+print('Validated 28 localized pages, downloads and playground')

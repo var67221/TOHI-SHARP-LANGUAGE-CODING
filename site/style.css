@@ -351,3 +351,8 @@ dt.match{background:var(--mint);color:var(--md-onPrimaryContainer);border-radius
 #find-results a{overflow-wrap:anywhere}
 #drawer .studio{margin:0;color:var(--pine)}
 #preview{background:radial-gradient(circle,var(--md-outlineVariant) .8px,transparent 1px) 0 0/17px 17px var(--md-surfaceContainer)}
+.brand span{display:grid;gap:3px}
+.brand small{font-size:.4em;letter-spacing:.13em;font-weight:750;color:var(--pine)}
+.brand img{object-fit:contain}
+.budget{margin-block:clamp(32px,5vw,76px);background:var(--md-surfaceContainer)}
+.budget pre{font-size:clamp(14px,1.2vw,18px);line-height:1.75}

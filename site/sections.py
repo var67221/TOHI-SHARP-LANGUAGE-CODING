@@ -1,8 +1,8 @@
 from layout import *
 
 summary=(
-  'TOHI# is an open-source programming language for creative coding in English, Arabic and Iraqi Arabic. Draw graphics, build interactive projects and run .tohi files.',
-  'TOHI# لغة برمجة مفتوحة المصدر تكتب بيها كودك بالعربية واللهجة العراقية والإنكليزية. ارسم، وابنِ مشاريع تفاعلية، وشغّل ملفاتك من المتصفح أو الطرفية.')
+  'TOHI# is an open-source programming language with Iraqi Arabic, Arabic and English syntax. Write algorithms, test libraries and build Linux programs or web apps.',
+  'TOHI# لغة برمجة باللهجة العراقية والعربية والإنكليزية، بأوامر قريبة من الكلام اليومي. اكتب خوارزميات، اختبر دوالك وابنِ برامج للويب ولينكس.')
 def highlight(text):
     parts=re.split(r'("[^"]*"|\b[A-Z]+\b|كرر|مرات|نهاية|گول|اطبع|خلي|بس|[0-9٠-٩]+)',text)
     return ''.join(esc(s) if i%2==0 else '<span class="'+('quoted' if s.startswith('"') else 'keyword')+'">'+esc(s)+'</span>' for i,s in enumerate(parts))
@@ -15,13 +15,13 @@ def home(ar,examples):
         snippets+=f'<div data-code="{k}" {"" if k==demo else "hidden"}><pre dir="ltr"><code>{highlight(examples[k])}</code></pre><div class="output"><span>{icon("terminal")}{t("Output","الناتج")}</span><div dir="auto">'+esc((msg+'\n')*3).strip()+'</div></div></div>'
     cards=''
     for key,i,title,subtitle,en,ara in [
-      ('tools','extension','Editor support','دعم المحرّرات','Preview a drawing in VS Code or connect Zed, Neovim and Emacs to the language server.','عاين رسمتك في VS Code أو اربط Zed وNeovim وEmacs بخادم اللغة.'),
+      ('tools','extension','Editor support','دعم المحرّرات','Check programs in VS Code or connect Zed, Neovim and Emacs to the language server.','افحص برنامجك في VS Code أو اربط Zed وNeovim وEmacs بخادم اللغة.'),
       ('ai','neurology','AI skills','مهارات الذكاء الاصطناعي','Give your assistant runnable examples and access to compiler diagnostics through MCP.','زوّد مساعدك بأمثلة قابلة للتشغيل وتشخيصات من المترجم عبر MCP.'),
       ('native','memory','Native compilation','التجميع المباشر','Compile supported programs to Linux x86-64 executables that print text or draw an SVG.','حوّل البرامج المدعومة إلى ملفات تنفيذية على Linux x86-64 لطباعة النص أو رسم SVG.')]:
         cards+=f'<a class="card" href="{path(key,ar)}"><div class="card-top"><span>{icon(i)}</span>{arrow}</div><h3>{t(title,subtitle)}</h3><p>{t(en,ara)}</p></a>'
     name=t('A sailboat on the Tigris at sunset, drawn with TOHI#','قارب على نهر دجلة وقت الغروب، مرسوم بلغة TOHI#')
-    lang=t('An open-source programming language for creative coding in <strong>English</strong>, <strong>Arabic</strong> and <strong>Iraqi Arabic</strong>.',
-           'لغة برمجة مفتوحة المصدر للرسم وبناء المشاريع التفاعلية <strong>بالعربية</strong> و<strong>اللهجة العراقية</strong> و<strong>الإنكليزية</strong>.')
+    lang=t('Write algorithms, test ideas and build apps in <strong>Iraqi Arabic</strong>, <strong>Arabic</strong> or <strong>English</strong> with an open-source programming language.',
+           'لغة برمجة مفتوحة المصدر <strong>باللهجة العراقية والعربية والإنكليزية</strong>. اكتب خوارزميات، اختبر دوالك وابنِ برامج للويب ولينكس.')
     commands=code(install_command()+'\ntohi init my-project\ncd my-project\ntohi run main.tohi\ntohi test')
     return f'''<main id="main">
 <section class="hero wrap">
@@ -35,6 +35,11 @@ def home(ar,examples):
 <div class="art-caption"><a id="art-link" href="{path('playground',ar)}?example=tigris">{icon('code')}<span dir="ltr" id="art-file">tigris.tohi</span>{icon('arrow_outward')}</a>
 <div class="art-arrows"><button id="art-prev" aria-label="{t('Previous drawing','الرسمة السابقة')}">{icon('arrow_back','flow')}</button><button id="art-next" aria-label="{t('Next drawing','الرسمة التالية')}">{arrow}</button></div></div>
 </div></section>
+<section class="install wrap budget"><div><span class="tag">{icon('terminal')}{t('Iraqi Arabic','برمجة بالعراقي')}</span>
+<h2>{t('What’s left this week?','شكد بقى من الميزانية؟')}</h2>
+<p>{t('Start with 50,000 dinars. Subtract three expenses and test the result. The same program prints 26,000 in the browser and on Linux.','عدنا ٥٠ ألف دينار. نخصم منها ثلاث مصاريف ونتحقق من الرصيد. نفس البرنامج يطبع ٢٦ ألف بالمتصفح وعلى لينكس.')}</p>
+<div class="row">{link(path('playground',ar)+'?example=budget',icon('play_arrow')+t('Run it','جرّب المثال'),'btn')}{link(path('iraqi-arabic',ar),t('Iraqi Arabic guide','دليل البرمجة بالعراقي')+arrow,'text-link')}</div></div>
+{code(examples['budget'])}</section>
 <section class="tour wrap" id="samples">
 <div class="tour-intro"><span class="tag">{icon('code_blocks')}{t('Syntax','صياغة اللغة')}</span>
 <h2>{t('One loop, <br>three ways','حلقة واحدة، <br>بثلاث صيغ')}</h2>
@@ -59,6 +64,17 @@ def extra(ar,examples):
     def h(en,arabic):return '<h2>'+t(en,arabic)+'</h2>'
     def p(en,arabic):return '<p>'+t(en,arabic)+'</p>'
     def play(name):return link(path('playground',ar)+'?example='+name,icon('play_arrow')+t('Try this example','جرّب المثال'),'btn')
+    guide=h('How close is the syntax to everyday speech?', 'شكد قريبة من كلامنا اليومي؟')
+    guide+=p('TOHI# is a programming language you can write in Iraqi Arabic. Its commands borrow everyday words. The parser expects specific spellings and grammar, so a free-form request like “work out my budget” needs to be expressed as instructions.','تگدر تبرمج باللهجة العراقية بكلمات من الحچي اليومي. مثلًا «خلي» تعرّف متغيّر و«گول» تطبع النتيجة. المترجم يفهم قواعد محددة، فعبارة مثل «احسبلي ميزانيتي» تحتاج تقسّمها لخطوات.')
+    guide+=h('A function that checks a budget','دالة تحسب الباقي واختبار يتأكد من النتيجة')+code(examples['budget'])+play('budget')
+    guide+=p('سوي defines a function, رجع returns a value and بس ends a block. The three expenses add up to 24,000. Subtracting them from 50,000 leaves 26,000. تحقق checks that result. Increase the first expense by 1,000 and run it again to see the assertion fail.','«سوي» تعرّف الدالة، «رجع» ترجع القيمة و«بس» تسدّ الكتلة. مجموع المصاريف ٢٤ ألف، يبقى ٢٦ ألف. «تحقق» تفحص الحساب. بدّل ١٢٥٠٠ إلى ١٣٥٠٠ وجرّب مرة ثانية، راح يفشل الاختبار لأن الباقي صار ٢٥ ألف.')
+    guide+=h('Mix dialects and English in one program','اخلط العراقي والفصحى والإنكليزية بملف واحد')
+    guide+=code('خلي عدد = ٧\nSAY عدد × ٣\nاطبع عدد + ١\nگول عدد')+p('The output is 21, 8 and 7. SAY, اطبع and گول call the same output instruction.','الناتج ٢١ ثم ٨ ثم ٧. الكلمات الثلاث تنفّذ نفس أمر الطباعة.')
+    guide+=h('Run the same file outside the browser','شغّل نفس الملف من الطرفية')
+    guide+=link('/examples/budget.tohi',t('Download budget.tohi','تنزيل budget.tohi'),'text-link')+code('npm i -g var67221/tohi-lang#v15.0.0\ntohi run budget.tohi\ntohi check --native budget.tohi\ntohi build budget.tohi\n./budget.run')
+    guide+=p('Use Node.js 20+ and npm for the CLI. Run the final command on Linux x86-64. This numerical example compiles to a standalone program. The VM also supports dynamic lists, Unicode and closures. Use the browser for events and animation.','للطرفية تحتاج Node.js 20 أو أحدث وnpm. شغّل الأمر الأخير على لينكس x86-64. هذا المثال الحسابي يتحول لبرنامج مستقل. تدعم الآلة الافتراضية القوائم الديناميكية ونصوص Unicode والدوال التي تتذكر المتغيّرات. للأحداث والحركة استخدم المتصفح.')
+    guide+=h('Next steps','جرّب مشاريع أكبر')+'<div class="row">'+''.join(link(path(k,ar),routes[k][ar],'btn alt') for k in ['libraries','tools','native','reference'])+'</div>'
+    render('iraqi-arabic',ar,t('Learn TOHI#, an open-source programming language with human-readable Iraqi Arabic commands. Write a function, check a calculation and compile it for Linux.','تعلّم TOHI#، لغة برمجة باللهجة العراقية بأوامر قريبة من لغة البشر. اكتب دالة لحساب الميزانية واختبرها وشغّلها بملف مستقل على لينكس.'),guide)
     modules=h('Start with a bundled module','ابدأ بمكتبة جاهزة')+code(examples['library'])+play('library')
     modules+=p('The arabic module imports geometry and numbers. Its functions are written in TOHI# and run on both the VM and the Linux numerical backend.','تستورد المكتبة arabic مكتبتَي geometry وnumbers. دوالها مكتوبة بلغة TOHI# وتعمل على الآلة الافتراضية وفي البرامج العددية على لينكس.')
     modules+=code('tohi libraries\ntohi libraries numbers\ntohi init my-project\ncd my-project\ntohi test')

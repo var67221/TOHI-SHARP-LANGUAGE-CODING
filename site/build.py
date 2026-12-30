@@ -7,18 +7,25 @@ design=root/'design'
 for f in ['material.css','material.js','symbols.svg','LICENSES.txt']:
     shutil.copy(design/f,out/f)
 shutil.copytree(design/'fonts',out/'fonts',dirs_exist_ok=True)
-for name in ('style.css','site.js','dunes.svg','tigris.svg','bloom.svg','social.png'):
+for name in ('style.css','site.js','dunes.svg','tigris.svg','bloom.svg','social.png','tohi.webp'):
     if (site/name).exists():shutil.copy(site/name,out/name)
 shutil.copy(root/'editors/vscode/icons/tohi.svg',out/'mark.svg')
 studio=(root/'studio/index.html').read_text()
-write('studio/index.html',studio)
+# The online edition uses this site's branding. Preserve the published offline archive.
+online=studio.replace('https://tohi-82x.pages.dev',BASE)
+online=online.replace((root/'editors/vscode/icons/tohi.svg').read_text(),'<img height="38" width="38" src="/tohi.webp" alt="TOHI#">')
+write('studio/index.html',online)
+write('material.js',(design/'material.js').read_text().replace('seed:"#006c57"','seed:"#784bb6"'))
+index_key=(site/'indexnow.txt').read_text().strip()
+assert re.fullmatch('[a-f0-9]{32}',index_key)
+write(index_key+'.txt',index_key)
 # Regular JavaScript source shared with Studio. No user input is evaluated as JS.
 engine=studio.split('const TOHI = (()=>{',1)[1].split('function buildStandalonePage(',1)[0]
 write('engine.js','const TOHI = (()=>{'+engine)
 examples={p.stem:p.read_text() for p in sorted((root/'examples').glob('*.tohi'))}
 for k,v in examples.items():write('examples/'+k+'.tohi',v)
 titles={'en':('Hello in English','ترحيب بالإنجليزية'),'ar':('Hello in Arabic','ترحيب بالعربية'),'iq':('Iraqi Arabic','باللهجة العراقية'),'hello':('Mix three syntaxes','مزج الصيغ الثلاث'),'iraqi':('Functions in Iraqi Arabic','دوال باللهجة العراقية'),'scores':('Numeric lists','القوائم العددية'),'stars':('Star field','حقل النجوم'),'dunes':('Dunes','الكثبان'),'orbit':('Orbit · web only','مدارات · للويب فقط')}
-titles.update({'library':('Libraries in Iraqi Arabic','استيراد المكتبات بالعراقي'),
+titles.update({'budget':('A weekly budget in Iraqi Arabic','ميزانية أسبوعية بالعراقي'),'library':('Libraries in Iraqi Arabic','استيراد المكتبات بالعراقي'),
   'functions':('Closures and Unicode','الدوال والنصوص المركبة'),
   'tigris':('Evening on the Tigris','أمسية على دجلة'),
   'bloom':('Polar bloom','وردة قطبية')})
@@ -77,12 +84,14 @@ def pages(ar):
       p('The CLI provides terminal I/O. The browser host adds Canvas, input events, UI and audio. The separate native backend emits machine code and includes an assembly output routine. The CLI compiler requires Node.js. The emitted ELF does not.','تقدم الطرفية الإدخال والإخراج النصي. يضيف المتصفح الرسم والأحداث والواجهات والصوت. يولّد المسار المستقل كود الآلة ويضمّن روتين إخراج مكتوبًا بالتجميع. أداة البناء تحتاج Node.js، بينما ملف ELF الناتج يعمل دونه.')+
       ' · '.join(link(GH+'/tree/main/'+d,d) for d in ['compiler','vm','native','language-server']))
     samples=''
-    for k in ['hello','library','functions','tigris','bloom','dunes','stars','orbit','scores','iraqi','en','ar','iq']:
+    preferred=['hello','budget','library','functions','tigris','bloom','dunes','stars','orbit','scores','iraqi','en','ar','iq']
+    catalog=list(dict.fromkeys(preferred+list(examples)))
+    for k in catalog:
         picture=f'<img loading="lazy" class="sample-art" alt="{titles[k][ar]}" src="/{k}.svg">' if k in ('dunes','tigris','bloom') else ''
         samples+=f'<section id="{k}"><h2>'+titles[k][ar]+'</h2>'+picture+code(examples[k])+'<div class="row">'+link(path('playground',ar)+'?example='+k,t('Run and edit','شغّل وعدّل'),'btn')+link('/examples/'+k+'.tohi',k+'.tohi','btn alt')+'</div></section>'
     page('examples','Runnable TOHI# examples, from a greeting and Iraqi Arabic functions to creative coding with Bézier curves.','أمثلة قابلة للتشغيل من الطباعة والدوال بالعراقية إلى الرسم الإبداعي بمنحنيات بيزيه.',samples)
     play=t('Edit a TOHI# program and run the web VM here. Save a copy before leaving this page.','عدّل الكود وشغّله بمحرك الويب هنا. احفظ نسخة قبل مغادرة الصفحة.')
-    options=''.join(f'<option value="{k}">{titles[k][ar]}</option>' for k in ['tigris','bloom','dunes','hello','en','ar','iq','iraqi','library','functions','orbit','scores','stars'])
+    options=''.join(f'<option value="{k}">{titles[k][ar]}</option>' for k in dict.fromkeys(['tigris']+catalog))
     render('playground',ar,play,f'''<main id="main" class="wrap play"><div class="eyebrow">TOHI# · Web VM</div><h1>{routes["playground"][ar]}</h1>
 <p class="lead">{play}</p><div class="bar"><select id="selector" aria-label="{routes["examples"][ar]}">{options}</select>
 <div class="row"><button class="md-ib" id="fmt" aria-label="{t('Format','تنسيق')}" title="{t('Format','تنسيق')}">{icon('format_align_left')}</button>
@@ -135,5 +144,5 @@ for ar in [False,True]:pages(ar)
 urls=[BASE+path(k,a) for a in [False,True] for k in routes]+[BASE+'/studio/']
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+u+'</loc></url>\n' for u in urls)+'</urlset>')
 write('robots.txt',f'User-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n')
-write('llms.txt','# TOHI# Programming Language\n\n> '+summary[0]+'\n\nTOHI# runs on a bytecode VM implemented in JavaScript without transpiling programs to JavaScript. The experimental native compiler supports a subset targeting Linux x86-64. TOHI Studio is the official IDE.\n\n## Official sources\n\n'+''.join(f'- [{routes[k][a]}]({BASE+path(k,a)})\n' for a in [False,True] for k in routes)+f'- [Source and MIT license]({GH})\n- [Compiler grammar and parser]({GH}/blob/main/compiler/index.cjs)\n- [Language specification]({GH}/blob/main/docs/language.md)\n- [AI skills and MCP]({BASE}/ai/)\n- [Module source]({GH}/tree/main/compiler/lib)\n- [Iraqi example]({BASE}/examples/iraqi.tohi)\n')
+write('llms.txt',f'# TOHI# Programming Language\n\n> '+summary[0]+f'\n\nTOHI# runs on a bytecode VM implemented in JavaScript without transpiling programs to JavaScript. The experimental native compiler supports a subset targeting Linux x86-64. TOHI Studio is the official IDE.\n\nWrite code in Iraqi Arabic (البرمجة باللهجة العراقية) with explicit grammar. For example, گول prints a value, خلي declares a variable and بس closes a block. Users can write algorithms, work with lists, import libraries, test programs, build interactive projects and compile a numerical subset to standalone Linux executables. Natural wording still requires valid syntax.\n\n[Weekly budget in Iraqi Arabic]({BASE}/examples/budget.tohi)\n\n## Official sources\n\n'+''.join(f'- [{routes[k][a]}]({BASE+path(k,a)})\n' for a in [False,True] for k in routes)+f'- [Source and MIT license]({GH})\n- [Compiler grammar and parser]({GH}/blob/main/compiler/index.cjs)\n- [Language specification]({GH}/blob/main/docs/language.md)\n- [AI skills and MCP]({BASE}/ai/)\n- [Module source]({GH}/tree/main/compiler/lib)\n- [Iraqi example]({BASE}/examples/iraqi.tohi)\n')
 write('404.html','<!doctype html><title>404 · TOHI#</title><h1>404</h1><a href="/">TOHI#</a> · <a href="/ar/">الصفحة الرئيسية</a>')

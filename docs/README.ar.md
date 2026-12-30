@@ -1,6 +1,8 @@
 # TOHI#
 
-**TOHI# لغة برمجة مفتوحة المصدر** تقدر تكتب بيها بالإنجليزية والعربية واللهجة العراقية بنفس الملف. تستخدمها للحسابات والرسم والبرامج التفاعلية. [جرّبها من المتصفح](https://tohi-82x.pages.dev/ar/playground/) أو اشتغل من الطرفية ومحررك المفضل. [TOHI Studio](https://tohi-82x.pages.dev/studio/?lang=ar) بيئة التطوير الرسمية للغة.
+[TOHI XS CODE](https://tohi-xs-code.pages.dev/) · [Programming in Iraqi Arabic](https://tohi-xs-code.pages.dev/iraqi-arabic/) · [لغة برمجة باللهجة العراقية](https://tohi-xs-code.pages.dev/ar/iraqi-arabic/)
+
+**TOHI# لغة برمجة مفتوحة المصدر** تقدر تكتب بيها بالإنجليزية والعربية واللهجة العراقية بنفس الملف. تستخدمها للحسابات والرسم والبرامج التفاعلية. [جرّبها من المتصفح](https://tohi-xs-code.pages.dev/ar/playground/) أو اشتغل من الطرفية ومحررك المفضل. [TOHI Studio](https://tohi-xs-code.pages.dev/studio/?lang=ar) بيئة التطوير الرسمية للغة.
 
 ## أول برنامج
 
@@ -19,10 +21,12 @@
 
 ## تثبيت الأدوات
 
+[تحميل حزمة الطرفية للتثبيت بدون إنترنت](https://tohi-xs-code.pages.dev/files/tohi-lang-15.0.0.tgz)
+
 ثبّت Node.js 20 أو أحدث مع npm، ثم نفّذ الأوامر من مجلد الملف.
 
 ```sh
-npm install -g https://tohi-82x.pages.dev/files/tohi-lang-15.0.0.tgz
+npm i -g var67221/tohi-lang#v15.0.0
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi
@@ -59,12 +63,12 @@ tohi run main.tohi
 - المحلّل والمترجم والآلة الافتراضية مكتوبة بجافاسكربت. يحوّل المترجم برنامج TOHI# إلى تعليمات الآلة الافتراضية أو تعليمات المعالج مباشرة. لا يترجم البرنامج إلى JavaScript.
 - يدعم المترجم الأصلي قسمًا من اللغة. استخدم محرك الويب للحركة والصوت والأحداث والواجهات، والآلة الافتراضية للقوائم الديناميكية والدوال التي تتذكّر المتغيرات المحيطة.
 
-[أمسية على دجلة](https://tohi-82x.pages.dev/ar/playground/?example=tigris) مثال مرسوم باللغة نفسها. جرّب تعديل ألوان السماء ثم اضغط «تشغيل».
+[أمسية على دجلة](https://tohi-xs-code.pages.dev/ar/playground/?example=tigris) مثال مرسوم باللغة نفسها. جرّب تعديل ألوان السماء ثم اضغط «تشغيل».
 
 ## المحررات والذكاء الاصطناعي
 
-نزّل [إضافة VS Code](https://tohi-82x.pages.dev/files/tohi.vsix) واستعمل **Install from VSIX**. افتح ملفًا ينتهي بـ `.tohi`. يعرض F12 تعريف الدالة، ويشغّل Ctrl+Alt+P المعاينة. افتح قائمة الإصلاحات السريعة عند نسيان نهاية كتلة. [دليل المحررات](../editors/README.md) يشرح تجهيز Zed وVim وNeovim وEmacs وSublime Text وحزمة TextMate.
+نزّل [إضافة VS Code](https://tohi-xs-code.pages.dev/files/tohi.vsix) واستعمل **Install from VSIX**. افتح ملفًا ينتهي بـ `.tohi`. يعرض F12 تعريف الدالة، ويشغّل Ctrl+Alt+P المعاينة. افتح قائمة الإصلاحات السريعة عند نسيان نهاية كتلة. [دليل المحررات](../editors/README.md) يشرح تجهيز Zed وVim وNeovim وEmacs وSublime Text وحزمة TextMate.
 
 لتثبيت مهارات مشروعك نفّذ `tohi skills` ثم اختر مساعدك. يعرض `tohi skills install codex --dry-run` الملفات المخطط لها. احذف `--dry-run` عند رغبتك بالتثبيت. يوفّر `tohi mcp` للمساعد خمس أدوات للفحص والتنسيق وقراءة المرجع وتعليمات البرنامج، دون تشغيل الكود المرسل.
 
-[دليل اللغة](https://tohi-82x.pages.dev/ar/reference/) · [التنزيلات](https://tohi-82x.pages.dev/ar/downloads/) · [مهارات المساعد](https://tohi-82x.pages.dev/ar/ai/) · [التجميع الأصلي](../native/README.md) · [المساهمة](../CONTRIBUTING.md)
+[دليل اللغة](https://tohi-xs-code.pages.dev/ar/reference/) · [التنزيلات](https://tohi-xs-code.pages.dev/ar/downloads/) · [مهارات المساعد](https://tohi-xs-code.pages.dev/ar/ai/) · [التجميع الأصلي](../native/README.md) · [المساهمة](../CONTRIBUTING.md)

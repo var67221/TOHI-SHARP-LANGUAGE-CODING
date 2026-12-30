@@ -1,10 +1,12 @@
 # TOHI#
 
+[TOHI XS CODE](https://tohi-xs-code.pages.dev/) · [Programming in Iraqi Arabic](https://tohi-xs-code.pages.dev/iraqi-arabic/) · [لغة برمجة باللهجة العراقية](https://tohi-xs-code.pages.dev/ar/iraqi-arabic/)
+
 **TOHI# is an open-source programming language for creative coding, numerical work and interactive web projects.** Write English, Arabic and Iraqi Arabic in the same `.tohi` file. Use a terminal, an editor or a browser. The compiler targets the TOHI# bytecode VM and, for a supported subset, standalone Linux x86-64 machine code.
 
 **TOHI# لغة برمجة مفتوحة المصدر** تدعم الإنجليزية والعربية واللهجة العراقية بنفس الملف. اكتب برنامجك وشغّله من الطرفية أو محررك المفضّل، وارسم وابنِ مشاريع تفاعلية من المتصفح.
 
-[Try TOHI#](https://tohi-82x.pages.dev/playground/) · [جرّب بالعربي](https://tohi-82x.pages.dev/ar/playground/) · [Reference](https://tohi-82x.pages.dev/reference/) · [الدليل العراقي والعربي](docs/README.ar.md) · [Downloads](https://tohi-82x.pages.dev/downloads/) · [MIT](LICENSE)
+[Try TOHI#](https://tohi-xs-code.pages.dev/playground/) · [جرّب بالعربي](https://tohi-xs-code.pages.dev/ar/playground/) · [Reference](https://tohi-xs-code.pages.dev/reference/) · [الدليل العراقي والعربي](docs/README.ar.md) · [Downloads](https://tohi-xs-code.pages.dev/downloads/) · [MIT](LICENSE)
 
 ## Your first program
 
@@ -30,10 +32,12 @@ ENOUGH</pre></td>
 
 ## Install and run
 
+[Download the versioned CLI archive](https://tohi-xs-code.pages.dev/files/tohi-lang-15.0.0.tgz) if you prefer to install offline.
+
 Install [Node.js](https://nodejs.org/) 20 or newer and npm. The versioned CLI archive includes the compiler, both backends, built-in libraries, language server and AI tools. It has no external runtime packages.
 
 ```sh
-npm install -g https://tohi-82x.pages.dev/files/tohi-lang-15.0.0.tgz
+npm i -g var67221/tohi-lang#v15.0.0
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi
@@ -68,11 +72,15 @@ The starter imports a local function and prints `42`. `tohi test` runs saved `*.
 | `tohi lsp` or `tohi-lsp` | Start the Language Server on stdio |
 | `tohi skills` or `tohi mcp` | Inspect project skills or start the read-only MCP compiler service |
 
+## Programming in Iraqi Arabic
+
+[Run a weekly budget](https://tohi-xs-code.pages.dev/playground/?example=budget) or [read the source](examples/budget.tohi). The same file runs in the bytecode VM and compiles to standalone Linux x86-64. Everyday Iraqi words have precise meanings. `سوي` defines a function, `رجع` returns its result and `گول` prints a value.
+
 ## Creative coding
 
-[![Evening on the Tigris, a sailboat at sunset rendered by the TOHI# native SVG backend](site/tigris.svg)](https://tohi-82x.pages.dev/playground/?example=tigris)
+[![Evening on the Tigris, a sailboat at sunset rendered by the TOHI# native SVG backend](site/tigris.svg)](https://tohi-xs-code.pages.dev/playground/?example=tigris)
 
-[Edit the drawing](https://tohi-82x.pages.dev/playground/?example=tigris) · [Read the source](examples/tigris.tohi) · [Try a moving orbit](https://tohi-82x.pages.dev/playground/?example=orbit) · [Browse examples](examples/)
+[Edit the drawing](https://tohi-xs-code.pages.dev/playground/?example=tigris) · [Read the source](examples/tigris.tohi) · [Try a moving orbit](https://tohi-xs-code.pages.dev/playground/?example=orbit) · [Browse examples](examples/)
 
 Build the drawing from a checkout on Linux x86-64 with `node cli/tohi.cjs build examples/tigris.tohi -o tigris.run`. Then run `./tigris.run > tigris.svg`. The drawing above is the executable’s output.
 
@@ -88,13 +96,13 @@ The compiler and VM are written in JavaScript. TOHI# programs are never transpil
 | Web VM | Modern browser | VM features plus Canvas, events, UI, animation and audio. Optional Three.js scenes need a network connection |
 | Native compiler, experimental | Build with Node.js or Studio. Run on Linux x86-64 | Numeric functions, checked fixed lists, loops, text output, assertions and static SVG |
 
-Use the VM for dynamic collections, higher-order functions, MEMO and grapheme operations. Check [target limits](https://tohi-82x.pages.dev/native/), [language notes](docs/language.md) and [trust boundaries](SECURITY.md) before running downloaded code.
+Use the VM for dynamic collections, higher-order functions, MEMO and grapheme operations. Check [target limits](https://tohi-xs-code.pages.dev/native/), [language notes](docs/language.md) and [trust boundaries](SECURITY.md) before running downloaded code.
 
 ## Editors and AI tools
 
-- [TOHI# Language Support for VS Code](https://tohi-82x.pages.dev/files/tohi.vsix) includes a compiler and LSP client. Install the VSIX manually in a trusted workspace. Use F12 for definitions and Ctrl+Alt+P for a web preview.
+- [TOHI# Language Support for VS Code](https://tohi-xs-code.pages.dev/files/tohi.vsix) includes a compiler and LSP client. Install the VSIX manually in a trusted workspace. Use F12 for definitions and Ctrl+Alt+P for a web preview.
 - [Editor setup](editors/README.md) covers Zed, Vim, Neovim, Emacs, Sublime Text and the TextMate bundle for compatible JetBrains IDEs. Features differ by editor.
 - [AI skills and MCP](ai/README.md) cover programming, creative coding and native compilation. Inspect `tohi skills install codex --dry-run` before installing. The MCP server checks supplied code without executing it.
-- [TOHI Studio](https://tohi-82x.pages.dev/studio/?lang=en) is the official IDE for TOHI#. The [playground](https://tohi-82x.pages.dev/playground/) opens examples without installing tools.
+- [TOHI Studio](https://tohi-xs-code.pages.dev/studio/?lang=en) is the official IDE for TOHI#. The [playground](https://tohi-xs-code.pages.dev/playground/) opens examples without installing tools.
 
-[Architecture](https://tohi-82x.pages.dev/architecture/) · [Libraries and tests](https://tohi-82x.pages.dev/libraries/) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[Architecture](https://tohi-xs-code.pages.dev/architecture/) · [Libraries and tests](https://tohi-xs-code.pages.dev/libraries/) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
