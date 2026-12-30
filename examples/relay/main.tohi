@@ -1,0 +1,75 @@
+USE "./logic/flight.tohi"
+ASSET "./assets/ship.png" AS ship
+ضم "./assets/ping.wav" باسم ping
+ASSET "./assets/level.json" AS config
+LET level BE JSON_PARSE(config)
+LET y BE 195
+LET dest BE y
+LET x BE 540
+LET wave BE 0
+LET score BE 0
+LET lives BE 3
+LET mode BE 0
+CANVAS 720, 405
+WHEN TAP px, py
+  IF mode != 1
+    NOW score IS 0
+    NOW lives IS 3
+    NOW wave IS 0
+    NOW x IS 540
+    NOW mode IS 1
+    PLAY AUDIO ping
+  ENOUGH
+  NOW dest IS CLAMP(py, 76, 326)
+ENOUGH
+EVERY FRAME
+  BACKGROUND "#101130"
+  DRAW CIRCLE 544, 181, 121, "#242352"
+  DRAW CIRCLE 544, 181, 108, "#39316b"
+  DRAW CIRCLE 544, 181, 94, "#e6909f"
+  DRAW CIRCLE 527, 162, 90, "#ffbe92"
+  MARCH k FROM 1 TO 12
+    DRAW BOX 430, 180 + k * 8, 227, k / 2, "#242352"
+  ENOUGH
+  MARCH i FROM 1 TO 68
+    DRAW CIRCLE 720 - ((i * 149 + TIME * (16 + i % 5 * 9)) % 720), 54 + i * 73 % 281, 0.55 + i % 4 * 0.36, "#dedafd"
+  ENOUGH
+  IF mode == 1
+    IF HELD("ArrowUp") THEN NOW dest IS MAX(76, dest - DT * 330)
+    IF HELD("ArrowDown") THEN NOW dest IS MIN(326, dest + DT * 330)
+    NOW x IS x - (level.speed + score * 12) * DT
+    IF intersects(x, lane(wave), y)
+      PLAY AUDIO ping
+      PARTICLES x, y COUNT 16 COLOR "#56fdeb"
+      NOW score IS score + 1
+      NOW x IS 735
+      NOW wave IS wave + 1
+      IF score == level.goal THEN NOW mode IS 2
+    ENOUGH
+    IF x < 50
+      NOW lives IS lives - 1
+      NOW x IS 735
+      NOW wave IS wave + 1
+      IF lives == 0 THEN NOW mode IS 3
+    ENOUGH
+  ENOUGH
+  NOW y IS glide(y, dest, DT)
+  DRAW CIRCLE x, lane(wave), 18 + 2 * SIN(TIME * 5), "#1c425f"
+  DRAW CIRCLE x, lane(wave), 12, "#4bfade"
+  DRAW CIRCLE x, lane(wave), 6, "#edffca"
+  DRAW LINE 32 + SIN(TIME * 25) * 10, y, 111, y, "#63e4ff", 5
+  DRAW LINE 67, y - 6, 111, y - 6, "#3680dd", 2
+  DRAW IMAGE ship AT 84, y - 24, 74, 48
+  DRAW BOX 0, 0, 720, 49, "#1c1d42"
+  FONT "monospace", 700
+  WRITE level.title AT 22, 32, "#a8fbef", 21
+  WRITE "ENERGY  " + score + " / " + level.goal AT 368, 31, "#ffffff", 17
+  MARCH j FROM 1 TO 3
+    DRAW CIRCLE 595 + j * 24, 25, 7, j <= lives ? "#ff889f" : "#373966"
+  ENOUGH
+  DRAW BOX 0, 349, 720, 56, "#1c1d42"
+  IF mode == 0 THEN WRITE "TAP TO LAUNCH    /    Collect 8 energy orbs" AT 82, 383, "#ffe6b2", 19
+  IF mode == 1 THEN WRITE "TAP A LANE   /   ARROW UP + DOWN" AT 142, 383, "#a8fbef", 19
+  IF mode == 2 THEN WRITE "RELAY COMPLETE    /    TAP TO REPLAY" AT 120, 383, "#99ffcb", 19
+  IF mode == 3 THEN WRITE "SIGNAL LOST    /    TAP TO RETRY" AT 146, 383, "#ff9caa", 19
+ENOUGH

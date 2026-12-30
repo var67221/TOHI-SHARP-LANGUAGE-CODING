@@ -1,0 +1,3 @@
+TEACH glide(y, dest, dt) = y + (dest - y) * MIN(1, dt * 11)
+TEACH intersects(x, y, shipY) = ABS(x - 125) < 35 AND ABS(y - shipY) < 28
+TEACH lane(n) = 195 + 97 * SIN(n * 2.32)

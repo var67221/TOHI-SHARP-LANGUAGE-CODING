@@ -8,6 +8,29 @@
 
 [Try TOHI#](https://tohi-xs-code.pages.dev/playground/) · [جرّب بالعربي](https://tohi-xs-code.pages.dev/ar/playground/) · [Reference](https://tohi-xs-code.pages.dev/reference/) · [الدليل العراقي والعربي](docs/README.ar.md) · [Downloads](https://tohi-xs-code.pages.dev/downloads/) · [MIT](LICENSE)
 
+## TOHI# 16 · Build a project
+
+[Windows installer](https://github.com/var67221/tohi-lang/releases/download/v16.0.0/TOHI-XS-CODE-Setup-x64.exe) · [Portable editor, CMD and VSIX](https://github.com/var67221/tohi-lang/releases/tag/v16.0.0) · [Project and asset guide](desktop/README.md#projects--المشاريع)
+
+![Lunar Relay running from a standalone TOHI web export](docs/relay.png)
+
+| Start from a working project | Run from TOHI CMD | What it demonstrates |
+|---|---|---|
+| [Lunar Relay](examples/relay) | `tohi init relay --game` | A game loop, collision checks, sprite rendering, tap and keyboard input, an original audio cue and a JSON level |
+| [مقهى النهر](examples/cafe) | `tohi init cafe --app` | An Arabic order calculator with JSON prices and reusable business logic |
+| [VGA screen](examples/systems/screen.tohi) | `tohi init screen --kernel` | A freestanding 32-bit Multiboot demo that computes each text cell and halts |
+
+```sh
+tohi test relay
+tohi build relay -t html
+tohi build cafe -t pwa
+tohi build screen -t kernel
+```
+
+Open `relay/main.html` offline. In the desktop editor, open the project folder and select main.tohi. Use F5 to play or Ctrl+B to export. These graphics run on the web VM. The experimental kernel backend uses a smaller integer language and runs in QEMU. The Windows EXE program target supports console programs.
+
+بالإصدار ١٦ تگدر تبدي من لعبة أو تطبيق أو مثال نواة. ملفات الدوال تبقى داخل مجلدات المشروع. الصور والأصوات والبيانات تُدمج بنسخة الويب وقت البناء. اضغط على اللوحة للبدء، وبعدها حرّك المركبة باللمس أو الأسهم حتى تجمع ثمان كرات طاقة.
+
 ## One program, two execution paths
 
 [Run this checkout example](examples/checkout.tohi) on the bytecode VM or compile it to a standalone Linux x86-64 executable. Both print **45000**. The program mixes Iraqi Arabic and English, applies a 10% discount and checks the result before printing.
@@ -32,7 +55,7 @@ The shared lexer also accepts binary and hexadecimal literals such as `0b1010_01
 
 ## Android release builds · توقيع تطبيقات أندرويد
 
-[Set up signing once · إعداد التوقيع](docs/android-release.md). Build an installable APK or a Play upload bundle. Both package the TOHI Web VM in an offline Android WebView. Use the CLI from this checkout or XS CODE 1.1.0.
+[Set up signing once · إعداد التوقيع](docs/android-release.md). Build an installable APK or a Play upload bundle. Both package the TOHI Web VM in an offline Android WebView. Use the CLI from this checkout or XS CODE 16.
 
 ```sh
 tohi build main.tohi -t apk --release
@@ -71,12 +94,12 @@ ENOUGH</pre></td>
 
 ## Install and run
 
-[Download the versioned CLI archive](https://tohi-xs-code.pages.dev/files/tohi-lang-15.0.0.tgz) if you prefer to install offline.
+[Download the versioned CLI archive](https://github.com/var67221/tohi-lang/releases/download/v16.0.0/tohi-lang-16.0.0.tgz) if you prefer to install offline.
 
 Install [Node.js](https://nodejs.org/) 20 or newer and npm. The versioned CLI archive includes the compiler, both backends, built-in libraries, language server and AI tools. It has no external runtime packages.
 
 ```sh
-npm i -g var67221/tohi-lang#v15.0.0
+npm i -g var67221/tohi-lang#v16.0.0
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi

@@ -114,7 +114,7 @@ def pages(ar):
     for fname,name,detail in packages:
         size=(dist/fname).stat().st_size
         files+=f'<section class="package"><div><h2>{name}</h2><p>{detail}</p></div>'+link('/files/'+fname,icon('download')+f'<bdi dir="ltr">{fname} · {size/1024:.0f} KB</bdi>','btn alt')+'</section>'
-    page('downloads','Download TOHI# 15 tools directly from the project. The VSIX is a manual installation package.','نزّل أدوات TOHI# 15 من المشروع مباشرة. حزمة VSIX للتثبيت اليدوي.',
+    page('downloads','Download TOHI# 16 tools directly from the project. The VSIX is a manual installation package.','نزّل أدوات TOHI# 16 من المشروع مباشرة. حزمة VSIX للتثبيت اليدوي.',
       code(install)+files+h('Verify packages','التحقق من الحزم')+link('/files/SHA256SUMS','SHA256SUMS')+' · '+link(GH+'/releases','GitHub Releases')+code('sha256sum -c SHA256SUMS --ignore-missing'))
     page('tools','Use TOHI# from your terminal or editor. TOHI Studio is the official web IDE.','استخدم TOHI# من الطرفية أو محررك المفضل. TOHI Studio هي بيئة التطوير الرسمية على الويب.',
       h('Editor integrations','إضافات المحررات')+p('Use the VSIX for desktop VS Code, the Zed development extension, Vim plugin, Neovim 0.11 configuration, Emacs mode with Eglot, Sublime Text package or TextMate bundle. JetBrains can use the TextMate grammar for highlighting. Visual Studio IDE uses a separate extension API and has no TOHI# package yet.','اختر إضافة VS Code أو إضافة Zed التطويرية أو حزمة Vim وإعداد Neovim 0.11 أو نمط Emacs مع Eglot أو حزمة Sublime Text أو TextMate. يدعم JetBrains التلوين عبر TextMate. يختلف Visual Studio IDE في بنية الإضافات ولا تتوفر له حزمة حاليًا.')+l('downloads')+' · '+l('ai')+

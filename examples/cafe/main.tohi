@@ -1,0 +1,31 @@
+جيب "./logic/prices.tohi"
+مورد "./assets/menu.json" باسم قائمة
+خلي menu = JSON_PARSE(قائمة)
+خلي tea = 0
+خلي coffee = 0
+TEACH moreTea()
+  NOW tea IS tea + 1
+  render()
+ENOUGH
+TEACH moreCoffee()
+  NOW coffee IS coffee + 1
+  render()
+ENOUGH
+TEACH resetOrder()
+  NOW coffee IS 0
+  NOW tea IS 0
+  render()
+ENOUGH
+TEACH render()
+  UI CLEAR
+  MAKE TITLE menu.name
+  UI CARD "الطلب" BODY "شاي × " + tea + "     •     قهوة × " + coffee
+  MAKE BUTTON "أضف شاي" DOES moreTea
+  MAKE BUTTON "أضف قهوة" DOES moreCoffee
+  LET total BE فاتورة(tea, coffee, menu.tea, menu.coffee)
+  UI CARD "الحساب" BODY total + " " + menu.currency
+  MAKE BUTTON "طلب جديد" DOES resetOrder
+ENOUGH
+STYLE "body" "max-width:440px;margin:6vh auto;direction:rtl;background:#122422;color:#dbf8ea"
+STYLE "button" "margin:6px;padding:12px 22px;background:#a5e9cf;color:#17352d"
+render()

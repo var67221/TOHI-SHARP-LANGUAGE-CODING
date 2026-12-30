@@ -1,4 +1,4 @@
-# TOHI XS CODE 1.1.0 for Windows x64
+# TOHI XS CODE 16.0.0 for Windows x64
 
 ## ابدأ هنا
 
@@ -22,7 +22,7 @@ Extract the entire portable folder before starting the desktop app. The separate
 .\tohi.exe build examples\tigris.tohi -t html -o sunset.html
 ```
 
-Use an output filename that does not exist. The CLI also accepts biuld. In the editor use Ctrl+O, Ctrl+S, Ctrl+Shift+S, Ctrl+Space for completion, Ctrl+K for commands, Ctrl+B for Build, and F5 to run a Web VM preview. Save all edits before closing. The folder view lists up to 500 top-level .tohi files. Use the CLI for ASK and batch tests.
+Use an output filename that does not exist. The CLI also accepts biuld. In the editor use Ctrl+O, Ctrl+S, Ctrl+Shift+S, Ctrl+Space for completion, Ctrl+K for commands, Ctrl+B for Build, and F5 to run a Web VM preview. Save all edits before closing. The folder view lists up to 500 nested .tohi files. Use the CLI for ASK and batch tests.
 
 ## Export targets
 
@@ -84,7 +84,7 @@ Mobile targets wrap the Web VM, do not expose privileged JS bridges and do not s
 
 ## Systems
 
-Use ASCII function names, up to six i32 parameters and one return expression with nonnegative integer literals through 2147483647, parameters, calls and +, - or *. Arithmetic wraps modulo 2^32. Example files are in examples/systems. The s target can import a link-time function by declaring a separate line such as `# extern increment/1`. Link only trusted objects. Use the VM for general programs. The kernel target calls kernel() on a fixed 64 KiB stack, writes AL to VGA text memory and port 0xe9, and halts. Test it only in an emulator.
+Use ASCII function names, up to six i32 parameters and one return expression with nonnegative integer literals through 2147483647, parameters, calls and +, -, *, ==, !=, <, <=, > or >=. Arithmetic wraps modulo 2^32. Example files are in examples/systems. The s target can import a link-time function by declaring a separate line such as `# extern increment/1`. Link only trusted objects. Use the VM for general programs. With no kernel(), cell(x,y) returns one VGA text cell per position on an 80 × 25 screen. Otherwise the kernel target calls kernel() on a fixed 64 KiB stack, writes AL to VGA text memory and port 0xe9, and halts. Test it only in an emulator.
 
 ```sh
 tohi build examples/systems/core.tohi -t wasm -o core.wasm
@@ -131,3 +131,28 @@ tohi agent --model oss "Print 42 using SAY"
  For a separate OpenAI-compatible provider set TOHI_ENDPOINT to a complete HTTPS chat completions URL, TOHI_MODEL to its model ID and TOHI_API_KEY through your local secret store. HTTP is allowed only on loopback. The desktop uses its own Preferences fields and keeps the key in memory until closed. Do not put keys in source code. Local edit, build and run work offline.
 
 [Language guide](https://tohi-xs-code.pages.dev/reference/) · [بالعراقي](https://tohi-xs-code.pages.dev/ar/iraqi-arabic/) · [Source](https://github.com/var67221/tohi-lang)
+
+## Projects · المشاريع
+
+Use TOHI CMD from a writable directory. Each template creates a new folder. Open main.tohi in the editor and press F5 for a graphical project. For the kernel, press Ctrl+B and select the experimental kernel target.
+
+```powershell
+tohi init relay --game
+tohi test relay
+tohi build relay -t html
+tohi init cafe --app
+tohi build cafe -t pwa
+tohi init screen --kernel
+tohi build screen -t kernel
+```
+
+استعمل جيب أو USE لاستدعاء ملف دوال من مجلد فرعي. عرّف موارد المشروع في رأس main.tohi من مجلد assets. افتح الملف من القرص حتى يعرف المحرر وين يلقى الموارد. تضمّن نسخة الويب الصور والأصوات والبيانات وقت البناء.
+
+```tohi
+USE "./logic/flight.tohi"
+ASSET "./assets/ship.png" AS ship
+CANVAS 480, 320
+DRAW IMAGE ship AT 56, 140, 104, 68
+```
+
+Use ./assets/ for PNG, JPEG, WebP, WAV, MP3, OGG, JSON, CSV and UTF-8 TXT. JSON_PARSE converts JSON text. Declare up to 64 files, each at most 4 MiB, with 12 Mi characters total after encoding. Use trusted assets only. Source bundles retain asset paths. Web and mobile builds embed data. The terminal EXE supports data, not canvas rendering. Do not embed secrets.

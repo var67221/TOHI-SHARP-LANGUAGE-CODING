@@ -105,6 +105,7 @@ function paint(){
     if(existing)focus(existing);else add(await call('read',x.id))
     $('files').classList.remove('reveal')
    },'description')
+   b.title=x.name
    if(x.id===active.id)b.classList.add('active')
   }
  }

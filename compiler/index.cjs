@@ -766,6 +766,12 @@ function parseUnit(src){
       const xy=splitArgs(m[1]).map(x=>parseExpr(x,line));
       return native('__PARTICLES',[xy[0],xy[1],parseExpr(m[2],line),parseSmartValue(m[3],line)]);
     }
+    if(m=l.match(/^(?:DRAW IMAGE|ارسم صورة) (.+?) (?:AT|عند) (.+)$/)){
+      const args=splitArgs(m[2]).map(x=>parseExpr(x,line))
+      if(![2,4,8].includes(args.length))throw tohiError('asset','Image needs x,y and optional w,h then crop x,y,w,h',line)
+      return native('__IMAGE',[parseExpr(m[1],line),...args])
+    }
+    if(m=l.match(/^(?:PLAY AUDIO|شغل صوت) (.+)$/))return native('__AUDIO',[parseExpr(m[1],line)])
     if(m=l.match(/^SOUND (.+)$/)) return native('__SOUND',[parseSmartValue(m[1],line)]);
     if(m=l.match(/^CAMERA (.+)$/)) return native('__CAMERA',splitArgs(m[1]).map(x=>parseExpr(x,line)));
     if(l==='RESET CAMERA') return native('__RESET_CAM',[]);
@@ -802,6 +808,10 @@ function parseUnit(src){
       if(e.type==='Assign')return {type:'Expr',expr:e,line};
     }
 
+    if(/^[\p{L}_][\p{L}\p{N}_]*\s*\(.*\)$/u.test(l)){
+      const expr=parseExpr(l,line)
+      if(expr.type==='Call')return {type:'Expr',expr,line}
+    }
     throw tohiError('001','أمر غير معروف: '+l,line);
   }
 

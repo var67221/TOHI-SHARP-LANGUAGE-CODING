@@ -25,7 +25,7 @@ Usage: tohi <command> file.tohi
   agent [--model ID] "request"  Print a compiler-checked draft. Never runs it.\n  ask [--model ID] "question"    TOHI Intelligence via Cloudflare or a custom provider
   bundle [-o file] Inline libraries in a portable .tohi program
   libraries [name] List bundled modules or print their TOHI# source
-  init [directory] Create a sample project and tests
+  init [directory] [--game|--app|--kernel]  Create a project with sources
   test [directory] Run trusted *.test.tohi files on the VM
   skills           List or install project-local AI skills
   mcp              Start the read-only MCP compiler service on stdio
@@ -82,6 +82,16 @@ async function main(args) {
     return process.stdout.write(libraries[rest[0]])
   }
   if(action==='init'||action==='test'){
+    if(action==='init'&&rest.length===2){
+      const templates={'--app':['cafe','main.tohi','logic/prices.tohi','assets/menu.json','prices.test.tohi'],
+       '--game':['relay','main.tohi','logic/flight.tohi','assets/level.json','assets/ship.png','assets/ping.wav','flight.test.tohi'],
+       '--kernel':['systems','screen.tohi']}
+      if(!Object.hasOwn(templates,rest[1]))throw Error(help)
+      const [name,...files]=templates[rest[1]],dir=path.resolve(rest[0])
+      const data=Object.fromEntries(files.map(f=>[name==='systems'?'main.tohi':f,fs.readFileSync(path.join(__dirname,'../examples',name,f))]))
+      require('./build.cjs').save(dir,data)
+      return console.log('TOHI# · '+dir+' · tohi build . -t '+(name==='systems'?'kernel':'html'))
+    }
     if(rest.length>1)throw Error(help)
     const dir=path.resolve(rest[0]||'.')
     if(action==='init'){
@@ -114,8 +124,9 @@ async function main(args) {
   if(nativeCheck)rest.splice(rest.indexOf('--native'),1)
   const check=action==='fmt' && rest.includes('--check')
   if(check)rest.splice(rest.indexOf('--check'),1)
-  const [file,flag,output]=rest
+  let [file,flag,output]=rest
   if(!file || (rest.length!==1 && !(rest.length===3 && flag==='-o' && ['web','build','bundle'].includes(action))))throw Error(help)
+  file=require('../compiler/project.cjs').entryFile(file)
   const text=fs.readFileSync(file,'utf8')
   const options=project(file)
   if(nativeCheck){

@@ -22,6 +22,30 @@ function project(filename,buffers=new Map()) {
       return fs.readFileSync(actual,'utf8')
     } catch {return}
   }
-  return {entry,read,absolute}
+  // Only explicit project assets are readable. No directory enumeration or URLs.
+  function readAsset(spec){
+    const types={'.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.wav':'audio/wav','.mp3':'audio/mpeg','.ogg':'audio/ogg','.json':'text','.txt':'text','.csv':'text'}
+    const ext=path.extname(spec).toLowerCase()
+    if(!Object.hasOwn(types,ext)||!spec.startsWith('./assets/')||spec.length>512||
+       /[\\:?#%\x00-\x1f]/.test(spec)||spec.slice(2).split('/').some(k=>!k||k.startsWith('.')||/[. ]$/.test(k)))return
+    let file=fs.realpathSync(root)
+    for(const part of spec.slice(2).split('/')){
+      file=path.join(file,part)
+      if(fs.lstatSync(file).isSymbolicLink())return
+    }
+    const stat=fs.statSync(file)
+    if(!stat.isFile()||stat.size>4*1024*1024)return
+    const bytes=fs.readFileSync(file)
+    if(types[ext]==='text'){
+      const text=new TextDecoder('utf8',{fatal:true}).decode(bytes)
+      if(ext==='.json')JSON.parse(text)
+      return text
+    }
+    return 'data:'+types[ext]+';base64,'+bytes.toString('base64')
+  }
+  return {entry,read,absolute,readAsset}
 }
-module.exports = {project}
+function entryFile(input){
+  return fs.statSync(input).isDirectory()?path.join(input,'main.tohi'):input
+}
+module.exports = {project,entryFile}

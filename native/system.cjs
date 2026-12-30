@@ -15,6 +15,10 @@ function system(src,options,target){
   names.set(id,+n);extern.set(id,+n)
  }
  const ops={'+':['addl',0x6a,[0x01,0xc8]],'-':['subl',0x6b,[0x29,0xc8]],'*':['imull',0x6c,[0x0f,0xaf,0xc1]]}
+ // Signed i32 comparisons produce a canonical 0 or 1 on every systems target.
+ for(const [op,cc,wasm,code] of [['==','e',70,148],['!=','ne',71,149],['<','l',72,156],['>','g',74,159],['<=','le',76,158],['>=','ge',78,157]]){
+  ops[op]=['cmpl %ecx,%eax\nset'+cc+' %al\nmovzbl %al,%eax',wasm,[0x39,0xc8,0x0f,code,0xc0,0x0f,0xb6,0xc0]]
+ }
  const funcs=defs.map(f=>{
   const out=[]
   function expr(x,d=0){
@@ -25,7 +29,7 @@ function system(src,options,target){
    else if(x.type==='Call'&&x.callee.type==='Id'&&names.get(x.callee.name)===x.args.length){
     for(const arg of x.args)expr(arg,d+1)
     out.push(['call',x.callee.name])
-   }else reject('Unsupported value at line '+(x.line||1)+'. Use integer literals, parameters, + - * and declared calls')
+   }else reject('Unsupported value at line '+(x.line||1)+'. Use integer literals, parameters, + - *, comparisons and declared calls')
   }
   expr(f.body[0].value)
   return {...f,out}
@@ -40,7 +44,7 @@ function system(src,options,target){
    for(const [k,v] of f.out){
     if(k==='const')lines.push('movl $'+v+',%eax')
     if(k==='arg')lines.push('movl -'+(v+1)*4+'(%rbp),%eax')
-    if(k==='op'){lines.push('popq %rcx','popq %rax',ops[v][0]+' %ecx,%eax');depth-=2}
+    if(k==='op'){lines.push('popq %rcx','popq %rax',ops[v][0]+(v.length===1&&'+-*'.includes(v)?' %ecx,%eax':''));depth-=2}
     if(k==='call'){
      for(let i=names.get(v)-1;i>=0;i--){lines.push('popq %rax','movl %eax,'+r[i]);depth--}
      if(depth%2)lines.push('subq $8,%rsp')
@@ -67,14 +71,30 @@ function system(src,options,target){
    ...sec(7,(f,i)=>[...vec(Buffer.from(f.name)),0,...leb(i)]),
    ...sec(10,f=>vec([0,...f.out.flatMap(([k,v])=>k==='arg'?[32,v]:k==='const'?[65,...leb(v,true)]:k==='op'?[ops[v][1]]:[16,...leb(ids.indexOf(v))]),11]))])
  }
- if(target!=='kernel'||names.get('kernel')!==0)reject('Define TEACH kernel() = ...')
+ const grid=!names.has('kernel')&&names.get('cell')===2
+ if(target!=='kernel'||(!grid&&names.get('kernel')!==0))reject('Define TEACH kernel() or TEACH cell(x, y)')
  // Multiboot v1 enters protected mode. Use an isolated 64 KiB stack in the load segment.
  const offsets=new Map(),patches=[],base=0x100000,entry=256,stack=0x200000
  const b=[],word=v=>[v&255,v>>>8&255,v>>>16&255,v>>>24&255]
  const call=v=>{b.push(0xe8);patches.push([b.length,v]);b.push(0,0,0,0)}
- b.push(0xfa,0xfc,0xbc,...word(stack));call('kernel')
- // AL is the returned character. Write to debugcon and the VGA text buffer, then halt.
- b.push(0xe6,0xe9,0xb4,0x0f,0x66,0xa3,...word(0xb8000),0xf4,0xeb,0xfd)
+ b.push(0xfa,0xfc,0xbc,...word(stack))
+ if(grid){
+  // EBX and ESI are column and row. EDI advances over 2,000 VGA text cells.
+  // Our restricted functions use EAX, ECX and the stack, preserving all three.
+  b.push(0xbf,...word(0xb8000),0x31,0xf6)
+  const row=b.length
+  b.push(0x31,0xdb)
+  const col=b.length
+  b.push(0x53,0x56);call('cell')
+  b.push(0x83,0xc4,8,0x66,0xab,0xe6,0xe9,0x43,0x83,0xfb,80)
+  b.push(0x7c,(col-b.length-2)&255)
+  b.push(0xb0,10,0xe6,0xe9,0x46,0x83,0xfe,25)
+  b.push(0x7c,(row-b.length-2)&255)
+ }else{
+  call('kernel')
+  b.push(0xe6,0xe9,0xb4,0x0f,0x66,0xa3,...word(0xb8000))
+ }
+ b.push(0xf4,0xeb,0xfd)
  let steps=0
  const visit=(id,seen,baseDepth=0)=>{
   if(seen.has(id)||seen.size>48||++steps>4096)reject('Kernel requires bounded, nonrecursive calls')
@@ -86,7 +106,7 @@ function system(src,options,target){
    if(depth>=16000)reject('Kernel stack limit')
   }
  }
- visit('kernel',new Set())
+ visit(grid?'cell':'kernel',new Set(),grid?2:0)
  for(const f of funcs){
   offsets.set(f.name,b.length);b.push(0x55,0x89,0xe5)
   for(const [k,v] of f.out){

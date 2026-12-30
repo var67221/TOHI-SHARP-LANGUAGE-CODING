@@ -1,6 +1,6 @@
 {
   "name": "tohi-xs-code",
-  "version": "1.1.0",
+  "version": "16.0.0",
   "private": true,
   "main": "main.cjs",
   "scripts": {

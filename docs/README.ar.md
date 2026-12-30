@@ -21,12 +21,12 @@
 
 ## تثبيت الأدوات
 
-[تحميل حزمة الطرفية للتثبيت بدون إنترنت](https://tohi-xs-code.pages.dev/files/tohi-lang-15.0.0.tgz)
+[تحميل حزمة الطرفية للتثبيت بدون إنترنت](https://github.com/var67221/tohi-lang/releases/download/v16.0.0/tohi-lang-16.0.0.tgz)
 
 ثبّت Node.js 20 أو أحدث مع npm، ثم نفّذ الأوامر من مجلد الملف.
 
 ```sh
-npm i -g var67221/tohi-lang#v15.0.0
+npm i -g var67221/tohi-lang#v16.0.0
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi

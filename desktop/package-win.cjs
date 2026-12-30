@@ -17,8 +17,8 @@ async function pack(){
  const ico=R.Data.IconFile.from(fs.readFileSync('desktop/tohi.ico'))
  R.Resource.IconGroupEntry.replaceIconsForResource(res.entries,group.id,group.lang,ico.icons.map(x=>x.data))
  const info=R.Resource.VersionInfo.fromEntries(res.entries)[0]
- info.setFileVersion(1,1,0,0,1033)
- info.setProductVersion(1,1,0,0,1033)
+ info.setFileVersion(16,0,0,0,1033)
+ info.setProductVersion(16,0,0,0,1033)
  info.setStringValues({lang:1033,codepage:1200},{ProductName:'TOHI XS CODE',FileDescription:'TOHI XS CODE',CompanyName:'TOHI#',OriginalFilename:'TOHI XS CODE.exe',InternalName:'TOHI XS CODE',LegalCopyright:'TOHI# contributors · MIT'})
  info.outputToResourceEntries(res.entries);res.outputResource(pe)
  fs.writeFileSync(exe,Buffer.from(pe.generate()));fs.unlinkSync(stock)

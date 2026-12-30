@@ -429,7 +429,7 @@ dialog input:not([type=color],[type=checkbox]){cursor:text}
  <path d="M40 39 50 34 60 39V51L50 56 40 51Z" fill="#ffb687"/>
 </svg>
 </a>
-    <h1>TOHI <span>Studio</span></h1><span class="badge">v15</span>
+    <h1>TOHI <span>Studio</span></h1><span class="badge">v16</span>
   </div>
   <button id="commands" class="btn-pill" aria-label="لوحة الأوامر" title="Ctrl + K"><svg aria-hidden="true" class="mi" viewBox="0 0 960 960"><use href="#i-search"></use></svg><span>لوحة الأوامر</span><kbd>Ctrl K</kbd></button>
   <button id="bench-btn" class="btn-pill">قياس الأداء</button>
@@ -514,7 +514,7 @@ dialog input:not([type=color],[type=checkbox]){cursor:text}
     </div>
     <div class="meta-bar"><button id="problems" hidden></button>
       <small id="stats"></small>
-      <span id="vm-pill">TOHI# 15</span>
+      <span id="vm-pill">TOHI# 16</span>
     </div>
   </section>
   <section class="pane side">
@@ -736,7 +736,7 @@ ROTATE RAD(45)|تحويل الدرجات إلى راديان، الدورة ال
 امسح اللوحة|امسح البكسلات داخل منطقة القص الحالية
 لف i من 1 الى 10|تكرار بعدّاد
 نهاية|إغلاق كتلة
-## 1. معمارية TOHI# 15 وقواعد الكتابة (اقرأها أولاً)
+## 1. معمارية TOHI# 16 وقواعد الكتابة (اقرأها أولاً)
 NOTE one-command|كل أمر بسطر مستقل. الكلمات المفتاحية UPPERCASE، التعليقات تبدأ بـ NOTE أو # أو //
 ENOUGH|يغلق أي بلوك مفتوح (IF YOU DARE, MARCH, DO IT AGAIN, AS LONG AS, FOR EACH, TEACH, MEMO TEACH, BLUEPRINT, SKILL, TRY, CHOOSE, EVERY, MEANWHILE, WHEN)
 THEN|اختصار سطر واحد يغلق البلوكات تلقائياً: IF YOU DARE x > 5 THEN SCREAM "كبير"
@@ -832,11 +832,11 @@ KEYS, JSON_PARSE, JSON_STR, CLOCK, NOW_MS|كائنات و JSON وزمن
 ## 9. أوامر الطرفية (CLI)
 help / run / bench / asm / ast / opt / check / stop / export / ai / full / color / save / open / rm / ls / undo / clear / ver|أدوات التطوير والفحص داخل المحرر`;
 
-const AI=()=>`# TOHI# 15 — AI Specification & Language Reference
+const AI=()=>`# TOHI# 16 — AI Specification & Language Reference
 > Reference for writing TOHI# programs.
 
 ## Execution architecture
-TOHI# 15 web execution pipeline:
+TOHI# 16 web execution pipeline:
   Source -> Lexer -> Recursive-Descent Parser (AST) -> Optimizer (Constant Folding, Dead Code Elimination, Peephole Superinstructions) -> Stack Bytecode VM (Cooperative Fibers, tail-call optimization, opt-in MEMO caching).
 
 ## Critical Syntax Rules for AI Code Generation
@@ -849,7 +849,7 @@ TOHI# 15 web execution pipeline:
 7. Prefer \`MEMO TEACH\` for recursive DP/combinatorics (auto-caches results). Prefer tail recursion in \`TEACH\` for deep loops (eligible tail calls reuse the current frame).
 8. Inside \`BLUEPRINT\`/\`SKILL\`, \`ME\` refers to the current object instance automatically.
 9. Inside \`EVERY FRAME\`, use \`DT\` (seconds since last frame) for smooth motion. Keep UI updates clean using \`UI CLEAR\` before re-rendering declarative screens.
-10. Do NOT emit JavaScript \`function\`, \`let\`, \`const\`, \`var\`, \`if (...){}\`, or \`console.log\`. Emit pure TOHI# 15 syntax only.
+10. Do NOT emit JavaScript \`function\`, \`let\`, \`const\`, \`var\`, \`if (...){}\`, or \`console.log\`. Emit pure TOHI# 16 syntax only.
 
 ## Modules and verification
 Put USE "geometry", USE "motion", USE "numbers", USE "arabic" or USE "./math.tohi" above statements. Libraries may only import modules and define functions. State file names and provide each file. Use ASSERT for examples that test a property. Prefer tohi check main.tohi and tohi test in a trusted project. The MCP service accepts source text and cannot run programs. See https://tohi-82x.pages.dev/ai/ for the project skills.
@@ -980,12 +980,26 @@ function linkProgram(text,parseUnit,options={}) {
   let total=0
   function visit(id,source,entryLine=1) {
     visiting.add(id)
-    const imports=[]
+    const imports=[],assets=[]
+    let assetBytes=0
     let header=true
     const lines=source.split('\n')
     for (let i=0;i<lines.length;i++) {
       const row=lines[i].trim()
       if (!row || /^(NOTE\b|#|\/\/)/.test(row)) continue
+      const asset=row.match(/^(?:ASSET|مورد|ضم)\s+(["'])([^"']+)\1\s+(?:AS|باسم)\s+([\p{L}_][\p{L}\p{N}_]*)$/u)
+      if(asset){
+        if(id!==entry||!header)throw tohiError('asset','Declare ASSET at the top of the entry file',i+1)
+        const name=asset[3],line=i+1
+        if(assets.length>=64||assets.some(a=>a.name===name))throw tohiError('asset','Duplicate asset name or more than 64 assets',line)
+        let val
+        try{val=options.readAsset?.(asset[2])}catch{}
+        if(typeof val!=='string')throw tohiError('asset','Invalid or unavailable asset · تعذّر تحميل المورد '+asset[2]+' (use ./assets/ in CLI or XS CODE)',line)
+        assetBytes+=val.length
+        if(assetBytes>12*1024*1024)throw tohiError('asset','Embedded assets exceed 12 Mi characters',line)
+        assets.push({type:'Var',name,line,isConst:true,init:{type:'Lit',val,line}})
+        continue
+      }
       const use=row.match(/^(?:USE|استخدم|استعمل|جيب)\s+(["'])([^"']+)\1$/u)
       if (!use) {header=false;continue}
       if (!header) throw tohiError('import','Place USE before statements · ضع الاستيراد في أول الملف',i+1)
@@ -1009,7 +1023,10 @@ function linkProgram(text,parseUnit,options={}) {
       }
     }
     const stripped=imports.length ? lines.join('\n') : source
-    const unit=parseUnit(stripped)
+    const input=assets.length?stripped.split('\n'):null
+    for(const item of assets)input[item.line-1]=''
+    const unit=parseUnit(input?input.join('\n'):stripped)
+    unit.body.unshift(...assets)
     for (const node of unit.body) {
       if (id!==entry && node.type!=='FnDecl')
         throw tohiError('import','Library files may contain only USE and TEACH · المكتبات تقبل الدوال فقط',node.line)
@@ -1783,7 +1800,7 @@ function parseUnit(src){
     if(m=l.match(/^SEND SIGNAL ("[^"]*")$/)) return native('__SIGNAL',[parseExpr(m[1],line)]);
     if(m=l.match(/^SEND SIGNAL ("[^"]*") WITH (.+)$/)) return native('__SIGNAL',[parseExpr(m[1],line),parseSmartValue(m[2],line)]);
     if(m=l.match(/^SAVE (.+) AS (.+)$/)) return native('__SAVE',[parseSmartValue(m[2],line),parseExpr(m[1],line)]);
-    /* === TOHI# 15: Creative UI / App / Animation / Game Engine === */
+    /* === TOHI# 16: Creative UI / App / Animation / Game Engine === */
     if(m=l.match(/^SPRITE (\S+) AT (.+?) SIZE (.+?) COLOR (.+)$/)){
       const pos=splitArgs(m[2]).map(x=>parseExpr(x,line));
       const sz=splitArgs(m[3]).map(x=>parseExpr(x,line));
@@ -1795,6 +1812,12 @@ function parseUnit(src){
       const xy=splitArgs(m[1]).map(x=>parseExpr(x,line));
       return native('__PARTICLES',[xy[0],xy[1],parseExpr(m[2],line),parseSmartValue(m[3],line)]);
     }
+    if(m=l.match(/^(?:DRAW IMAGE|ارسم صورة) (.+?) (?:AT|عند) (.+)$/)){
+      const args=splitArgs(m[2]).map(x=>parseExpr(x,line))
+      if(![2,4,8].includes(args.length))throw tohiError('asset','Image needs x,y and optional w,h then crop x,y,w,h',line)
+      return native('__IMAGE',[parseExpr(m[1],line),...args])
+    }
+    if(m=l.match(/^(?:PLAY AUDIO|شغل صوت) (.+)$/))return native('__AUDIO',[parseExpr(m[1],line)])
     if(m=l.match(/^SOUND (.+)$/)) return native('__SOUND',[parseSmartValue(m[1],line)]);
     if(m=l.match(/^CAMERA (.+)$/)) return native('__CAMERA',splitArgs(m[1]).map(x=>parseExpr(x,line)));
     if(l==='RESET CAMERA') return native('__RESET_CAM',[]);
@@ -1831,6 +1854,10 @@ function parseUnit(src){
       if(e.type==='Assign')return {type:'Expr',expr:e,line};
     }
 
+    if(/^[\p{L}_][\p{L}\p{N}_]*\s*\(.*\)$/u.test(l)){
+      const expr=parseExpr(l,line)
+      if(expr.type==='Call')return {type:'Expr',expr,line}
+    }
     throw tohiError('001','أمر غير معروف: '+l,line);
   }
 
@@ -2662,6 +2689,9 @@ entry('CANVAS','Create a canvas · أنشئ لوحة','CANVAS 640, 480')
 entry('BACKGROUND','Fill the canvas · خلفية اللوحة','BACKGROUND "#122339"')
 entry('DRAW CIRCLE','Center, radius, color · مركز ونصف قطر ولون','DRAW CIRCLE 120, 90, 50, "gold"')
 entry('DRAW STAR','Draw a star · ارسم نجمة','DRAW STAR 120, 90, 70, 30, 5, "gold"')
+entry('ASSET|مورد|ضم','Embed project data, a sprite or audio · تضمين ملف','ASSET "./assets/ship.png" AS ship')
+entry('DRAW IMAGE|ارسم صورة','Draw an embedded image · ارسم صورة','DRAW IMAGE ship AT 12, 18, 96, 64')
+entry('PLAY AUDIO|شغل صوت','Play embedded audio after a gesture · تشغيل صوت','PLAY AUDIO ping')
 entry('WRITE','Draw text · اكتب على اللوحة','WRITE "Hello" AT 30, 40')
 entry('EVERY FRAME','Frame callback, web only · لكل إطار في الويب','EVERY FRAME')
 entry('SUM|AVG|LENGTH|COUNT|FIRST|LAST','Numeric list operation · دالة قائمة','SUM(values)')
@@ -3282,7 +3312,32 @@ addEventListener('pointerup',()=>__mouse.down=false);
 function __cease(){__timers.forEach(h=>{h.live=false;clearTimeout(h.id);cancelAnimationFrame(h.raf)});__timers.clear()}
 function __dot(c,i=0){const g=__ctx();return{x:20+Math.random()*(__w-40),y:20+Math.random()*(__h-40),vx:-4+Math.random()*8,vy:-4+Math.random()*8,r:c?15:6,c:c||'hsl('+(i*37)+',80%,62%)'}}
 
+const __images=new Map(),__voices=new Set()
+async function __preload(){
+ for(const f of __BYTECODE.functions)for(const value of f.consts){
+  if(typeof value!=='string'||!value.startsWith('data:image/')||__images.has(value))continue
+  if(!['png','jpeg','webp'].some(type=>value.startsWith('data:image/'+type+';base64,')))continue
+  const img=new Image();img.src=value
+  await img.decode()
+  __images.set(value,img)
+ }
+}
 const __natives = {
+  __IMAGE:(src,x,y,w,h,...clip)=>{
+    const img=__images.get(src)
+    if(!img)throw Error('Missing embedded image')
+    const g=__ctx()
+    if(clip.length)g.drawImage(img,...clip,x,y,w,h)
+    else g.drawImage(img,x,y,w??img.naturalWidth,h??img.naturalHeight)
+  },
+  __AUDIO:src=>{
+    if(typeof src!=='string'||!['wav','mpeg','ogg'].some(type=>src.startsWith('data:audio/'+type+';base64,')))throw Error('Expected embedded audio')
+    if(__voices.size>=12)return
+    const a=new Audio(src)
+    __voices.add(a)
+    a.onended=a.onerror=()=>__voices.delete(a)
+    a.play().catch(()=>{__voices.delete(a);__send('Tap the canvas to allow audio','d')})
+  },
   HELD: k => __held.has(k),
   HIT: (a,b) => {
     if(a&&a.position&&window.THREE) return new THREE.Box3().setFromObject(a).intersectsBox(new THREE.Box3().setFromObject(b));
@@ -3520,7 +3575,7 @@ __vmRef = createTohiVM(__BYTECODE, {
     __send('المحرك بانتظار إجابتك — اكتب بالنتيجة واضغط Enter','d');
   })
 });
-__vmRef.run().then(()=>{
+__preload().then(()=>__vmRef.run()).then(()=>{
   const ms=(performance.now()-__start).toFixed(2);
   parent.postMessage({stats:{ms, ops:__vmRef.getOps()}},'*');
 }).catch(__fail);
@@ -3600,7 +3655,7 @@ function updateInspector(bundle, mode=vmViewMode){
     const s=bundle.stats;
     const saved=s.rawOps?Math.round((1-s.optOps/s.rawOps)*100):0;
     $('out').textContent = EN?[`Raw instructions: ${s.rawOps}`,`Optimized: ${s.optOps} (${saved}% saved)`,`Folded constants: ${s.folded}`,`Removed branches: ${s.dead}`,`Fused operations: ${s.superinst}`,`Tail calls: ${s.tcoCalls}`,`Functions: ${bundle.functions.length}`].join('\n'):[
-      '=== تقرير محسّن TOHI# 15 ===',
+      '=== تقرير محسّن TOHI# 16 ===',
       `تعليمات قبل الدمج: ${s.rawOps}`,
       `تعليمات بعد الدمج: ${s.optOps}  (توفير ${saved}%)`,
       `ثوابت تم طيها وقت الترجمة (Constant Folding): ${s.folded}`,
@@ -3679,7 +3734,7 @@ ENOUGH`;
     jsTcoRes='توقف الاستدعاء ('+err.name+': '+err.message+')';
   }
   lines.push('1) استدعاء ذيلي عميق (50,000 مستوى):');
-  lines.push(`   TOHI# 15 VM (TCO O(1) ستاك): نجح! النتيجة = ${tcoVal}  (${(t1-t0).toFixed(2)} ms)`);
+  lines.push(`   TOHI# 16 VM (TCO O(1) ستاك): نجح! النتيجة = ${tcoVal}  (${(t1-t0).toFixed(2)} ms)`);
   lines.push(`   JavaScript (المتصفح):      ${jsTcoRes}\n`);
 
   // 2) Auto-Memoization: Fibonacci(40)
@@ -3701,7 +3756,7 @@ ENOUGH`;
   const j1=performance.now();
 
   lines.push('2) فيبوناتشي بالذكاء (تخزين مؤقت في المحركين):');
-  lines.push(`   TOHI# 15 VM (fib(42)): نجح بـ ${(f1-f0).toFixed(2)} ms  -> ${fibVal}`);
+  lines.push(`   TOHI# 16 VM (fib(42)): نجح بـ ${(f1-f0).toFixed(2)} ms  -> ${fibVal}`);
   lines.push(`   JavaScript   (fib(42)): استغرق ${(j1-j0).toFixed(2)} ms -> ${jVal}  \n`);
 
   // 3) Constant Folding & Superinstructions
@@ -3764,7 +3819,7 @@ const CMD={
   ls:['ملفاتك المحفوظة',()=>say(Object.keys(files).join('  ')||(EN?'No saved files':'ماكو ملفات'))],
   undo:['رجّع الكود السابق',()=>workspace.restore()],
   clear:['امسح الطرفية',()=>term.replaceChildren()],
-  ver:['الإصدار',()=>say('TOHI# 15 — Bytecode VM · Linux x86-64 native export')],
+  ver:['الإصدار',()=>say('TOHI# 16 — Bytecode VM · Linux x86-64 native export')],
 };
 
 function exec(line){
@@ -5102,7 +5157,7 @@ const fromPlayground=workspace.start(initialCode,resetSample)
 guide();
 if(!fromPlayground&&workspace.source()===exampleSource('بحيرة الغروب')&&workspace.names.length===1)run()
 else{tab('code');compileOnly()}
-say(EN?'TOHI# 15 ready':'TOHI# 15 جاهز','d');
+say(EN?'TOHI# 16 ready':'TOHI# 16 جاهز','d');
 </script>
 </body>
 </html>

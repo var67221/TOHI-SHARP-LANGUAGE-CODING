@@ -96,6 +96,7 @@ function build(args){
   if(fast&&dest)throw Error('--fast checks the compiler without writing files')
   target??=dest&&Object.hasOwn(suffix,path.extname(dest).slice(1).toLowerCase())?path.extname(dest).slice(1).toLowerCase():fast?'vm':'linux'
   if(file==='-'&&!fast)throw Error('stdin is allowed only for --fast')
+  if(file!=='-')file=require('../compiler/project.cjs').entryFile(file)
   const result=make({file,src:fs.readFileSync(file==='-'&&fast?0:file,'utf8'),options:file==='-'?{}:project(file),target,dest,id,fast,release,versionCode,versionName})
   report(result)
  }catch(e){

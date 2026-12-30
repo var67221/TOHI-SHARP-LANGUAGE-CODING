@@ -51,7 +51,32 @@ addEventListener('pointerup',()=>__mouse.down=false);
 function __cease(){__timers.forEach(h=>{h.live=false;clearTimeout(h.id);cancelAnimationFrame(h.raf)});__timers.clear()}
 function __dot(c,i=0){const g=__ctx();return{x:20+Math.random()*(__w-40),y:20+Math.random()*(__h-40),vx:-4+Math.random()*8,vy:-4+Math.random()*8,r:c?15:6,c:c||'hsl('+(i*37)+',80%,62%)'}}
 
+const __images=new Map(),__voices=new Set()
+async function __preload(){
+ for(const f of __BYTECODE.functions)for(const value of f.consts){
+  if(typeof value!=='string'||!value.startsWith('data:image/')||__images.has(value))continue
+  if(!['png','jpeg','webp'].some(type=>value.startsWith('data:image/'+type+';base64,')))continue
+  const img=new Image();img.src=value
+  await img.decode()
+  __images.set(value,img)
+ }
+}
 const __natives = {
+  __IMAGE:(src,x,y,w,h,...clip)=>{
+    const img=__images.get(src)
+    if(!img)throw Error('Missing embedded image')
+    const g=__ctx()
+    if(clip.length)g.drawImage(img,...clip,x,y,w,h)
+    else g.drawImage(img,x,y,w??img.naturalWidth,h??img.naturalHeight)
+  },
+  __AUDIO:src=>{
+    if(typeof src!=='string'||!['wav','mpeg','ogg'].some(type=>src.startsWith('data:audio/'+type+';base64,')))throw Error('Expected embedded audio')
+    if(__voices.size>=12)return
+    const a=new Audio(src)
+    __voices.add(a)
+    a.onended=a.onerror=()=>__voices.delete(a)
+    a.play().catch(()=>{__voices.delete(a);__send('Tap the canvas to allow audio','d')})
+  },
   HELD: k => __held.has(k),
   HIT: (a,b) => {
     if(a&&a.position&&window.THREE) return new THREE.Box3().setFromObject(a).intersectsBox(new THREE.Box3().setFromObject(b));
@@ -289,7 +314,7 @@ __vmRef = createTohiVM(__BYTECODE, {
     __send('المحرك بانتظار إجابتك — اكتب بالنتيجة واضغط Enter','d');
   })
 });
-__vmRef.run().then(()=>{
+__preload().then(()=>__vmRef.run()).then(()=>{
   const ms=(performance.now()-__start).toFixed(2);
   parent.postMessage({stats:{ms, ops:__vmRef.getOps()}},'*');
 }).catch(__fail);

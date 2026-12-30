@@ -54,7 +54,19 @@ const handler=async(op,a)=>{
   if(r.canceled)return null
   const f=r.filePaths[0]
   if(op==='open')return read(fileInfo(f).id)
-  return {name:path.basename(f),files:fs.readdirSync(f,{withFileTypes:true}).filter(x=>x.isFile()&&x.name.endsWith('.tohi')).slice(0,500).map(x=>fileInfo(path.join(f,x.name)))}
+  const files=[],pending=[f]
+  let scanned=0
+  while(pending.length&&files.length<500&&scanned++<128){
+   const dir=pending.shift()
+   for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+    if(entry.name.startsWith('.')||entry.isSymbolicLink()||entry.name==='node_modules')continue
+    const name=path.join(dir,entry.name)
+    if(entry.isDirectory()&&pending.length<128)pending.push(name)
+    if(entry.isFile()&&name.endsWith('.tohi'))files.push({...fileInfo(name),name:path.relative(f,name)})
+    if(files.length===500)break
+   }
+  }
+  return {name:path.basename(f),files}
  }
  if(op==='read')return read(a)
  if(op==='assist'){

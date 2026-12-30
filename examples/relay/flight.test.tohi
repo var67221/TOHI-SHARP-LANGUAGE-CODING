@@ -1,0 +1,4 @@
+USE "./logic/flight.tohi"
+ASSERT intersects(125,195,195)
+ASSERT NOT intersects(300,195,195)
+ASSERT glide(0,100,1) == 100
