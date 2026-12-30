@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#171c26">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23171c26'/%3E%3Cpath d='M5 13L20 5L35 13L20 21ZM5 20L20 28L35 20M5 27L20 35L35 27' fill='none' stroke='%2378ead2' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://tohi-82x.pages.dev/studio/">
-<title>TOHI Studio · بيئة تطوير لغة TOHI#</title>
+<title>TOHI Studio 16 · بيئة تطوير لغة TOHI#</title>
 <script>/*@appearance*/</script>
 <style>
 :root{
@@ -193,6 +193,8 @@ nav button,.tools button{font-size:13px;padding:7px 3px}
       <button id="set-entry">اجعل الملف نقطة البداية</button>
       <button id="remove-file">إزالة الملف من المشروع</button>
       <button onclick="document.getElementById('import').click()">فتح ملفات</button>
+      <button id="open-folder">فتح مجلد مشروع</button>
+      <input id="folder16" type="file" hidden multiple webkitdirectory>
       <input id="import" type="file" hidden multiple accept=".txt,.tohi">
       <button id="restore">استعادة المشروع السابق</button>
       <button data-c="stop">أوقف البرنامج</button>
@@ -1104,6 +1106,12 @@ function saveFile(blob,name){
 $('png').onclick=()=>$('view').contentWindow.postMessage('png','*');
 $('web').onclick=()=>{$('menu').open=false;const b=compileOnly();if(b)saveFile(new Blob([buildStandalonePage(b,{})],{type:'text/html'}),'TOHI.html')};
 $('source').onclick=()=>{$('menu').open=false;saveFile(new Blob([code.value],{type:'text/plain'}),workspace.active)};
+$('open-folder').onclick=()=>$('folder16').click()
+$('folder16').onchange=async e=>{
+ try{await workspace.importFolder(e.target.files)}
+ catch(error){toast(error.message,'e')}
+ finally{e.target.value='';$('menu').open=false}
+}
 $('import').onchange=async e=>{
  try{await workspace.importFiles(e.target.files)}
  catch(error){toast(error.message,'e')}

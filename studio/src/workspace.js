@@ -2,6 +2,7 @@
 // can resolve only this map and the four libraries bundled in the compiler.
 const label=(en,ar)=>EN?en:ar
 const workspace=(()=>{
+  let assets=new Map()
   let entry='main.tohi',active=entry,docs=new Map(),loaded=false,dirty=false,warned=false
   function invalidate(){lastSource=null;lastBundle=null;dirty=true}
   function remember(){
@@ -9,7 +10,7 @@ const workspace=(()=>{
   }
   function snapshot(){
     remember()
-    return {entry,active,files:Array.from(docs)}
+    return {entry,active,files:Array.from(docs),assets:Array.from(assets)}
   }
   function persist(){
     if(!loaded)return
@@ -66,6 +67,7 @@ const workspace=(()=>{
     if(keep&&loaded)backup()
     const next=new Map(p.files)
     if(!next.has(p.entry))throw Error('Missing entry file')
+    assets=new Map(p.assets||[])
     docs=next;entry=p.entry;active=next.has(p.active)?p.active:entry
     code.value=docs.get(active)
     loaded=true
@@ -119,7 +121,39 @@ const workspace=(()=>{
     replace({entry:name,files:chosen})
     tab('code')
   }
-  const safe=s=>s.length<=128&&/^[^./\\:#?%\x00-\x1f][^/\\:#?%\x00-\x1f]*\.tohi$/iu.test(s)&&s===s.trim()
+  const validPath=s=>typeof s==='string'&&s.length<=256&&s.split('/').every(k=>k&&k===k.trim()&&!k.startsWith('.')&&!/[\\:#?%\x00-\x1f]/.test(k))
+  const safe=s=>validPath(s)&&/\.tohi$/i.test(s)
+  async function importFolder(list){
+    const files=new Map(),media=new Map(),types={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',wav:'audio/wav',mp3:'audio/mpeg',ogg:'audio/ogg',json:'text',txt:'text',csv:'text'}
+    let total=0
+    for(const file of list){
+      const name=file.webkitRelativePath.split('/').slice(1).join('/')
+      if(!validPath(name)||name.split('/').includes('node_modules'))continue
+      const ext=name.split('.').pop().toLowerCase()
+      const module=safe(name)
+      if(!module&&!(name.startsWith('assets/')&&Object.hasOwn(types,ext)))continue
+      if(files.has(name)||media.has(name)||(total+=file.size)>2000000||files.size+media.size>=64)
+        throw Error(label('Use unique paths, up to 64 files and 2 MB total.','اختر حتى ٦٤ ملفًا بمجموع ٢ ميغابايت دون أسماء مكررة.'))
+      if(module){files.set(name,await file.text());continue}
+      if(types[ext]==='text'){
+        const text=await file.text()
+        if(ext==='json')JSON.parse(text)
+        media.set(name,text)
+      }else{
+        const data=await new Promise((ok,no)=>{
+          const reader=new FileReader()
+          reader.onload=()=>ok(reader.result)
+          reader.onerror=()=>no(reader.error)
+          reader.readAsDataURL(new Blob([file],{type:types[ext]}))
+        })
+        media.set(name,data)
+      }
+    }
+    if(!files.has('main.tohi'))throw Error(label('Select a project folder containing main.tohi','اختر مجلد مشروع يحتوي على main.tohi'))
+    replace({entry:'main.tohi',files,assets:media})
+    tab('code')
+    toast(label('Project opened · ','تم فتح المشروع · ')+files.size+' + '+media.size,'s')
+  }
   function create(input){
     let name=input.trim()
     if(!/\.tohi$/i.test(name))name+='.tohi'
@@ -139,7 +173,7 @@ const workspace=(()=>{
   }
   function options(name=entry){
     remember()
-    return {entry:'./'+name,read:id=>docs.get(id.slice(2))}
+    return {entry:'./'+name,read:id=>docs.get(id.slice(2)),readAsset:id=>id.startsWith('./assets/')?assets.get(id.slice(2)):undefined}
   }
   function source(){remember();return docs.get(entry)}
   function bundle(){
@@ -152,6 +186,6 @@ const workspace=(()=>{
     tab('code')
     toast(label('Formatted · ','تم التنسيق · ')+active,'s')
   }
-  return {start,persist,remember,options,source,open,importFiles,create,restore,single,changeEntry,remove,bundle,format,
+  return {start,persist,remember,options,source,open,importFiles,importFolder,create,restore,single,changeEntry,remove,bundle,format,
     get active(){return active},get entry(){return entry},get names(){return [...docs.keys()]}}
 })()

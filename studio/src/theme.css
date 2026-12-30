@@ -180,3 +180,10 @@ dialog input:not([type=color],[type=checkbox]){cursor:text}
   .filebar{padding-inline:4px}
 }
 #view{background:radial-gradient(circle,var(--md-outlineVariant) .8px,transparent 1px) 0 0/17px 17px var(--s2)}
+
+@media(max-width:860px){
+  header .badge{display:inline-flex;align-items:center;font-size:10px;padding:3px 5px}
+}
+@media(max-width:365px){
+  header .brand svg,header .brand img{display:none}
+}

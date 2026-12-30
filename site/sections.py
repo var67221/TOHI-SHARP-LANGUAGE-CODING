@@ -28,7 +28,7 @@ def home(ar,examples):
 <div class="hero-copy">
 <a class="version" href="{path('changelog',ar)}"><span class="live"></span><bdi dir="ltr">v{VERSION}</bdi> <span class="divider"></span>{t('What’s new','شنو الجديد')}{arrow}</a>
 <h1 dir="ltr">TOHI<span>#</span></h1>
-<p>{lang}</p><div class="row">{link(path('playground',ar),icon('play_arrow')+t('Try online','جرّب الآن'),'btn large')}{link(path('getting-started',ar),t('Get started','ابدأ التعلّم')+arrow,'btn large alt')}</div>
+<p>{lang}</p><div class="row">{link(path('playground',ar),icon('play_arrow')+t('Try online','جرّب الآن'),'btn large')}{link(path('downloads',ar),t('XS CODE 16 for Windows','تحميل XS CODE 16 لويندوز')+arrow,'btn large alt')}</div>
 </div>
 <div class="art">
 <img id="artwork" width="760" height="570" alt="{name}" src="/tigris.svg" fetchpriority="high">
