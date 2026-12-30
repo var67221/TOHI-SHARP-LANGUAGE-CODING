@@ -1,0 +1,32 @@
+name: TOHI Build iOS
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Export the example using TOHI Build
+        run: |
+          node cli/tohi.cjs build examples/tigris.tohi -t ios --id org.tohi.tigris -o Tigris
+          command -v xcodegen || brew install xcodegen
+      - name: Compile for iOS Simulator without signing credentials
+        working-directory: Tigris
+        run: |
+          xcodegen generate
+          xcodebuild -quiet -scheme TohiApp -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath out CODE_SIGNING_ALLOWED=NO build
+          app=out/Build/Products/Debug-iphonesimulator/TohiApp.app
+          test -s "$app/TohiApp"
+          cmp App/index.html "$app/index.html"
+          ditto -c -k --keepParent "$app" ../Tigris-Simulator.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Tigris-iOS-Simulator
+          path: Tigris-Simulator.zip
