@@ -1,5 +1,11 @@
 name: TOHI XS CODE Windows
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+        description: Publish v16.0.0 after verification
 permissions:
   contents: read
 jobs:
@@ -26,10 +32,19 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y nsis
           makensis -V2 desktop/setup.nsi
+          cd dist
+          zip -q -1 -r TOHI-XS-CODE-16-Windows-x64.zip 'TOHI XS CODE'
+          cd 'TOHI XS CODE'
+          zip -q -1 -r ../TOHI-CMD-16-x64.zip tohi.exe 'TOHI CMD.cmd' *LICENSE.txt START.md examples
+          cd ..
+          sha256sum TOHI-*.zip TOHI-XS-CODE-Setup-x64.exe > SHA256SUMS.txt
       - uses: actions/upload-artifact@v6
         with:
           name: Windows-x64
-          path: dist/TOHI-XS-CODE-Setup-x64.exe
+          path: |
+            dist/TOHI-XS-CODE-Setup-x64.exe
+            dist/TOHI-*.zip
+            dist/SHA256SUMS.txt
           compression-level: 0
   smoke:
     needs: package
@@ -71,15 +86,44 @@ jobs:
           $env:TOHI_BUNDLETOOL = "$env:RUNNER_TEMP\bundletool.jar"
           curl.exe -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o $env:TOHI_BUNDLETOOL
           if ((Get-FileHash $env:TOHI_BUNDLETOOL).Hash -ne 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29') { throw 'Bundletool checksum' }
+          echo "TOHI_BUNDLETOOL=$env:TOHI_BUNDLETOOL" >> $env:GITHUB_ENV
+      - name: Initialize key and remember password
+        shell: pwsh
+        run: |
+          $root = "$env:LOCALAPPDATA\Programs\TOHI XS CODE"
+          $cli = "$root\tohi.exe"
           $env:TOHI_STORE_PASS = [guid]::NewGuid().ToString()
           & $cli signing init
-          if ($LASTEXITCODE) { throw 'Key creation failed' }
+          if ($LASTEXITCODE) { Write-Host '::error::Key creation failed'; exit 1 }
           & $cli signing remember
-          if ($LASTEXITCODE) { throw 'DPAPI failed' }
+          if ($LASTEXITCODE) { Write-Host '::error::DPAPI failed'; exit 1 }
           Remove-Item Env:TOHI_STORE_PASS
+      - name: Verify release builds
+        shell: pwsh
+        run: |
+          $root = "$env:LOCALAPPDATA\Programs\TOHI XS CODE"
+          $cli = "$root\tohi.exe"
           Copy-Item "$root\examples\tigris.tohi" main.tohi
           foreach ($format in 'apk','aab') {
-            & $cli build main.tohi -t $format --release
+            $result = & $cli build main.tohi -t $format --release --json
+            if ($LASTEXITCODE) { Write-Host "::error::$result" }
             if ($LASTEXITCODE -or !(Test-Path "main-release.$format")) { throw "No $format" }
           }
           & $cli signing forget
+
+  publish:
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    needs: smoke
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: Windows-x64
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release create v16.0.0 --target "$GITHUB_SHA" --title "TOHI# 16 · TOHI XS CODE and TOHI Build" --notes "Windows x64 installer, portable editor and terminal tools. Includes local project assets, signed Android exports and the experimental x86 kernel target. Unsigned Windows binaries. See README for setup and limitations." TOHI-XS-CODE-Setup-x64.exe TOHI-*.zip SHA256SUMS.txt

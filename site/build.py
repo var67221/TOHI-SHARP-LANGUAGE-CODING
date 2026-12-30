@@ -29,6 +29,7 @@ titles.update({'budget':('A weekly budget in Iraqi Arabic','ميزانية أس�
   'functions':('Closures and Unicode','الدوال والنصوص المركبة'),
   'tigris':('Evening on the Tigris','أمسية على دجلة'),
   'bloom':('Polar bloom','وردة قطبية')})
+titles['checkout']=('Checkout in Iraqi Arabic','فاتورة باللهجة العراقية')
 assert set(titles)==set(examples)
 def reference(ar):
     raw=studio.split('const REF=EN?',1)[1].split('`;\n',1)[0]
