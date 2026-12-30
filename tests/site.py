@@ -41,6 +41,11 @@ with sync_playwright() as p:
         assert page.locator('h1').count()==1
         assert page.evaluate('document.body.scrollWidth<=innerWidth'),path
         json.loads(page.locator('script[type="application/ld+json"]').text_content())
+        if path=='/ar/ai/':
+            assert page.locator('.lead bdi[dir=ltr]').first.inner_text()=='TOHI#'
+            assert 'استخدم TOHI#' in page.locator('meta[name=description]').get_attribute('content')
+        if path=='/ar/playground/':
+            assert page.locator('#save bdi[dir=ltr]').inner_text()=='.tohi'
         if path in ['/','/ar/']:
             assert page.locator('h1').text_content()=='TOHI#'
             page.click('[data-sample=iq]')

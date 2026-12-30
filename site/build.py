@@ -86,7 +86,7 @@ def pages(ar):
     render('playground',ar,play,f'''<main id="main" class="wrap play"><div class="eyebrow">TOHI# · Web VM</div><h1>{routes["playground"][ar]}</h1>
 <p class="lead">{play}</p><div class="bar"><select id="selector" aria-label="{routes["examples"][ar]}">{options}</select>
 <div class="row"><button class="md-ib" id="fmt" aria-label="{t('Format','تنسيق')}" title="{t('Format','تنسيق')}">{icon('format_align_left')}</button>
-<button class="btn alt" id="save">{icon('download')}{t('Save .tohi','حفظ .tohi')}</button><button class="btn alt" id="stop">{t('Stop','إيقاف')}</button><button class="btn" id="run">{t('Run','نفّذ')} ▶</button></div></div>
+<button class="btn alt" id="save">{icon('download')}{t('Save .tohi','حفظ <bdi dir="ltr">.tohi</bdi>')}</button><button class="btn alt" id="stop">{t('Stop','إيقاف')}</button><button class="btn" id="run">{t('Run','نفّذ')} ▶</button></div></div>
 <div class="work"><div class="play-edit" dir="ltr"><div class="play-lines" aria-hidden="true"></div><textarea aria-label="TOHI# code" id="editor" dir="ltr" wrap="off" spellcheck="false" autocapitalize="off"></textarea></div><iframe title="TOHI# output" id="preview" sandbox="allow-scripts"></iframe></div>
 <div class="bar"><span id="status" role="status"></span><a id="open-studio" href="/studio/?lang={t('en','ar')}&amp;from=playground">{t('Open code in Studio ↗','افتح الكود في الاستوديو ↗')}</a></div>
 <script type="application/json" id="source-data">{js(examples)}</script></main>''')

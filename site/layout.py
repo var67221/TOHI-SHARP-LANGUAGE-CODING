@@ -102,6 +102,13 @@ def render(key,ar,description,body):
 <div id="notice" role="status"></div></body></html>'''
     page=page.replace(' ↗',icon('arrow_outward')).replace(' ▶',icon('play_arrow'))
     if ar:
-        page=re.sub(r'(?<=>)TOHI# لغة',r'<bdi dir="ltr">TOHI#</bdi> لغة',page)
+        # Keep the hash and leading dot attached to their names in RTL prose.
+        # Metadata, code samples, search strings and URLs stay byte-for-byte intact.
+        def names(m):
+            left,content,right=m.groups()
+            if re.search(r'[\u0600-\u06ff]',content):
+                content=re.sub(r'TOHI#|(?<![\w.])\.tohi\b',r'<bdi dir="ltr">\g<0></bdi>',content)
+            return left+content+right
+        page=re.sub(r'(<(?:p|summary|dd|h2|h3)\b[^>]*>)([^<>]+)(</[^>]+>)',names,page)
     page=page.replace('<header>',symbols(page)+'<header>',1).replace('/symbols.svg#','#')
     write(path(key,ar).lstrip('/')+'index.html',page)
