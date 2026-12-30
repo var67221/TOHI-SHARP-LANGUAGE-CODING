@@ -1,0 +1,8 @@
+TEACH scale(by) = n => n * by
+LET twice BE scale(2)
+LET values BE TRANSFORM([1, 2, 3, 4], twice)
+LET kept BE FILTER(values, x => x > 4)
+SAY FOLD(kept, 0, (sum, x) => sum + x)
+SAY kept[10] ?? "empty"
+SAY GLENGTH("عِرَاق")
+SAY GSLICE("👩🏽‍💻 بغداد", 0, 1)

@@ -1,9 +1,17 @@
 #!/usr/bin/env node
 // LSP 3.17 over stdio. Full text synchronization, UTF-16 document positions.
-const {diagnostics, format, layout}=require('../compiler/service.cjs')
-const {symbols}=require('./catalog.cjs')
+const {diagnostics, format, layout, closeBlocks}=require('../compiler/service.cjs')
+const {optionsFor,analyze}=require('./features.cjs')
 function serve(input=process.stdin,output=process.stdout){
-  const files=new Map()
+  const files=new Map(),versions=new Map(),cache=new Map()
+  const features=uri=>{
+    if(!cache.has(uri))cache.set(uri,analyze(uri,files))
+    return cache.get(uri)
+  }
+  function publish(uri){
+    send({method:'textDocument/publishDiagnostics',params:{uri,version:versions.get(uri),
+      diagnostics:files.has(uri)?diagnostics(files.get(uri),optionsFor(uri,files)):[]}})
+  }
   let stopped=false,buffer=Buffer.alloc(0)
   function send(data){
     const body=JSON.stringify({jsonrpc:'2.0',...data})
@@ -19,40 +27,49 @@ function serve(input=process.stdin,output=process.stdout){
     try{
       switch(method){
         case 'initialize':return reply({serverInfo:{name:'TOHI#',version:require('../package.json').version},capabilities:{
-          textDocumentSync:{openClose:true,change:1},hoverProvider:true,completionProvider:{resolveProvider:false},
+          textDocumentSync:{openClose:true,change:1,save:true},hoverProvider:true,completionProvider:{resolveProvider:false,triggerCharacters:['"',"'"]},
+          codeActionProvider:{codeActionKinds:['quickfix']},definitionProvider:true,referencesProvider:true,documentSymbolProvider:true,
+          signatureHelpProvider:{triggerCharacters:['(',',','،'],retriggerCharacters:[',','،']},
           foldingRangeProvider:true,documentFormattingProvider:true}})
         case 'shutdown':stopped=true;return reply(null)
         case 'textDocument/didClose':
         case 'textDocument/didOpen':
+        case 'textDocument/didSave':
         case 'textDocument/didChange':{
-          const closed=method.endsWith('Close')
-          if(closed)files.delete(uri)
-          else files.set(uri,p.contentChanges?.at(-1)?.text??p.textDocument.text)
-          return send({method:'textDocument/publishDiagnostics',params:{uri,version:p.textDocument.version,
-            diagnostics:closed?[]:diagnostics(files.get(uri))}})
-        }
-        case 'textDocument/completion':
-          return reply([...symbols(text).values()].map(({label,detail,example})=>({label,kind:14,detail,documentation:example})))
-        case 'textDocument/hover':{
-          const row=text.split(/\r?\n/)[p.position.line]||''
-          const pos=p.position.character
-          const word=/[\p{L}\p{N}_]/u
-          for(const d of [...symbols(text).values()].sort((a,b)=>b.label.length-a.label.length)){
-            let i=row.indexOf(d.label)
-            while(i!==-1){
-              const end=i+d.label.length
-              if(i<=pos&&end>=pos&&!word.test(row[i-1]||'')&&!word.test(row[end]||''))
-                return reply({contents:{kind:'plaintext',value:[d.label,d.detail,d.example].filter(Boolean).join('\n')}})
-              i=row.indexOf(d.label,i+1)
-            }
+          cache.clear()
+          if(method.endsWith('Close')){files.delete(uri);versions.delete(uri)}
+          else if(!method.endsWith('Save')){
+            files.set(uri,p.contentChanges?.at(-1)?.text??p.textDocument.text)
+            versions.set(uri,p.textDocument.version)
           }
-          return reply(null)
+          publish(uri)
+          for(const [key,text] of files)if(key!==uri&&/^\s*(?:USE|جيب|استعمل|استخدم)\s+/m.test(text))publish(key)
+          return
         }
-        case 'textDocument/foldingRange':return reply(layout(text).ranges)
+        case 'textDocument/codeAction':{
+          if(p.context?.only&&!p.context.only.includes('quickfix'))return reply([])
+          const problems=(p.context?.diagnostics||[]).filter(d=>d.source==='TOHI#'&&d.code==='002')
+          if(!problems.length)return reply([])
+          const fix=closeBlocks(text,optionsFor(uri,files))
+          if(!fix)return reply([])
+          const {range,newText,endings}=fix
+          const title='Close blocks · إغلاق الكتل ('+endings.join(', ')+')'
+          return reply([{title,kind:'quickfix',isPreferred:true,diagnostics:problems,edit:{changes:{[uri]:[{range,newText}]}}}])
+        }
+        case 'textDocument/completion':return reply(features(uri).at(p.position).completion())
+        case 'textDocument/hover':return reply(features(uri).at(p.position).hover())
+        case 'textDocument/signatureHelp':return reply(features(uri).at(p.position).signature())
+        case 'textDocument/definition':return reply(features(uri).at(p.position).definition())
+        case 'textDocument/references':return reply(features(uri).at(p.position).references(p.context?.includeDeclaration))
+        case 'textDocument/documentSymbol':return reply(features(uri).outline())
+        case 'textDocument/foldingRange':{
+          try{return reply(layout(text).ranges)}catch{return reply([])}
+        }
         case 'textDocument/formatting':{
-          if(diagnostics(text).length)return reply([])
+          const options=optionsFor(uri,files)
+          if(diagnostics(text,options).length)return reply([])
           const rows=text.split('\n')
-          return reply([{range:{start:{line:0,character:0},end:{line:rows.length-1,character:rows.at(-1).length}},newText:format(text)}])
+          return reply([{range:{start:{line:0,character:0},end:{line:rows.length-1,character:rows.at(-1).length}},newText:format(text,options)}])
         }
         default:return fail(-32601,'Method not found')
       }

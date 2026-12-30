@@ -1,0 +1,7 @@
+NOTE Angles in radians. Coordinates use the canvas convention (y grows down).
+TEACH polarX(cx, radius, angle) = cx + radius * COS(angle)
+TEACH polarY(cy, radius, angle) = cy + radius * SIN(angle)
+TEACH circleArea(radius) = PI * radius * radius
+TEACH circumference(radius) = TAU * radius
+TEACH distanceSquared(ax, ay, bx, by) = (ax - bx) ** 2 + (ay - by) ** 2
+TEACH nearer(ax, ay, bx, by, radius) = distanceSquared(ax, ay, bx, by) <= radius ** 2 ? 1 : 0

@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 base=Path('dist/public')
 urls=XML.parse(base/'sitemap.xml').findall('.//{*}loc')
-assert len(urls)==23
+assert len(urls)==27
 class Links(HTMLParser):
     def handle_starttag(self,tag,attrs):
         values=dict(attrs)
@@ -57,6 +57,56 @@ with sync_playwright() as p:
         if path.endswith('/reference/'):
             page.fill('#search','CANVAS')
             assert page.locator('details[open]').count()
+    page.set_viewport_size({'width':1340,'height':860})
+    page.context.grant_permissions(['clipboard-read','clipboard-write'],origin='https://local.test')
+    page.goto('https://local.test/')
+    page.click('#art-next')
+    assert page.inner_text('#art-file')=='bloom.tohi'
+    assert page.locator('#art-link').get_attribute('href')=='/playground/?example=bloom'
+    page.click('#art-prev')
+    assert page.inner_text('#art-file')=='tigris.tohi'
+    page.click('[data-appearance]')
+    page.click('#appearance [data-mode=dark]')
+    page.click('#appearance [data-seed="#784bb6"]')
+    page.click('#appearance [role=switch]')
+    page.click('#appearance .md-done')
+    page.keyboard.press('Control+k')
+    page.fill('#find-input','FILTER(')
+    page.wait_for_selector('#find-results a')
+    page.keyboard.press('Enter')
+    page.wait_for_url('**/reference/?q=*')
+    assert 'FILTER(' in page.locator('dt.match').first.inner_text()
+    assert page.locator('html').get_attribute('data-mode')=='dark'
+    page.goto('https://local.test/getting-started/')
+    page.click('article .copy')
+    assert page.evaluate('navigator.clipboard.readText()')==page.locator('article pre code').first.inner_text()
+    page.goto('https://local.test/studio/?lang=en')
+    page.fill('#code','SAY "prior"')
+    page.goto('https://local.test/playground/?example=library')
+    frame=page.frame_locator('#preview')
+    frame.get_by_text('49',exact=True).wait_for()
+    page.fill('#editor','REPEAT 2 TIMES\nSAY 42\nENOUGH')
+    page.click('#fmt')
+    formatted='REPEAT 2 TIMES\n  SAY 42\nENOUGH'
+    assert page.locator('#editor').input_value()==formatted
+    page.select_option('#selector','functions')
+    frame.get_by_text('14',exact=True).wait_for()
+    page.select_option('#selector','library')
+    page.click('#locale')
+    page.wait_for_url('**/ar/playground/?example=library')
+    assert page.locator('#editor').input_value()==formatted
+    with page.expect_download() as downloaded:
+        page.click('#save')
+    assert downloaded.value.path().read_text()==formatted
+    page.click('#open-studio')
+    page.wait_for_selector('#code')
+    assert page.locator('#code').input_value()==formatted
+    assert page.locator('html').get_attribute('lang')=='ar'
+    assert page.evaluate('TOHIAppearance.get()')==dict(mode='dark',seed='#784bb6',contrast=True)
+    assert 'from=' not in page.url
+    page.click('#menu summary')
+    page.click('#restore')
+    assert page.locator('#code').input_value()=='SAY "prior"'
     assert not errors,errors
     b.close()
-print('Validated 22 localized pages, downloads and playground')
+print('Validated 26 localized pages, downloads and playground')

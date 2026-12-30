@@ -1,5 +1,5 @@
 """Build the checked-in runtime bytes and the offline Studio, from shared source."""
-import json
+import json,base64,re
 from pathlib import Path
 import subprocess as sp
 import sys
@@ -29,8 +29,10 @@ def browser(path):
 
 shared = browser('compiler/bytecode.cjs')
 vm = browser('vm/index.cjs')
-core = shared+'\n'+browser('compiler/index.cjs')+'\n'+vm
-engine = 'const TOHI = (()=>{\n'+core+'\nreturn {OP,OP_NAME,parseProgram,optimizeAST,compileBytecode,disassemble,createTohiVM};})();'
+libraries = {p.stem:p.read_text() for p in sorted((root/'compiler/lib').glob('*.tohi'))}
+core = '\n'.join([shared,'const libraries = '+json.dumps(libraries)+';',browser('compiler/modules.cjs'),
+                  browser('compiler/index.cjs'), browser('compiler/service.cjs'),browser('language-server/catalog.cjs'),vm])
+engine = 'const TOHI = (()=>{\n'+core+'\nreturn {OP,OP_NAME,parseProgram,loadProgram,libraries,bundleSource,splitTopLines,symbols,format,diagnostics,closeBlocks,layout,optimizeAST,compileBytecode,disassemble,createTohiVM};})();'
 # Exported web programs need just the VM and opcode definitions.
 engine += '\nconst TOHI_ENGINE_SOURCE = '+json.dumps(shared+'\n'+vm).replace('<','\\u003c')+';'
 backend = 'const { IO_SYMBOLS, IO_HEX } = '+json.dumps(io)+';\n'+browser('native/emit.js')
@@ -38,9 +40,21 @@ s = (src/'studio.html').read_text().replace('/*@tohi-engine*/',engine)
 s = s.replace('/*@web-host*/',browser('vm/web.cjs'))
 s = s.replace('const initialCode=', backend+'\n'+(n/'ui.js').read_text()+'\nconst initialCode=')
 s = s.replace('<button id="web">','<button id="exportNative">تصدير تنفيذي • Linux x64</button><button id="web">')
-s = s.replace('TOHI Studio 11 •','TOHI Studio 14 •').replace('>v11<','>v14<').replace('TOHI# 11','TOHI# 14')
-s = s.replace('const REF=`','const REF=`'+(n/'guide.txt').read_text())
-s = s.replace("setCode(EX[k]);run();", "setCode(exampleSource(k));if(k.startsWith('تنفيذ مستقل •')){tab('code');$('exportNative').click();return}run();")
+s = s.replace('TOHI Studio 11 •','TOHI Studio 15 •').replace('>v11<','>v15<').replace('TOHI# 11','TOHI# 15')
+s = s.replace('const REF=`','const REF=`'+(n/'guide.txt').read_text()+(n/'guide15.txt').read_text())
 s = s.replace('const EX={','const EX={...'+json.dumps({'تنفيذ مستقل • مجموع عشرة ملايين':(n/'sum.tohi').read_text()},ensure_ascii=False)+',')
-s = english(s).replace('</style>',(src/'theme.css').read_text()+'</style>',1)
+s = s.replace('/*@workspace*/',(src/'workspace.js').read_text()).replace('/*@assistant*/',(src/'assistant.js').read_text())
+examples = {ar:(root/'examples'/(name+'.tohi')).read_text() for ar,name in [
+    ('أمسية على دجلة','tigris'),('وردة قطبية','bloom'),('المكتبات','library'),('الدوال والحروف','functions')]}
+s = s.replace('/*@examples15*/',json.dumps(examples, ensure_ascii=False).replace('<','\\u003c'))
+design=root/'design'
+style=(design/'material.css').read_text()
+for font in sorted((design/'fonts').glob('*.woff2')):
+    style=style.replace('/fonts/'+font.name,'data:font/woff2;base64,'+base64.b64encode(font.read_bytes()).decode())
+s = english(s).replace('</style>',style+'\n'+(src/'theme.css').read_text()+'</style>',1)
+s = s.replace('/*@logo*/',(root/'editors/vscode/icons/tohi.svg').read_text())
+s = s.replace('/*@appearance*/',(design/'material.js').read_text())
+s = re.sub(r'@icon\((\w+)\)',r'<svg aria-hidden="true" class="mi" viewBox="0 0 960 960"><use href="#i-\1"></use></svg>',s)
+s = s.replace('<header>',(design/'symbols.svg').read_text()+'<header>',1)
+s = s.replace('<head>', '<head>\n<!-- Fonts and Material assets: LICENSES.txt in the TOHI Studio download. -->',1)
 (studio/'index.html').write_text(s)

@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "tohi": { "command": "tohi", "args": ["mcp"] }
+  }
+}

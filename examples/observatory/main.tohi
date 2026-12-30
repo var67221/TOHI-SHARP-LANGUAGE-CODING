@@ -1,0 +1,8 @@
+USE "./orbits.tohi"
+CANVAS 360, 300
+BACKGROUND "#162C30"
+MARCH i FROM 0 TO 68
+  LET t BE i / 68
+  DRAW CIRCLE orbitX(t), orbitY(t), 2 + 6 * t, "#9DEBD4"
+ENOUGH
+DRAW STAR 180, 150, 8, 20, 8, "#FFE59C"

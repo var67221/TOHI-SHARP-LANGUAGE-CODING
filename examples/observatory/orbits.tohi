@@ -1,0 +1,5 @@
+USE "geometry"
+USE "motion"
+TEACH orbitRadius(t) = LERP(35, 126, easeCubic(t))
+TEACH orbitX(t) = polarX(180, orbitRadius(t), t * TAU * 3)
+TEACH orbitY(t) = polarY(150, orbitRadius(t), t * TAU * 3)

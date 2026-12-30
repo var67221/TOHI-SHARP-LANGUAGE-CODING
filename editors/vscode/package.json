@@ -2,12 +2,12 @@
   "name": "tohi-language-support",
   "displayName": "TOHI# Language Support",
   "publisher": "var67221",
-  "version": "14.0.0",
-  "description": "English, Arabic and Iraqi Arabic language tools for TOHI# with a bundled compiler, bytecode VM and Linux x86-64 exporter.",
+  "version": "15.0.0",
+  "description": "TOHI# in English, Arabic and Iraqi Arabic. Live web preview, compiler, language server, Linux export, AI skills and optional MCP.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/var67221/TOHI-SHARP-LANGUAGE-CODING.git",
+    "url": "https://github.com/var67221/tohi-lang.git",
     "directory": "editors/vscode"
   },
   "engines": {
@@ -27,7 +27,8 @@
   "main": "./out/extension.cjs",
   "icon": "icons/tohi.png",
   "activationEvents": [
-    "onLanguage:tohi"
+    "onLanguage:tohi",
+    "onMcpServerDefinitionProvider:tohi.compiler"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -43,9 +44,11 @@
     "vscode-languageclient": "9.0.1"
   },
   "devDependencies": {
+    "@vscode/test-electron": "2.5.2",
     "@vscode/vsce": "3.6.2",
     "esbuild": "0.25.12",
-    "@vscode/test-electron": "2.5.2"
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.1"
   },
   "contributes": {
     "languages": [
@@ -82,31 +85,69 @@
       {
         "command": "tohi.run",
         "category": "TOHI#",
-        "title": "Run in VM",
-        "enablement": "editorLangId == tohi"
+        "title": "%run%",
+        "enablement": "editorLangId == tohi",
+        "icon": "$(play)"
       },
       {
         "command": "tohi.build",
         "category": "TOHI#",
-        "title": "Build Native (Linux x86-64)",
+        "title": "%build%",
         "enablement": "editorLangId == tohi"
       },
       {
         "command": "tohi.check",
         "category": "TOHI#",
-        "title": "Check Program",
+        "title": "%check%",
+        "enablement": "editorLangId == tohi"
+      },
+      {
+        "command": "tohi.checkNative",
+        "category": "TOHI#",
+        "title": "%checkNative%",
         "enablement": "editorLangId == tohi"
       },
       {
         "command": "tohi.asm",
         "category": "TOHI#",
-        "title": "Show Bytecode",
+        "title": "%asm%",
         "enablement": "editorLangId == tohi"
       },
       {
         "command": "tohi.web",
         "category": "TOHI#",
-        "title": "Export Web HTML",
+        "title": "%web%",
+        "enablement": "editorLangId == tohi"
+      },
+      {
+        "command": "tohi.preview",
+        "title": "%preview%",
+        "category": "TOHI#",
+        "enablement": "editorLangId == tohi",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "tohi.stopPreview",
+        "title": "%stopPreview%",
+        "category": "TOHI#",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "tohi.bundle",
+        "title": "%bundle%",
+        "category": "TOHI#",
+        "enablement": "editorLangId == tohi"
+      },
+      {
+        "command": "tohi.test",
+        "title": "%test%",
+        "category": "TOHI#",
+        "enablement": "editorLangId == tohi"
+      },
+      {
+        "command": "tohi.skills",
+        "title": "%skills%",
+        "category": "TOHI#",
         "enablement": "editorLangId == tohi"
       }
     ],
@@ -125,14 +166,81 @@
           "when": "editorLangId == tohi"
         },
         {
+          "command": "tohi.checkNative",
+          "when": "editorLangId == tohi"
+        },
+        {
           "command": "tohi.asm",
           "when": "editorLangId == tohi"
         },
         {
           "command": "tohi.web",
           "when": "editorLangId == tohi"
+        },
+        {
+          "command": "tohi.preview",
+          "when": "editorLangId == tohi"
+        },
+        {
+          "command": "tohi.bundle",
+          "when": "editorLangId == tohi"
+        },
+        {
+          "command": "tohi.test",
+          "when": "editorLangId == tohi"
+        },
+        {
+          "command": "tohi.skills",
+          "when": "editorLangId == tohi"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "tohi.run",
+          "when": "editorLangId == tohi",
+          "group": "navigation@1"
+        },
+        {
+          "command": "tohi.preview",
+          "when": "editorLangId == tohi",
+          "group": "navigation@2"
+        },
+        {
+          "command": "tohi.stopPreview",
+          "when": "activeWebviewPanelId == tohi.preview",
+          "group": "navigation@2"
         }
       ]
-    }
+    },
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "tohi.compiler",
+        "label": "TOHI# compiler"
+      }
+    ],
+    "configuration": {
+      "title": "TOHI#",
+      "properties": {
+        "tohi.preview.autoRefresh": {
+          "type": "boolean",
+          "default": false,
+          "description": "%tohi.preview.autoRefresh%"
+        },
+        "tohi.mcp.enabled": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "%tohi.mcp.enabled%"
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "tohi.preview",
+        "key": "ctrl+alt+p",
+        "mac": "cmd+alt+p",
+        "when": "editorTextFocus && editorLangId == tohi"
+      }
+    ]
   }
 }

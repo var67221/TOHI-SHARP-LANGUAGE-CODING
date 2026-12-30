@@ -1,0 +1,3 @@
+[mcp_servers.tohi]
+command = "tohi"
+args = ["mcp"]

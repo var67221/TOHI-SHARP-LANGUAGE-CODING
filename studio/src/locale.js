@@ -26,6 +26,8 @@ function diagnostic(t){
  if(!EN)return String(t)
  const s=String(t),line=s.match(/سطر (\d+(?::\d+)?)/)?.[1]
  if(!/[\u0600-\u06ff]/.test(s))return s
+ const translated=s.match(/^Error: ERROR ([a-z]+): ([^·]+?) · /)
+ if(translated)return (line?'Line '+line+' · ':'')+translated[2]
  const reason=[
  [/يتطلب|يحتاج إلى|معاملات/,'Check the number of arguments and commas.'],
  [/الأحداث|الحركة/,'Events and animation require the web preview.'],
@@ -58,7 +60,7 @@ const englishExamples=__ENEX__
 function translateExamples(){
  const replacements={'فيبوناتشي':'Fibonacci','مجموع 1 إلى':'Sum from 1 to','النجوم':'Stars','مدير الإنجاز اليومي':'Daily goals','محفوظ محلياً داخل VM':'Saved on this device','التقدم الحالي':'Progress','أنجزت ':'Completed ',' من ':' of ',' مهمة':' tasks','إنجاز':'Complete','تراجع':'Undo','تصفير':'Reset','انقر لإعادة الأنميشن':'Tap to replay','انضرب! الطاقة':'took damage! HP','اتعالج! الطاقة':'healed! HP','علي':'Ali'}
  for(const [i,k] of Object.keys(EX).entries()){
-  if(i<7)continue
+  if(i<7||i>14)continue
   let v=EX[k].replace(/^NOTE .*$/gm,i===7?'NOTE Cache the result of each call':'NOTE Reuse the current frame for tail recursion')
   for(const [ar,en] of Object.entries(replacements))v=v.replaceAll(ar,en)
   englishExamples[k]=v

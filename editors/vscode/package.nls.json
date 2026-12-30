@@ -1,0 +1,15 @@
+{
+  "run": "Run in VM",
+  "build": "Build Native (Linux x86-64)",
+  "check": "Check Program",
+  "checkNative": "Check Native Compatibility (Linux x86-64)",
+  "asm": "Show Bytecode",
+  "web": "Export Web HTML",
+  "preview": "Open Web Preview",
+  "stopPreview": "Stop Web Preview",
+  "bundle": "Bundle Program with Libraries",
+  "test": "Run Tests in This Folder",
+  "skills": "Install AI Skills in Project",
+  "tohi.preview.autoRefresh": "Compile unsaved changes and restart an open preview as you type. Use only with trusted programs.",
+  "tohi.mcp.enabled": "Offer the bundled read-only compiler MCP server to VS Code Chat in supported versions."
+}

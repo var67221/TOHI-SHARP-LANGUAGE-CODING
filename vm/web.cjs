@@ -1,5 +1,5 @@
 const END='<\/script>';
-function makeWebPage(bundle, db, quality, TOHI_ENGINE_SOURCE){
+function makeWebPage(bundle, db, quality, TOHI_ENGINE_SOURCE, preview=false){
   const hostRuntime = `
 const __BYTECODE = ${JSON.stringify({entry:bundle.entry,functions:bundle.functions,stats:bundle.stats}).replace(/</g,'\\u003c')};
 const __DB = ${JSON.stringify(db).replace(/</g,'\\u003c')};
@@ -204,7 +204,7 @@ const __natives = {
   __CEASE: () => __cease(),
   __BEEP: (f,d=.1) => {try{__au=__au||new AudioContext();const o=__au.createOscillator(),g=__au.createGain();g.gain.value=.07;o.frequency.value=f;o.connect(g);g.connect(__au.destination);o.start();o.stop(__au.currentTime+d)}catch(e){}},
   __MAKE: (tag,txt) => __make(tag,String(txt)),
-  __BUTTON: (txt,fn) => {const b=__make('button',String(txt));b.onclick=()=>__vmRef.runFiber(fn.fn,[]).catch(__fail);return b},
+  __BUTTON: (txt,fn) => {const b=__make('button',String(txt));b.onclick=()=>__vmRef.runFiber(fn,[]).catch(__fail);return b},
   __PAINT: (kind,val) => {document.body.style[kind==='TEXT'?'color':'background']=String(val)},
   __STYLE: (sel,css) => {const s=document.createElement('style');s.textContent=sel+'{'+css+'}';document.head.append(s)},
   __SAVE: (k,v) => {__DB[k]=v;try{localStorage.setItem('tohi_app_'+k,JSON.stringify(v))}catch(e){}parent.postMessage({save:[String(k),v]},'*')},
@@ -231,7 +231,7 @@ const __natives = {
     m.position.set(x,y,z);m.castShadow=type!=='floor';m.receiveShadow=true;__world.scene.add(m);return m;
   },
   __EVENT: (fnClosure, arg, kind) => {
-    const fn=fnClosure.fn;
+    const fn=fnClosure;
     if(kind==='frame'){
       const h={live:true,raf:0};__timers.add(h);
       let prev=performance.now();const tick=async()=>{
@@ -303,8 +303,9 @@ body{background:#0b0c0a;color:#e8eae2;font-family:"IBM Plex Sans Arabic",sans-se
 button,input{font:inherit;padding:9px 18px;margin:6px 0;border:0;border-radius:99px;background:#c3e59a;color:#141a0b;font-weight:700}
 canvas{display:block;max-width:100%;height:auto;margin:auto;border-radius:8px;background:#131411}
 body:has(>canvas:only-of-type){background:#0e1118}
-body:has(>canvas):not(:has(>div,>button,>input,>p,>h1,>h2)){display:grid;min-height:calc(100vh - 32px);place-items:center}
-body:not(:has(>div,>button,>input,>p,>h1,>h2)) canvas:only-of-type{width:min(100%,calc((100vh - 32px)*var(--aspect)) )!important}
+body:has(>canvas):not(:has(>div,>button,>input,>p,>h1,>h2)){
+  ${preview?'background:transparent;':''}display:grid;min-height:calc(100vh - 32px);place-items:center}
+body:not(:has(>div,>button,>input,>p,>h1,>h2)) canvas:only-of-type{border-radius:16px;width:min(100%,calc((100vh - 32px)*var(--aspect)) )!important}
 div,p,h1,h2{unicode-bidi:plaintext}
 .l{font:14px/1.6 "JetBrains Mono",monospace}
 </style>

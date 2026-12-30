@@ -5,7 +5,7 @@
   }],
   "metadata":{
     "version":"15.0.0","license":"MIT","description":"Lexical highlighting for TOHI#",
-    "links":{"repository":"https://github.com/var67221/TOHI-SHARP-LANGUAGE-CODING"}
+    "links":{"repository":"https://github.com/var67221/tohi-lang"}
   },
   "bindings":{"c":true}
 }

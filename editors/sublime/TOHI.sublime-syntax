@@ -1,0 +1,25 @@
+%YAML 1.2
+---
+name: TOHI#
+file_extensions: [tohi]
+scope: source.tohi
+contexts:
+  main:
+    - match: '^\s*(?:#|//|NOTE\b).*$'
+      scope: comment.line.tohi
+    - match: '"(?:\\.|[^"\\])*"|''(?:\\.|[^''\\])*'''
+      scope: string.quoted.tohi
+    - match: '(?<![\p{L}\p{N}_])(TEACH|سوي|دالة)\s+([\p{L}_$][\p{L}\p{N}_$]*)'
+      captures:
+        1: keyword.declaration.function.tohi
+        2: entity.name.function.tohi
+    - match: '(?<![\p{L}\p{N}_])(?:تحقق|تأكد|تاكد|استخدم|استعمل|جيب|خلي|دع|ثابت|أرجع|ارجع|وإلا|إذا|احچي|گول|كول|سوي|رجع|اذا|لو|لا|بس|خلص|لف|كرر|مرات|طالما|نهاية|يلا|الى|من|لوحة|خلفية|اطبع|دائرة|مضلع|نجمة|حبر|حلقة|قوس|منحنى|مستطيل|خط|تقطيع|مسار|كل|إطار|اكتب|عند|بذرة|إزاحة|دوران|تحجيم|شفافية|دمج|توهج)(?![\p{L}\p{N}_])'
+      scope: keyword.control.tohi
+    - match: '[0-9٠-٩۰-۹]+(?:[.٫][0-9٠-٩۰-۹]+)?'
+      scope: constant.numeric.tohi
+    - match: '[\p{L}_$][\p{L}\p{N}_$]*(?=\()'
+      scope: support.function.tohi
+    - match: '\b[A-Z][A-Z_]+\b'
+      scope: keyword.control.tohi
+    - match: '\?\?|=>|\*\*|==|!=|[+\-*/%=×÷<>]'
+      scope: keyword.operator.tohi

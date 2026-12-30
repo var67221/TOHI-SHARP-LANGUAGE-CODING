@@ -9,3 +9,4 @@ out/
 .vscode-test/
 *.tgz
 *.vsix
+/editors/zed/target/

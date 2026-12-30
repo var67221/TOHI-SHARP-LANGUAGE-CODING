@@ -9,7 +9,12 @@ function nativeELF(ast){
   const int=n=>patch(code.length,n)
   function ref(op,k){hex(op);refs.push([code.length,k]);int(0)}
   const jump=k=>ref('e9',k), call=k=>ref('e8',k)
-  const die=msg=>{throw Error('سطر '+line+' • '+msg)}
+  const die=msg=>{
+    const err=Error((fn?.file?fn.file+' · ':'')+'سطر '+line+' • '+msg)
+    err.line=line
+    if(fn?.file){err.file=fn.file;err.importLine=fn.importLine}
+    throw err
+  }
   function data(bytes){
     const key=bytes.join(',')
     if(!pool.has(key))pool.set(key,{bytes,k:Symbol()})
@@ -41,12 +46,18 @@ function nativeELF(ast){
     hex((v.global?'f241':'f2')+'0f'+(store?'11':'10')+(v.global?'86':'85'));int(v.off)
   }
   const put=v=>memory(v,true)
-  // Fixed numeric vectors live in the global frame. Never form an address
-  // before validating that the index is an integer in [0, length).
+  // The process frame uses r14, recursive invocations use their own rbp.
+  // Index checks run before any address computation for either storage class.
   const vectors=new Map()
+  let frameVectors=vectors
   function vector(n){
-    if(n.type!=='Id'||locals!==globals&&locals.has(n.name)||!vectors.has(n.name))die('Expected a global numeric list')
-    return vectors.get(n.name)
+    const v=frameVectors.get(n.name)||(!locals.has(n.name)&&vectors.get(n.name))
+    if(n.type!=='Id'||!v)die('Expected a fixed numeric list')
+    return v
+  }
+  function indexed(v,store=false){
+    hex((v.global?'f241':'f2')+'0f'+(store?'11':'10')+'84'+(v.global?'c6':'c5'))
+    int(v.off)
   }
   function index(n){
     const v=vector(n.obj)
@@ -54,16 +65,16 @@ function nativeELF(ast){
     hex('f2480f2cc0483d');int(v.length);ref('0f83','failure')
     hex('f2480f2ac8660f2ec1');ref('0f85','failure')
     hex('48f7d8')
-    return v.off
+    return v
   }
   function assign(target,op,value){
     if(target.type==='Index'){
-      const off=index(target);emit(0x50)
+      const v=index(target);emit(0x50)
       if(op!=='='){
-        hex('f2410f1084c6');int(off)
+        indexed(v)
         const key=Symbol();put(alloc(key));expr(bin(id(key),op.slice(0,-1),value))
       }else expr(value)
-      emit(0x58);hex('f2410f1184c6');int(off);return
+      emit(0x58);indexed(v,true);return
     }
     if(target.type!=='Id')die('التعديل يتطلب متغيرًا عدديًا')
     const v=slot(target.name)
@@ -81,7 +92,7 @@ function nativeELF(ast){
       if(n.name==='WIDTH'||n.name==='HEIGHT')return memory(slot(n.name==='WIDTH'?width:height))
       return memory(slot(n.name))
     case 'Index':{
-      const off=index(n);hex('f2410f1084c6');int(off);return
+      indexed(index(n));return
     }
     case 'Assign':return assign(n.left,n.op,n.right)
     case 'Unary':
@@ -106,7 +117,19 @@ function nativeELF(ast){
         const v=slot(n.right.name)
         hex((v.global?'f241':'f2')+'0f'+inst+(v.global?'86':'85'));int(v.off);return
       }
-      if(op==='**'&&n.right.type==='Lit'&&n.right.val===2)return hex('f20f59c0')
+      if(op==='**'&&n.right.type==='Lit'&&Number.isSafeInteger(n.right.val)){
+        // Exponentiation by squaring. Evaluate the base exactly once.
+        const power=n.right.val
+        if(power===2)return hex('f20f59c0')
+        if(power===1)return
+        hex('660f28c8');load(1)
+        for(let i=Math.abs(power);i>0;i=Math.floor(i/2)){
+          if(i%2===1)hex('f20f59c1')
+          if(i>1)hex('f20f59c9')
+        }
+        if(power<0){hex('660f28c8');load(1);hex('f20f5ec1')}
+        return
+      }
       push();expr(n.right);pop1()
       if(inst)return hex('f20f'+inst+'c8660f28c1')
       if(op==='%'){
@@ -127,11 +150,30 @@ function nativeELF(ast){
       if(['SUM','AVG','LENGTH','COUNT','FIRST','LAST'].includes(k)&&a.length===1){
         const v=vector(a[0])
         if(k==='LENGTH'||k==='COUNT')return load(v.length)
-        if(k==='FIRST'||k==='LAST')return memory({global:true,off:k==='FIRST'?v.off:v.off-8*(v.length-1)})
-        zero();emit(0xb9);int(v.length);hex('498d96');int(v.off)
+        if(k==='FIRST'||k==='LAST')return memory({global:v.global,off:k==='FIRST'?v.off:v.off-8*(v.length-1)})
+        zero();emit(0xb9);int(v.length);hex(v.global?'498d96':'488d95');int(v.off)
         const start=Symbol();mark(start);hex('f20f58024883ea08ffc9');ref('0f85',start)
         if(k==='AVG')ref('f20f5e05',dbl(v.length))
         return
+      }
+      if(k==='POW'&&a.length===2)return expr(bin(a[0],'**',a[1]))
+      if(k==='ATAN2'&&a.length===2){
+        args(a);hex('dd442408dd0424d9f3dd1c24f20f1004244883c410');return
+      }
+      if(k==='SMOOTH'&&a.length===3){
+        const [lo,hi,val]=a.map(x=>{const name=Symbol();expr(x);put(alloc(name));return id(name)})
+        const t=Symbol(),ratio=bin(bin(val,'-',lo),'/',bin(hi,'-',lo))
+        expr({type:'Call',callee:id('CLAMP'),args:[ratio,lit(0),lit(1)]});put(alloc(t))
+        return expr(bin(bin(id(t),'*',id(t)),'*',bin(lit(3),'-',bin(lit(2),'*',id(t)))))
+      }
+      if(['EASE_IN','EASE_OUT','EASE_IO'].includes(k)&&a.length===1){
+        const t=Symbol();expr(a[0]);put(alloc(t))
+        const cube=x=>bin(x,'**',lit(3))
+        const rev=bin(lit(1),'-',id(t))
+        if(k==='EASE_IN')return expr(cube(id(t)))
+        if(k==='EASE_OUT')return expr(bin(lit(1),'-',cube(rev)))
+        return expr({type:'Cond',test:bin(id(t),'<',lit(.5)),conseq:bin(lit(4),'*',cube(id(t))),
+          alt:bin(lit(1),'-',bin(lit(4),'*',cube(rev)))})
       }
       if(k==='LERP'||k==='CLAMP'||k==='DIST'||k==='MAP'||k==='WRAP'){
         if(a.length!==({LERP:3,CLAMP:3,DIST:4,MAP:5,WRAP:2})[k])die('Invalid argument count for '+k)
@@ -141,8 +183,7 @@ function nativeELF(ast){
         if(k==='LERP')return expr(bin(x,'+',bin(bin(y,'-',x),'*',z)))
         if(k==='CLAMP')return expr(invoke('MIN',z,invoke('MAX',y,x)))
         if(k==='MAP')return expr(bin(u,'+',bin(bin(bin(x,'-',y),'*',bin(v,'-',u)),'/',bin(z,'-',y))))
-        const sq=w=>bin(w,'**',lit(2))
-        return expr(invoke('SQRT',bin(sq(bin(z,'-',x)),'+',sq(bin(u,'-',y)))))
+        expr(bin(z,'-',x));push();expr(bin(u,'-',y));pop1();return call('hypot')
       }
       if(k==='RANDOM'&&a.length<=2){
         if(!seeded)die('استخدم SEED قبل RANDOM في التنفيذ المستقل')
@@ -152,11 +193,17 @@ function nativeELF(ast){
         hex('416986');int(v.off);int(1664525);emit(5);int(1013904223);hex('418986');int(v.off)
         hex('f2480f2ad0');ref('f20f5915',dbl(1/4294967296));hex('f20f59caf20f58c1');return
       }
-      if(a.length===2&&(k==='MIN'||k==='MAX')){
-        expr(a[0]);push();expr(a[1]);pop1();hex(k==='MIN'?'f20f5dc1':'f20f5fc1');return
+      if(k==='HYPOT'&&a.length===2){
+        expr(a[0]);push();expr(a[1]);pop1();return call('hypot')
+      }
+      if(a.length>0&&(k==='MIN'||k==='MAX')){
+        expr(a[0])
+        for(const arg of a.slice(1)){push();expr(arg);pop1();hex(k==='MIN'?'f20f5dc1':'f20f5fc1')}
+        return
       }
       if(a.length!==1)die('استدعاء غير مدعوم '+k)
       expr(a[0])
+      if(['ROUND','FLOOR','SIGN','CEIL','TRUNC','TAN','ATAN','ASIN','ACOS','LOG','LOG2','LOG10'].includes(k))return call(k.toLowerCase())
       if(k==='SQRT')return hex('f20f51c0')
       if(k==='RAD'||k==='DEG')return ref('f20f5905',dbl(k==='RAD'?Math.PI/180:180/Math.PI))
       if(k==='ABS')return hex('66480f7ec0480fbaf03f66480f6ec0')
@@ -169,7 +216,7 @@ function nativeELF(ast){
     }
   }
   function num(n){expr(n);call('number')}
-  const textOf=n=>n?.type==='Lit'&&typeof n.val==='string'?n.val:n?.type==='Id'?strings.get(n.name):undefined
+  const textOf=n=>n?.type==='Lit'&&typeof n.val==='string'?n.val:n?.type==='Id'&&!locals.has(n.name)?strings.get(n.name):undefined
   const xml=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
   function isText(n){return textOf(n)!==undefined||(n.type==='Bin'&&n.op==='+'&&(isText(n.left)||isText(n.right)))}
   function print(n,escape=false){
@@ -236,6 +283,19 @@ function nativeELF(ast){
       num(k==='__ROTATE'?bin(a[0],'*',lit(180/Math.PI)):a[0])
       if(a[1]){write(' ');num(a[1])}write(')">');return
     }
+    if(k==='__DASH'){
+      if(depth&&!styles.length)die('Use PUSH STYLE and POP STYLE for a local dash')
+      group('stroke-dasharray')
+      if(!a.length)write('none')
+      a.forEach((x,i)=>{if(i)write(' ');num(x)})
+      write('">');return
+    }
+    if(k==='__CLIP_PATH'){
+      if(depth)die('Define a fixed clip path at top level')
+      const path=textOf(a[0])??die('CLIP PATH requires a fixed string'),name='clip'+serial++
+      write('<defs><clipPath id="'+name+'"><path d="'+xml(path)+'"/></clipPath></defs>')
+      group('clip-path');write('url(#'+name+')">');return
+    }
     if(k==='__BACKGROUND'){const c=color(a[0]);write('<rect width="100%" height="100%" fill="'+c+'"/>\n');return}
     if(k==='__TEXT'){
       const c=color(a[3],'white')
@@ -265,6 +325,26 @@ function nativeELF(ast){
     if(k==='__PATH'){
       const c=color(a[1]),path=textOf(a[0])??die('المسار يحتاج نصًا ثابتًا')
       write('<path d="'+xml(path)+'"');finish(c,a[2]);return
+    }
+    if(k==='__ARC'){
+      // Two half-sweeps also represent a full circle without coincident ends.
+      const keep=node=>{const n=Symbol();expr(node);put(alloc(n));return id(n)}
+      const [x,y,r,from,to]=a.slice(0,5).map(keep),tau=lit(2*Math.PI)
+      const d=keep(bin(to,'-',from))
+      const sweep=keep({type:'Cond',test:bin(d,'>=',tau),conseq:tau,
+        alt:{type:'Cond',test:bin(d,'<',lit(0)),conseq:bin(bin(bin(d,'%',tau),'+',tau),'%',tau),alt:d}})
+      const c=color(a[5],pen)
+      const point=t=>{
+        for(const [origin,trig] of [[x,'COS'],[y,'SIN']]){
+          num(bin(origin,'+',bin(r,'*',{type:'Call',callee:id(trig),args:[t]})));write(' ')
+        }
+      }
+      write('<path d="M');point(from)
+      for(const part of [.5,1]){
+        write('A');num(r);write(' ');num(r);write(' 0 0 1 ')
+        point(bin(from,'+',bin(sweep,'*',lit(part))))
+      }
+      write('"');finish(c,a[6]||lit(2));return
     }
     if(k==='__CURVE'){
       const c=color(a[8],pen);write('<path d="M')
@@ -303,17 +383,26 @@ function nativeELF(ast){
     for(const s of body){
       line=s.line
       switch(s.type){
+        case 'Assert':{
+          const msg=textOf(s.message)??die('Native ASSERT needs a fixed message')
+          const ok=Symbol();expr(s.test);test();ref('0f85',ok)
+          const b=utf.encode((fn?.file?fn.file+':':'')+line+': '+msg+'\n')
+          call('flush');ref('488d35',data(b));emit(0xba);int(b.length)
+          hex('bf02000000b8010000000f05bf03000000b83c0000000f050f0b')
+          mark(ok);break
+        }
         case 'Event':die('الأحداث والحركة تتطلب معاينة الويب');break
         case 'FnDecl':if(fn||!fns.has(s.name))die('عرّف الدوال في المستوى الرئيسي');break
         case 'Var':{
           if(s.init.type==='Array'){
             const items=s.init.items
-            if(fn||depth||!items.length||items.length>16384||vectors.has(s.name)||globals.has(s.name))die('Declare a unique list of 1–16384 numbers at top level')
+            if(depth||!items.length||items.length>16384||frameVectors.has(s.name)||locals.has(s.name)||strings.has(s.name))
+              die('Declare a unique list of 1–16384 numbers at program or function level')
             const slots=items.map(()=>alloc(Symbol()))
             items.forEach((x,i)=>{expr(x);put(slots[i])})
-            vectors.set(s.name,{length:items.length,off:slots[0].off});break
+            frameVectors.set(s.name,{length:items.length,off:slots[0].off,global:!fn});break
           }
-          if(vectors.has(s.name))die('List already defined')
+          if(frameVectors.has(s.name))die('List already defined')
           if(textOf(s.init)!==undefined||gradient(s.init)){
             if(fn||depth)die('عرّف النصوص الثابتة خارج الحلقات والدوال')
             strings.set(s.name,gradient(s.init)?color(s.init):textOf(s.init));break
@@ -347,7 +436,7 @@ function nativeELF(ast){
           jump(loops.at(-1)[s.type]);break
         case 'ForEach':{
           const v=vector(s.list),name=Symbol()
-          if(vectors.has(s.name))die('Use a distinct iterator name')
+          if(frameVectors.has(s.name))die('Use a distinct iterator name')
           const bind={type:'Var',name:s.name,init:{type:'Index',obj:s.list,idx:id(name)},line}
           block([{type:'March',name,from:lit(0),to:lit(v.length-1),step:lit(1),line,body:[bind,...s.body]}]);break
         }
@@ -394,7 +483,7 @@ function nativeELF(ast){
     if(groups!==g||styles.length!==h)die('وازن حفظ الحالة واستعادتها داخل كل كتلة')
   }
   function frame(f,body){
-    fn=f;locals=f?new Map():globals;entry=Symbol()
+    fn=f;locals=f?new Map():globals;frameVectors=f?new Map():vectors;entry=Symbol()
     if(f){
       mark(f);hex('4c39fc');ref('0f82','failure');hex('55')
       f.params.forEach((k,i)=>locals.set(k,{off:16+8*(f.params.length-1-i)}))

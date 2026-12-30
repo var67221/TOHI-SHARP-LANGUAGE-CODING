@@ -24,7 +24,7 @@ $('exportNative').onclick=()=>{
  $('nativeSave').onclick=null
  try{
    const start=performance.now()
-   const {out,svg}=nativeELF(TOHI.optimizeAST(TOHI.parseProgram(code.value)).ast)
+   const {out,svg}=nativeELF(TOHI.optimizeAST(TOHI.parseProgram(workspace.source(),workspace.options())).ast)
    const elapsed=performance.now()-start
    $('nativeStatus').textContent=EN?('Ready · '+(svg?'SVG drawing':'Text output')+' · '+out.length+' bytes · built in '+elapsed.toFixed(1)+' ms'):'جاهز • '+(svg?'رسم SVG':'إخراج نصّي')+' • '+out.length.toLocaleString()+' بايت • زمن البناء '+elapsed.toFixed(1)+' ms'
    $('nativeCmd').textContent='chmod +x tohi.run\n./tohi.run'+(svg?' > art.svg':'')

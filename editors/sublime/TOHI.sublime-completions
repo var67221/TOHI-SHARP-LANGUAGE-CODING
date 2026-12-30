@@ -1,0 +1,10 @@
+{
+  "scope": "source.tohi - comment - string",
+  "completions": [
+    {"trigger": "say", "contents": "SAY \"${1:Hello}\""},
+    {"trigger": "teach", "contents": "TEACH ${1:twice}(${2:x})\n  GIVE ME BACK ${2:x} * 2\nENOUGH"},
+    {"trigger": "use", "contents": "USE \"${1:geometry}\""},
+    {"trigger": "كرر", "contents": "كرر ${1:٣} مرات\n  گول ${2:٤٢}\nبس"},
+    {"trigger": "لوحة", "contents": "لوحة ٣٦٠، ٢٤٠\nخلفية \"#132A27\"\nدائرة ١٨٠، ١٢٠، ٦٠، \"gold\""}
+  ]
+}

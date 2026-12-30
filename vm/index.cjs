@@ -3,18 +3,24 @@ const { OP, OP_NAME, tohiError } = require('../compiler/bytecode.cjs')
    STAGE 5: TOHI VIRTUAL MACHINE (Stack VM + Cooperative Fibers + Memo)
    Executes TOHI Bytecode DIRECTLY — zero eval, zero new Function!
    ===================================================================== */
-function createTohiVM(bundle, env){
+function createTohiVM(bundle, env={}){
   const fnMap = new Map();
   for(const f of bundle.functions) fnMap.set(f.id, f);
   const globals = Object.create(null);
   const consts = new Set();
-  const memoCaches = new Map();
+  const memoCaches = new WeakMap();
   let opsExecuted = 0;
 
   // Bind standard library & host intrinsics
   const N = (fn) => ({ __tohiNative: true, fn });
   const toArr = x => Array.isArray(x)?x:[x];
 
+  let segmenter;
+  function graphemes(value){
+    if(!globalThis.Intl?.Segmenter)throw Error('Unicode graphemes require Intl.Segmenter');
+    segmenter??=new Intl.Segmenter(undefined,{granularity:'grapheme'});
+    return Array.from(segmenter.segment(String(value)),part=>part.segment);
+  }
   const std = {
     PI: Math.PI, TAU: 2*Math.PI,
     RAD:N(x=>x*Math.PI/180), DEG:N(x=>x*180/Math.PI),
@@ -30,6 +36,8 @@ function createTohiVM(bundle, env){
     ABS: N(Math.abs), ROUND: N(Math.round), FLOOR: N(Math.floor), CEIL: N(Math.ceil),
     MIN: N(Math.min), MAX: N(Math.max), SQRT: N(Math.sqrt), POW: N(Math.pow),
     SIN: N(Math.sin), COS: N(Math.cos), TAN: N(Math.tan), ATAN2: N(Math.atan2), SIGN: N(Math.sign),
+    TRUNC:N(Math.trunc),ASIN:N(Math.asin),ACOS:N(Math.acos),ATAN:N(Math.atan),
+    LOG:N(Math.log),LOG2:N(Math.log2),LOG10:N(Math.log10),HYPOT:N((x,y)=>Math.hypot(x,y)),
     LENGTH: N(a=>a?a.length:0), COUNT: N(a=>a?a.length:0),
     SUM: N(a=>a.reduce((x,y)=>x+y,0)),
     AVG: N(a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0),
@@ -62,7 +70,22 @@ function createTohiVM(bundle, env){
     RANDOM: N((a=0,b=1)=>a+Math.random()*(b-a)),
     HSL: N((h,s=80,l=60)=>`hsl(${h},${s}%,${l}%)`),
     CHANGED: N((a,i,v)=>{const b=a.slice();b[i]=v;return b}),
+    TRANSFORM:N((items,fn)=>items.map((v,i)=>callSync(fn,[v,i]))),
+    FILTER:N((items,fn)=>items.filter((v,i)=>callSync(fn,[v,i]))),
+    FOLD:N((items,initial,fn)=>items.reduce((acc,v,i)=>callSync(fn,[acc,v,i]),initial)),
+    SOME:N((items,fn)=>items.some((v,i)=>callSync(fn,[v,i]))),
+    ALL:N((items,fn)=>items.every((v,i)=>callSync(fn,[v,i]))),
+    ZIP:N((a,b)=>a.slice(0,b.length).map((x,i)=>[x,b[i]])),
+    CHUNK:N((a,n)=>{
+      if(!Number.isSafeInteger(n)||n<1)throw Error('CHUNK needs a positive integer');
+      const result=[];for(let i=0;i<a.length;i+=n)result.push(a.slice(i,i+n));return result
+    }),
     /* Strings & Data */
+    GRAPHEMES:N(graphemes),
+    GLENGTH:N(s=>graphemes(s).length),
+    GSLICE:N((s,start,end)=>graphemes(s).slice(start,end).join('')),
+    NORMALIZE:N((s,form='NFC')=>String(s).normalize(form)),
+    DIGITS:N(s=>String(s).replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)&15)).replace(/٫/g,'.')),
     TRIM: N(s=>String(s).trim()),
     REPLACE: N((s,a,b)=>String(s).replaceAll(String(a),String(b))),
     SUBSTR: N((s,a,b)=>String(s).slice(a,b)),
@@ -123,26 +146,53 @@ function createTohiVM(bundle, env){
     }
   }
 
-  function makeClosure(fnId){
+  function makeClosure(fnId,parent){
     const fn=fnMap.get(fnId);
-    return { __tohiFn: true, fn };
+    const captures=fn.captures?.map(([up,i])=>up?parent.captures[i]:[parent.locals,i]);
+    return {__tohiFn:true,fn,captures};
+  }
+  function frameFor(cl,args){
+    const fn=cl.fn,locals=new Array(Math.max(fn.locals.length,args.length));
+    for(let i=0;i<args.length;i++)locals[i]=args[i];
+    if(cl.self!==undefined){
+      const slot=fn.locals.indexOf('ME');
+      if(slot!==-1)locals[slot]=cl.self;
+    }
+    const frame={fn,locals,captures:cl.captures,ip:0,cache:null};
+    // Memoization is keyed by closure identity, argument types and boundaries.
+    // Bypass the cache for values without a stable JSON representation.
+    if(fn.memo && args.every(x=>x===null || typeof x==='string' || typeof x==='boolean' || Number.isFinite(x))){
+      let cache=memoCaches.get(cl);
+      if(!cache){cache=new Map();memoCaches.set(cl,cache)}
+      frame.cache=cache;
+      frame.key=JSON.stringify(args);
+      frame.hit=cache.has(frame.key);
+    }
+    return frame;
+  }
+  function storeResult(frame,value){
+    if(!frame.cache)return;
+    if(frame.cache.size>=65536)frame.cache.delete(frame.cache.keys().next().value);
+    frame.cache.set(frame.key,value);
+  }
+  const privateKeys=new Set(['constructor','prototype','__proto__','__defineGetter__','__defineSetter__','__lookupGetter__','__lookupSetter__','__tohiNative','__tohiFn']);
+  function field(obj,key,write=false){
+    if(typeof key!=='string' && typeof key!=='number')key=String(key);
+    if(privateKeys.has(key)||obj?.__tohiFn||obj?.__tohiNative||typeof obj==='function')
+      throw tohiError('003','Private host field · حقل محجوز');
+    if(write)return key;
+    const value=obj[key];
+    if(value?.__tohiFn)return {...value,self:obj};
+    return typeof value==='function'?N(value.bind(obj)):value;
   }
 
   /* Synchronous fast-path execution inside VM (for lambdas, minimax, benchmarks) */
   function callSync(callee, args, budget=25000000){
     if(callee && callee.__tohiNative) return callee.fn(...args);
     if(!callee || !callee.__tohiFn) throw tohiError('003','محاولة استدعاء شيء ليس بدالة');
-    const fn0=callee.fn;
-    const cacheKey = fn0.memo ? args.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join('|') : null;
-    if(cacheKey!==null){
-      let c=memoCaches.get(fn0.id);
-      if(!c){ c=new Map(); memoCaches.set(fn0.id,c); }
-      if(c.has(cacheKey)) return c.get(cacheKey);
-    }
-
-    const stack=[];
-    const frames=[{ fn: fn0, ip: 0, locals: new Array(Math.max(fn0.locals.length, args.length)), cacheKey }];
-    for(let i=0;i<args.length;i++) frames[0].locals[i]=args[i];
+    const initial=frameFor(callee,args);
+    if(initial.hit)return initial.cache.get(initial.key);
+    const stack=[],frames=[initial];
     const tryStack=[];
     let steps=0,sliceStart=performance.now();
 
@@ -158,6 +208,8 @@ function createTohiVM(bundle, env){
           case OP.CONST: stack.push(fr.fn.consts[a]); break;
           case OP.POP: stack.pop(); break;
           case OP.DUP: stack.push(stack[stack.length-1]); break;
+          case OP.LOAD_CAPTURE: {const [slots,index]=fr.captures[a];stack.push(slots[index]);break}
+          case OP.STORE_CAPTURE: {const [slots,index]=fr.captures[a];slots[index]=stack.pop();break}
           case OP.LOAD_L: stack.push(fr.locals[a]); break;
           case OP.STORE_L: fr.locals[a]=stack.pop(); break;
           case OP.LOAD_G: stack.push(globals[fr.fn.consts[a]]); break;
@@ -194,6 +246,12 @@ function createTohiVM(bundle, env){
           case OP.GTE: { const r=stack.pop(),l=stack.pop(); stack.push(l>=r); break; }
           case OP.JMP: fr.ip=a; break;
           case OP.JMP_F: if(!stack[stack.length-1]) fr.ip=a; break;
+          case OP.POP_JMP_F: if(!stack.pop()) fr.ip=a; break;
+          case OP.DUP2: stack.push(stack[stack.length-2],stack[stack.length-1]);break;
+          case OP.CHECK_STEP:
+            if(stack[stack.length-1]===0)throw tohiError('003','MARCH step must be nonzero · خطوة التكرار لا تقبل الصفر',fr.fn.lines[fr.ip-1]);
+            break;
+          case OP.JMP_PRESENT: if(stack[stack.length-1]!=null) fr.ip=a; break;
           case OP.JMP_T: if(stack[stack.length-1]) fr.ip=a; break;
           case OP.MAKE_ARR: {
             const arr=new Array(a);
@@ -204,21 +262,16 @@ function createTohiVM(bundle, env){
             const obj={};
             const pairs=new Array(a);
             for(let i=a-1;i>=0;i--){ const v=stack.pop(),k=stack.pop(); pairs[i]=[k,v]; }
-            for(const [k,v] of pairs) obj[k]=v;
+            for(const [k,v] of pairs) obj[field(obj,k,true)]=v;
             stack.push(obj); break;
           }
-          case OP.GET_IDX: { const idx=stack.pop(),o=stack.pop(); stack.push(o[idx]); break; }
-          case OP.SET_IDX: { const v=stack.pop(),idx=stack.pop(),o=stack.pop(); o[idx]=v; if(a)stack.push(v); break; }
-          case OP.GET_PROP: {
-            const o=stack.pop(), p=fr.fn.consts[a];
-            const val=o[p];
-            if(val && val.__tohiFn) stack.push({ __tohiFn:true, fn:val.fn, self:o });
-            else stack.push(typeof val==='function'?N(val.bind(o)):val);
-            break;
-          }
-          case OP.SET_PROP: { const v=stack.pop(),o=stack.pop(); o[fr.fn.consts[a]]=v; if(b)stack.push(v); break; }
-          case OP.MAKE_FN: stack.push(makeClosure(a)); break;
-          case OP.CALL: {
+          case OP.GET_IDX: {const idx=stack.pop();stack.push(field(stack.pop(),idx));break}
+          case OP.SET_IDX: {const v=stack.pop(),idx=stack.pop(),o=stack.pop();o[field(o,idx,true)]=v;if(a)stack.push(v);break}
+          case OP.GET_PROP: stack.push(field(stack.pop(),fr.fn.consts[a]));break;
+          case OP.SET_PROP: {const v=stack.pop(),o=stack.pop();o[field(o,fr.fn.consts[a],true)]=v;if(b)stack.push(v);break}
+          case OP.MAKE_FN: stack.push(makeClosure(a,fr));break;
+          case OP.CALL:
+          case OP.TAIL_CALL: {
             const cl=stack.pop();
             if(cl && cl.__tohiNative && a<=6 && op===OP.CALL){
               const p=stack.length-a;
@@ -230,56 +283,18 @@ function createTohiVM(bundle, env){
             if(cl && cl.__tohiNative){
               stack.push(cl.fn(...callArgs));
             } else if(cl && cl.__tohiFn){
-              const tf=cl.fn;
-              if(tf.memo){
-                const ck=callArgs.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join('|');
-                let mc=memoCaches.get(tf.id);
-                if(!mc){ mc=new Map(); memoCaches.set(tf.id,mc); }
-                if(mc.has(ck)){ stack.push(mc.get(ck)); break; }
-                const nf={ fn: tf, ip:0, locals:new Array(Math.max(tf.locals.length,callArgs.length)), cacheKey: ck };
-                for(let i=0;i<callArgs.length;i++) nf.locals[i]=callArgs[i];
-                frames.push(nf);
-              } else {
-                const nf={ fn: tf, ip:0, locals:new Array(Math.max(tf.locals.length,callArgs.length)), cacheKey:null };
-                for(let i=0;i<callArgs.length;i++) nf.locals[i]=callArgs[i];
-                if(cl.self!==undefined){ const ms=tf.locals.indexOf('ME'); if(ms!==-1) nf.locals[ms]=cl.self; else globals.ME=cl.self; }
-                frames.push(nf);
-              }
-            } else if(typeof cl==='function'){
-              stack.push(cl(...callArgs));
+              const next=frameFor(cl,callArgs);
+              if(next.hit)stack.push(next.cache.get(next.key));
+              else if(op===OP.TAIL_CALL && !fr.cache && tryStack.at(-1)?.depth!==frames.length)
+                frames[frames.length-1]=next;
+              else frames.push(next);
             } else throw tohiError('003','الدالة غير معرفة',fr.fn.lines[fr.ip-1]);
             break;
           }
-          case OP.TAIL_CALL: {
-            const cl=stack.pop();
-            const callArgs=new Array(a);
-            for(let i=a-1;i>=0;i--) callArgs[i]=stack.pop();
-            if(cl && cl.__tohiFn && !cl.fn.memo){
-              /* O(1) Tail-Call Optimization: REUSE current stack frame! */
-              const tf=cl.fn;
-              fr.fn=tf;
-              fr.ip=0;
-              fr.cacheKey=null;
-              const nl=new Array(Math.max(tf.locals.length,callArgs.length));
-              for(let i=0;i<callArgs.length;i++) nl[i]=callArgs[i];
-              fr.locals=nl;
-            } else if(cl && cl.__tohiNative){
-              stack.push(cl.fn(...callArgs));
-            } else if(cl && cl.__tohiFn){
-              const nf={ fn: cl.fn, ip:0, locals:new Array(Math.max(cl.fn.locals.length,callArgs.length)), cacheKey:null };
-              for(let i=0;i<callArgs.length;i++) nf.locals[i]=callArgs[i];
-              frames.push(nf);
-            } else throw tohiError('003','دالة غير معرفة في Tail Call',fr.fn.lines[fr.ip-1]);
-            break;
-          }
           case OP.RET: {
-            const retVal=stack.pop();
-            const done=frames.pop();
-            if(done.cacheKey!==null){
-              let mc=memoCaches.get(done.fn.id);
-              if(!mc){ mc=new Map(); memoCaches.set(done.fn.id,mc); }
-              mc.set(done.cacheKey, retVal);
-            }
+            const retVal=stack.pop(),done=frames.pop();
+            while(tryStack.at(-1)?.depth>frames.length)tryStack.pop();
+            storeResult(done,retVal);
             if(frames.length===0) return retVal;
             stack.push(retVal);
             break;
@@ -310,9 +325,9 @@ function createTohiVM(bundle, env){
 
   /* Async Cooperative Fiber Runner (never freezes UI, supports SLEEP / ASK / frames) */
   async function runFiber(fnObj, args=[], maxOps=5000000){
-    const stack=[];
-    const frames=[{ fn: fnObj, ip:0, locals:new Array(Math.max(fnObj.locals.length,args.length)), cacheKey:null }];
-    for(let i=0;i<args.length;i++) frames[0].locals[i]=args[i];
+    const initial=frameFor(fnObj.__tohiFn?fnObj:{fn:fnObj},args);
+    if(initial.hit)return initial.cache.get(initial.key);
+    const stack=[],frames=[initial];
     const tryStack=[];
     let steps=0,sliceStart=performance.now();
 
@@ -329,6 +344,8 @@ function createTohiVM(bundle, env){
           case OP.CONST: stack.push(fr.fn.consts[a]); break;
           case OP.POP: stack.pop(); break;
           case OP.DUP: stack.push(stack[stack.length-1]); break;
+          case OP.LOAD_CAPTURE: {const [slots,index]=fr.captures[a];stack.push(slots[index]);break}
+          case OP.STORE_CAPTURE: {const [slots,index]=fr.captures[a];slots[index]=stack.pop();break}
           case OP.LOAD_L: stack.push(fr.locals[a]); break;
           case OP.STORE_L: fr.locals[a]=stack.pop(); break;
           case OP.LOAD_G: stack.push(globals[fr.fn.consts[a]]); break;
@@ -365,6 +382,12 @@ function createTohiVM(bundle, env){
           case OP.GTE: { const r=stack.pop(),l=stack.pop(); stack.push(l>=r); break; }
           case OP.JMP: fr.ip=a; break;
           case OP.JMP_F: if(!stack[stack.length-1]) fr.ip=a; break;
+          case OP.POP_JMP_F: if(!stack.pop()) fr.ip=a; break;
+          case OP.DUP2: stack.push(stack[stack.length-2],stack[stack.length-1]);break;
+          case OP.CHECK_STEP:
+            if(stack[stack.length-1]===0)throw tohiError('003','MARCH step must be nonzero · خطوة التكرار لا تقبل الصفر',fr.fn.lines[fr.ip-1]);
+            break;
+          case OP.JMP_PRESENT: if(stack[stack.length-1]!=null) fr.ip=a; break;
           case OP.JMP_T: if(stack[stack.length-1]) fr.ip=a; break;
           case OP.MAKE_ARR: {
             const arr=new Array(a);
@@ -375,21 +398,16 @@ function createTohiVM(bundle, env){
             const obj={};
             const pairs=new Array(a);
             for(let i=a-1;i>=0;i--){ const v=stack.pop(),k=stack.pop(); pairs[i]=[k,v]; }
-            for(const [k,v] of pairs) obj[k]=v;
+            for(const [k,v] of pairs) obj[field(obj,k,true)]=v;
             stack.push(obj); break;
           }
-          case OP.GET_IDX: { const idx=stack.pop(),o=stack.pop(); stack.push(o[idx]); break; }
-          case OP.SET_IDX: { const v=stack.pop(),idx=stack.pop(),o=stack.pop(); o[idx]=v; if(a)stack.push(v); break; }
-          case OP.GET_PROP: {
-            const o=stack.pop(), p=fr.fn.consts[a];
-            const val=o[p];
-            if(val && val.__tohiFn) stack.push({ __tohiFn:true, fn:val.fn, self:o });
-            else stack.push(typeof val==='function'?N(val.bind(o)):val);
-            break;
-          }
-          case OP.SET_PROP: { const v=stack.pop(),o=stack.pop(); o[fr.fn.consts[a]]=v; if(b)stack.push(v); break; }
-          case OP.MAKE_FN: stack.push(makeClosure(a)); break;
-          case OP.CALL: {
+          case OP.GET_IDX: {const idx=stack.pop();stack.push(field(stack.pop(),idx));break}
+          case OP.SET_IDX: {const v=stack.pop(),idx=stack.pop(),o=stack.pop();o[field(o,idx,true)]=v;if(a)stack.push(v);break}
+          case OP.GET_PROP: stack.push(field(stack.pop(),fr.fn.consts[a]));break;
+          case OP.SET_PROP: {const v=stack.pop(),o=stack.pop();o[field(o,fr.fn.consts[a],true)]=v;if(b)stack.push(v);break}
+          case OP.MAKE_FN: stack.push(makeClosure(a,fr));break;
+          case OP.CALL:
+          case OP.TAIL_CALL: {
             const cl=stack.pop();
             if(cl && cl.__tohiNative && a<=6 && op===OP.CALL){
               const p=stack.length-a;
@@ -402,53 +420,18 @@ function createTohiVM(bundle, env){
               const res=cl.fn(...callArgs);
               stack.push(res && typeof res.then==='function' ? await res : res);
             } else if(cl && cl.__tohiFn){
-              const tf=cl.fn;
-              if(tf.memo){
-                const ck=callArgs.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join('|');
-                let mc=memoCaches.get(tf.id);
-                if(!mc){ mc=new Map(); memoCaches.set(tf.id,mc); }
-                if(mc.has(ck)){ stack.push(mc.get(ck)); break; }
-                const nf={ fn: tf, ip:0, locals:new Array(Math.max(tf.locals.length,callArgs.length)), cacheKey:ck };
-                for(let i=0;i<callArgs.length;i++) nf.locals[i]=callArgs[i];
-                frames.push(nf);
-              } else {
-                const nf={ fn: tf, ip:0, locals:new Array(Math.max(tf.locals.length,callArgs.length)), cacheKey:null };
-                for(let i=0;i<callArgs.length;i++) nf.locals[i]=callArgs[i];
-                if(cl.self!==undefined){ const ms=tf.locals.indexOf('ME'); if(ms!==-1) nf.locals[ms]=cl.self; else globals.ME=cl.self; }
-                frames.push(nf);
-              }
-            } else if(typeof cl==='function'){
-              stack.push(await cl(...callArgs));
+              const next=frameFor(cl,callArgs);
+              if(next.hit)stack.push(next.cache.get(next.key));
+              else if(op===OP.TAIL_CALL && !fr.cache && tryStack.at(-1)?.depth!==frames.length)
+                frames[frames.length-1]=next;
+              else frames.push(next);
             } else throw tohiError('003','الدالة غير معرفة',fr.fn.lines[fr.ip-1]);
             break;
           }
-          case OP.TAIL_CALL: {
-            const cl=stack.pop();
-            const callArgs=new Array(a);
-            for(let i=a-1;i>=0;i--) callArgs[i]=stack.pop();
-            if(cl && cl.__tohiFn && !cl.fn.memo){
-              const tf=cl.fn;
-              fr.fn=tf; fr.ip=0; fr.cacheKey=null;
-              const nl=new Array(Math.max(tf.locals.length,callArgs.length));
-              for(let i=0;i<callArgs.length;i++) nl[i]=callArgs[i];
-              fr.locals=nl;
-            } else if(cl && cl.__tohiNative){
-              stack.push(await cl.fn(...callArgs));
-            } else if(cl && cl.__tohiFn){
-              const nf={ fn: cl.fn, ip:0, locals:new Array(Math.max(cl.fn.locals.length,callArgs.length)), cacheKey:null };
-              for(let i=0;i<callArgs.length;i++) nf.locals[i]=callArgs[i];
-              frames.push(nf);
-            } else throw tohiError('003','دالة غير معرفة في Tail Call',fr.fn.lines[fr.ip-1]);
-            break;
-          }
           case OP.RET: {
-            const retVal=stack.pop();
-            const done=frames.pop();
-            if(done.cacheKey!==null){
-              let mc=memoCaches.get(done.fn.id);
-              if(!mc){ mc=new Map(); memoCaches.set(done.fn.id,mc); }
-              mc.set(done.cacheKey, retVal);
-            }
+            const retVal=stack.pop(),done=frames.pop();
+            while(tryStack.at(-1)?.depth>frames.length)tryStack.pop();
+            storeResult(done,retVal);
             if(frames.length===0) return retVal;
             stack.push(retVal);
             break;
@@ -486,6 +469,7 @@ function createTohiVM(bundle, env){
           const trace=frames.slice().reverse().map(f=>`  ↳ ${f.fn.name} (سطر ${f.fn.lines[Math.max(0,f.ip-1)]||0})`).join('\n');
           const err=new Error(`${e.message||e}\n${trace}`);
           err.line=e.line;
+          if(fr.fn.file)err.file=fr.fn.file;
           throw err;
         }
       }

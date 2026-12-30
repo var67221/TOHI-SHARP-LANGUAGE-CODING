@@ -3,5 +3,6 @@ node_modules/**
 test/**
 build.cjs
 extension.cjs
+preview.cjs
 package-lock.json
 **/*.vsix

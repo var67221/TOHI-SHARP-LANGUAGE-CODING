@@ -1,0 +1,11 @@
+NOTE Integer helpers for small finite numbers. gcd and lcm expect integers.
+TEACH square(n) = n * n
+TEACH cube(n) = n * n * n
+TEACH percent(part, whole) = whole == 0 ? 0 : 100 * part / whole
+TEACH gcd(a, b)
+  IF b == 0
+    GIVE ME BACK ABS(a)
+  ENOUGH
+  GIVE ME BACK gcd(b, a % b)
+ENOUGH
+TEACH lcm(a, b) = (a == 0 OR b == 0) ? 0 : ABS(a / gcd(a, b) * b)

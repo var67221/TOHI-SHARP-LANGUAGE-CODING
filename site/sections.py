@@ -1,0 +1,89 @@
+from layout import *
+
+summary=(
+  'TOHI# is an open-source programming language for creative coding in English, Arabic and Iraqi Arabic. Draw graphics, build interactive projects and run .tohi files.',
+  'TOHI# لغة برمجة مفتوحة المصدر تكتب بيها كودك بالعربية واللهجة العراقية والإنكليزية. ارسم، وابنِ مشاريع تفاعلية، وشغّل ملفاتك من المتصفح أو الطرفية.')
+def highlight(text):
+    parts=re.split(r'("[^"]*"|\b[A-Z]+\b|كرر|مرات|نهاية|گول|اطبع|خلي|بس|[0-9٠-٩]+)',text)
+    return ''.join(esc(s) if i%2==0 else '<span class="'+('quoted' if s.startswith('"') else 'keyword')+'">'+esc(s)+'</span>' for i,s in enumerate(parts))
+def home(ar,examples):
+    t=lambda a,b:b if ar else a
+    demo='ar' if ar else 'en'
+    tabs=''.join(f'<button data-sample="{k}" aria-pressed="{str(k==demo).lower()}">{name}</button>' for k,name in [('en','English'),('ar','العربية'),('iq','عراقي')])
+    snippets=''
+    for k,msg in [('en','Hello, TOHI#'),('ar','أهلاً من TOHI#'),('iq','هلا بيكم من TOHI#')]:
+        snippets+=f'<div data-code="{k}" {"" if k==demo else "hidden"}><pre dir="ltr"><code>{highlight(examples[k])}</code></pre><div class="output"><span>{icon("terminal")}{t("Output","الناتج")}</span><div dir="auto">'+esc((msg+'\n')*3).strip()+'</div></div></div>'
+    cards=''
+    for key,i,title,subtitle,en,ara in [
+      ('tools','extension','Editor support','دعم المحرّرات','Preview a drawing in VS Code or connect Zed, Neovim and Emacs to the language server.','عاين رسمتك في VS Code أو اربط Zed وNeovim وEmacs بخادم اللغة.'),
+      ('ai','neurology','AI skills','مهارات الذكاء الاصطناعي','Give your assistant runnable examples and access to compiler diagnostics through MCP.','زوّد مساعدك بأمثلة قابلة للتشغيل وتشخيصات من المترجم عبر MCP.'),
+      ('native','memory','Native compilation','التجميع المباشر','Compile supported programs to Linux x86-64 executables that print text or draw an SVG.','حوّل البرامج المدعومة إلى ملفات تنفيذية على Linux x86-64 لطباعة النص أو رسم SVG.')]:
+        cards+=f'<a class="card" href="{path(key,ar)}"><div class="card-top"><span>{icon(i)}</span>{arrow}</div><h3>{t(title,subtitle)}</h3><p>{t(en,ara)}</p></a>'
+    name=t('A sailboat on the Tigris at sunset, drawn with TOHI#','قارب على نهر دجلة وقت الغروب، مرسوم بلغة TOHI#')
+    lang=t('An open-source programming language for creative coding in <strong>English</strong>, <strong>Arabic</strong> and <strong>Iraqi Arabic</strong>.',
+           'لغة برمجة مفتوحة المصدر للرسم وبناء المشاريع التفاعلية <strong>بالعربية</strong> و<strong>اللهجة العراقية</strong> و<strong>الإنكليزية</strong>.')
+    commands=code(install_command()+'\ntohi init my-project\ncd my-project\ntohi run main.tohi\ntohi test')
+    return f'''<main id="main">
+<section class="hero wrap">
+<div class="hero-copy">
+<a class="version" href="{path('changelog',ar)}"><span class="live"></span><bdi dir="ltr">v{VERSION}</bdi> <span class="divider"></span>{t('What’s new','شنو الجديد')}{arrow}</a>
+<h1 dir="ltr">TOHI<span>#</span></h1>
+<p>{lang}</p><div class="row">{link(path('playground',ar),icon('play_arrow')+t('Try online','جرّب الآن'),'btn large')}{link(path('getting-started',ar),t('Get started','ابدأ التعلّم')+arrow,'btn large alt')}</div>
+</div>
+<div class="art">
+<img id="artwork" width="760" height="570" alt="{name}" src="/tigris.svg" fetchpriority="high">
+<div class="art-caption"><a id="art-link" href="{path('playground',ar)}?example=tigris">{icon('code')}<span dir="ltr" id="art-file">tigris.tohi</span>{icon('arrow_outward')}</a>
+<div class="art-arrows"><button id="art-prev" aria-label="{t('Previous drawing','الرسمة السابقة')}">{icon('arrow_back','flow')}</button><button id="art-next" aria-label="{t('Next drawing','الرسمة التالية')}">{arrow}</button></div></div>
+</div></section>
+<section class="tour wrap" id="samples">
+<div class="tour-intro"><span class="tag">{icon('code_blocks')}{t('Syntax','صياغة اللغة')}</span>
+<h2>{t('One loop, <br>three ways','حلقة واحدة، <br>بثلاث صيغ')}</h2>
+<p>{t('Choose a language to see how the same loop works. You can mix all three in one file.','اختَر صيغة وشوف شلون تتكرر التحية ثلاث مرّات. تقدر تجمع الصيغ الثلاث بملف واحد.')}</p>
+{link(path('reference',ar),t('Language reference','مرجع اللغة')+arrow,'text-link')}</div>
+<div class="box"><div class="bar"><div class="tabs">{tabs}</div><a id="edit" href="{path('playground',ar)}?example={demo}">{icon('play_arrow')}{t('Run','تشغيل')}</a></div>{snippets}</div>
+</section>
+<section class="tools-area wrap"><h2>{t('Build from your editor','اكتب وشغّل من محرّرك')}</h2><div class="cards">{cards}</div></section>
+<section class="install wrap"><div><span class="tag">{icon('terminal')} CLI · Node.js 20+</span>
+<h2>{t('Start a project','ابدأ مشروعك')}</h2>
+<p>{t('Install the compiler, create a folder and run your first file.','ثبّت المترجم وأنشئ مجلدًا وشغّل أول ملف.')}</p>
+<div class="row">{link(path('downloads',ar),icon('download')+routes['downloads'][ar],'btn')}{link(GH,'GitHub ↗','text-link')}</div></div>
+{commands}</section>
+<p class="wrap footnote">{t('TOHI# executes bytecode on its own VM. The web host is written in JavaScript and does not transpile your program to JavaScript.','تنفّذ TOHI# التعليمات على آلتها الافتراضية. بيئة الويب مكتوبة بلغة JavaScript وتنفّذ تعليمات TOHI# دون تحويل برنامجك إلى JavaScript.')} {link(path('architecture',ar),t('How it works','كيف تعمل')+arrow,'text-link')}</p>
+</main>'''
+
+def install_command():
+    return 'npm install -g '+BASE+'/files/tohi-lang-'+VERSION+'.tgz'
+
+def extra(ar,examples):
+    def t(en,arabic):return arabic if ar else en
+    def h(en,arabic):return '<h2>'+t(en,arabic)+'</h2>'
+    def p(en,arabic):return '<p>'+t(en,arabic)+'</p>'
+    def play(name):return link(path('playground',ar)+'?example='+name,icon('play_arrow')+t('Try this example','جرّب المثال'),'btn')
+    modules=h('Start with a bundled module','ابدأ بمكتبة جاهزة')+code(examples['library'])+play('library')
+    modules+=p('The arabic module imports geometry and numbers. Its functions are written in TOHI# and run on both the VM and the Linux numerical backend.','تستورد المكتبة arabic مكتبتَي geometry وnumbers. دوالها مكتوبة بلغة TOHI# وتعمل على الآلة الافتراضية وفي البرامج العددية على لينكس.')
+    modules+=code('tohi libraries\ntohi libraries numbers\ntohi init my-project\ncd my-project\ntohi test')
+    for src in sorted((root/'compiler/lib').glob('*.tohi')):
+        modules+='<details><summary dir="ltr">'+esc(src.name)+'</summary>'+code(src.read_text())+'</details>'
+    modules+=h('Write your own library','اكتب مكتبتك الخاصة')+p('Save these two files together. Import paths are relative to the importing file and must stay inside the entry folder. A library can contain USE and top-level TEACH functions. Names are shared and each library loads once. Cycles and duplicate exports produce a diagnostic.','احفظ الملفين في المجلد نفسه. يبدأ المسار من الملف المستورِد ويبقى داخل مجلد البرنامج الرئيسي. تقبل المكتبات أوامر USE وتعريفات الدوال TEACH في المستوى الأعلى. تُحمّل كل مكتبة مرة واحدة، ويكشف المترجم الدوران وتكرار الأسماء.')
+    modules+='<h3 dir="ltr">cost.tohi</h3>'+code('TEACH cost(price, count) = price * count')
+    modules+='<h3 dir="ltr">main.tohi</h3>'+code('USE "./cost.tohi"\nSAY cost(7, 6)')
+    modules+=h('Keep a test beside it','أضف اختبارًا بجانبه')+p('Save this as cost.test.tohi. Run tohi test in the same directory. The command runs trusted *.test.tohi files directly inside that directory. It exits with a nonzero status if any file fails.','احفظ هذا الملف باسم cost.test.tohi. شغّل tohi test في المجلد نفسه لتشغيل ملفات الاختبار الموثوقة التي تنتهي بـ .test.tohi فيه. تعني حالة الخروج غير الصفرية فشل اختبار أو تعذّر تشغيله.')
+    modules+=code('USE "./cost.tohi"\nASSERT cost(7, 6) == 42, "total"\nتحقق cost(4, 0) == 0')
+    modules+=code('tohi test\ntohi bundle main.tohi -o portable.tohi\ntohi run portable.tohi')
+    modules+=p('Bundle inlines dependencies into one .tohi file for the Playground. Studio also accepts a selection of files from one folder.','يجمع bundle الاعتماديات في ملف .tohi واحد لساحة التجربة. يقبل الاستوديو أيضًا تحديد ملفات متعددة من مجلد واحد.')
+    modules+=h('Functions that remember values','دوال تحتفظ بالقيم')+code(examples['functions'])+play('functions')
+    modules+=p('On the bytecode VM a nested function keeps access to its enclosing variables. TRANSFORM, FILTER, FOLD, SOME and ALL take synchronous callbacks. The ?? operator evaluates the right side only for a missing value or null. GLENGTH and GSLICE respect Arabic marks and joined emoji.','تحتفظ الدالة الداخلية بمتغيّرات الدالة الحاوية في الآلة الافتراضية. تستعمل TRANSFORM وFILTER وFOLD وSOME وALL دوال متزامنة. يحسب العامل ?? الجانب الأيمن عند غياب القيمة أو كونها null فقط. تراعي GLENGTH وGSLICE التشكيل العربي والرموز المركبة.')
+    render('libraries',ar,t('Import reusable TOHI# functions, write tests and share a self-contained .tohi program.','استورد دوال TOHI# قابلة لإعادة الاستخدام واكتب اختبارات وشارك برنامجًا بملف واحد.'),modules)
+    ai=h('Install the skills','ثبّت المهارات')+p('Install the CLI first. In your project, choose a client below. Preview the changes before installing. The command preserves existing customizations and never edits global settings.','ثبّت أداة الطرفية أولًا، ثم اختَر مساعدك وشغّل الأوامر داخل مشروعك. يعرض الأمر الأول التغييرات قبل التثبيت. لا يغيّر المثبّت إعداداتك العامة ولا يستبدل ملفاتك المعدّلة.')
+    ai+=link('/files/tohi-skills.zip',icon('download')+t('Download all skills','نزّل جميع المهارات'),'btn')+' '+link(path('downloads',ar),t('Get the CLI','تنزيل أداة الطرفية'),'text-link')
+    ai+='<div class="clients">'
+    for name,key,folder in [('Codex','codex','agents'),('Claude Code','claude','claude'),('GitHub Copilot','copilot','github'),('Cursor','cursor','cursor'),('Gemini CLI','gemini','gemini'),('OpenCode','opencode','opencode')]:
+        ai+=f'<details><summary dir="ltr">{name} <small>.{folder}/skills/</small></summary>'+code('tohi skills install '+key+' --dry-run\ntohi skills install '+key)+'</details>'
+    ai+='</div>'+p('Restart or reload the client if needed. Skill discovery depends on the client version and its trust settings. Each folder contains a SKILL.md, a short reference and a checked .tohi example.','أعد تحميل المساعد عند الحاجة. يعتمد اكتشاف المهارات على إصدار التطبيق وإعدادات الثقة. تضم كل مهارة ملف SKILL.md ومرجعًا مختصرًا ومثالًا مفحوصًا.')
+    for name,en,arabic in [('tohi-programming','Write and test English, Arabic and Iraqi programs.','كتابة البرامج واختبارها بالصيغ الثلاث.'),('tohi-creative','Draw with Canvas and export static SVG artwork.','الرسم باللوحة وإخراج أعمال SVG ثابتة.'),('tohi-native','Check Linux x86-64 support and compare outputs.','التحقق من دعم Linux x86-64 ومقارنة النتائج.')]:
+        ai+='<h3 dir="ltr">'+link(GH+'/tree/main/ai/skills/'+name,name)+'</h3>'+p(en,arabic)
+    ai+=h('Connect the compiler with MCP','اربط المترجم عبر MCP')+p('The local stdio server accepts source text and optional in-memory library files. It never executes supplied programs or fetches dependencies. Only send code your client is allowed to process.','يقبل الخادم المحلي عبر stdio نص البرنامج ومكتبات تُرسل معه في الذاكرة. لا ينفّذ البرنامج ولا يحمّل اعتماديات خارجية. أرسل فقط الشيفرة المسموح لمساعدك بمعالجتها.')
+    ai+=code('tohi_check\ntohi_format\ntohi_native_check\ntohi_bytecode\ntohi_reference')
+    ai+=p('In VS Code 1.101+ with MCP support, enable tohi.mcp.enabled in user settings with the TOHI# VSIX. Alternatively merge the following entry into .vscode/mcp.json if the CLI is on PATH. Choose one setup.','مع إضافة TOHI# في إصدارات VS Code الحديثة، فعّل tohi.mcp.enabled في إعدادات المستخدم. أو أضف المقطع التالي إلى .vscode/mcp.json إذا كانت أداة الطرفية ضمن PATH. اختر طريقة واحدة.')
+    ai+=code((root/'ai/clients/vscode.json').read_text())+link(GH+'/tree/main/ai/clients',t('Client configuration examples','أمثلة الإعداد للمساعدين')+' ↗','text-link')
+    render('ai',ar,t('Use TOHI# with developer assistants. Install three project skills or connect a read-only MCP server to the real compiler.','استخدم TOHI# مع مساعدي البرمجة. ثبّت ثلاث مهارات للمشروع أو اربط خادم MCP للقراءة فقط بالمترجم الفعلي.'),ai)

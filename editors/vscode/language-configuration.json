@@ -53,12 +53,12 @@
     ]
   ],
   "indentationRules": {
-    "increaseIndentPattern": "^\\s*(?!.*\\s(?:THEN|يلا)\\s)(?!.*\\)\\s*=)(?:IF|ELSE|REPEAT|DO IT AGAIN|AS LONG AS|WHILE|MARCH|FOR EACH|TEACH|MEMO TEACH|EVERY|WHEN|TRY YOUR LUCK|CHOOSE|BLUEPRINT|SKILL|اذا|لو لا|لو اذا|كرر|لف|سوي|طالما|كل إطار)(?:\\s.*)?$",
-    "decreaseIndentPattern": "^\\s*(?:ENOUGH|بس|خلص|نهاية|ELSE|لو لا|لو اذا)(?:\\s|$)"
+    "increaseIndentPattern": "^\\s*(?!.*\\s(?:THEN|يلا)\\s)(?!.*\\)\\s*=)(?:IF|ELSE|REPEAT|DO IT AGAIN|AS LONG AS|WHILE|MARCH|FOR EACH|TEACH|MEMO TEACH|EVERY|WHEN|TRY YOUR LUCK|CHOOSE|BLUEPRINT|SKILL|إذا|وإلا|دالة|اذا|لو لا|لو اذا|كرر|لف|سوي|طالما|كل إطار)(?:\\s.*)?$",
+    "decreaseIndentPattern": "^\\s*(?:ENOUGH|بس|خلص|نهاية|ELSE|وإلا|لو لا|لو اذا)(?:\\s|$)"
   },
   "folding": {
     "markers": {
-      "start": "^\\s*(?!.*\\s(?:THEN|يلا)\\s)(?!.*\\)\\s*=)(?:IF|ELSE|REPEAT|DO IT AGAIN|AS LONG AS|WHILE|MARCH|FOR EACH|TEACH|MEMO TEACH|EVERY|WHEN|TRY YOUR LUCK|CHOOSE|BLUEPRINT|SKILL|اذا|لو لا|لو اذا|كرر|لف|سوي|طالما|كل إطار)(?:\\s.*)?$",
+      "start": "^\\s*(?!.*\\s(?:THEN|يلا)\\s)(?!.*\\)\\s*=)(?:IF|ELSE|REPEAT|DO IT AGAIN|AS LONG AS|WHILE|MARCH|FOR EACH|TEACH|MEMO TEACH|EVERY|WHEN|TRY YOUR LUCK|CHOOSE|BLUEPRINT|SKILL|إذا|وإلا|دالة|اذا|لو لا|لو اذا|كرر|لف|سوي|طالما|كل إطار)(?:\\s.*)?$",
       "end": "^\\s*(?:ENOUGH|بس|نهاية|خلص)\\s*$"
     }
   }

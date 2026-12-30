@@ -1,0 +1,16 @@
+id = "tohi"
+name = "TOHI#"
+version = "15.0.0"
+schema_version = 1
+authors = ["var67221"]
+description = "TOHI# programming in English, Arabic and Iraqi Arabic"
+repository = "https://github.com/var67221/tohi-lang"
+
+[grammars.tohi]
+repository = "https://github.com/var67221/tohi-lang"
+rev = "20ffe18902f7edc132561341bcd2460eb5921eac"
+path = "editors/tree-sitter-tohi"
+
+[language_servers.tohi]
+name = "TOHI# Language Server"
+languages = ["TOHI#"]

@@ -1,0 +1,6 @@
+NOTE Easing functions take progress in [0, 1]. Other values extrapolate.
+TEACH easeCubic(t) = t * t * (3 - 2 * t)
+TEACH easeQuint(t) = t * t * t * (t * (6 * t - 15) + 10)
+TEACH pingPong(t) = 1 - ABS(WRAP(t, 2) - 1)
+TEACH oscillate(low, high, phase) = LERP(low, high, (1 - COS(TAU * phase)) / 2)
+TEACH quadratic(a, b, c, t) = LERP(LERP(a, b, t), LERP(b, c, t), t)

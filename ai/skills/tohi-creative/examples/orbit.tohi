@@ -1,0 +1,8 @@
+USE "geometry"
+CANVAS 360, 240
+BACKGROUND "#132A27"
+MARCH i FROM 0 TO 11
+  LET a BE TAU * i / 12
+  DRAW CIRCLE polarX(180, 78, a), polarY(120, 78, a), 4 + i, "#A2EFD1"
+ENOUGH
+DRAW STAR 180, 120, 36, 18, 8, "#FFD890"

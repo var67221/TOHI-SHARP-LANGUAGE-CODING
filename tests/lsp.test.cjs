@@ -32,8 +32,36 @@ test('LSP stdio framing, diagnostics, folding, hover, completion and formatting'
  assert.equal((await send('textDocument/foldingRange',p,4)).result.length,1)
  assert.match((await send('textDocument/formatting',p,5)).result[0].newText,/  گول/)
  const change={textDocument:{uri:textDocument.uri,version:2},contentChanges:[{text:'كرر 3 مرات'}]}
- assert.equal((await send('textDocument/didChange',change)).params.diagnostics.length,1)
+ const problems=(await send('textDocument/didChange',change)).params.diagnostics
+ assert.equal(problems.length,1)
+ const actions=await send('textDocument/codeAction',{...p,context:{diagnostics:problems}},7)
+ assert.equal(actions.result[0].kind,'quickfix')
+ assert.equal(actions.result[0].edit.changes[textDocument.uri][0].newText,'\nبس')
  assert.equal((await send('textDocument/didClose',p)).params.diagnostics.length,0)
  assert.equal((await send('shutdown',{},6)).result,null)
  send('exit',{})
+})
+
+test('UTF-16 definitions, references, outlines, Arabic signature help and unsaved modules',()=>{
+ const {analyze}=require('../language-server/features.cjs')
+ const {pathToFileURL}=require('node:url')
+ const uri=pathToFileURL('/tmp/main.tohi').href,lib=pathToFileURL('/tmp/دوال.tohi').href
+ const text='جيب "./دوال.tohi"\nخلي س = ٢\nگول ضعف(س، ٣)\nگول "ضعف"\n# ضعف\nسوي اطبعها(س)\n  گول س\nبس'
+ const files=new Map([[uri,text],[lib,'سوي ضعف(قيمة، عامل) = قيمة × عامل']])
+ const index=analyze(uri,files),point=(line,character)=>index.at({line,character})
+ assert.equal(point(0,9).definition().uri,lib)
+ assert.equal(point(2,5).definition().uri,lib)
+ assert.equal(point(2,5).references(true).length,2)
+ assert.equal(point(2,5).references(false).length,1)
+ assert.equal(point(3,6).hover(),null)
+ assert.equal(point(6,6).definition().range.start.line,5)
+ assert.equal(point(1,4).references(true).length,2)
+ assert.equal(point(2,12).signature().activeParameter,1)
+ assert.deepEqual(index.outline().map(x=>x.name),['س','اطبعها'])
+ files.set(uri,'USE "numbers"\nSAY gcd(1, MIN(4, 3), ')
+ const incomplete=analyze(uri,files).at({line:1,character:99})
+ assert.equal(incomplete.signature().signatures[0].label,'gcd(a, b)')
+ assert.equal(incomplete.signature().activeParameter,1)
+ files.set(uri,'USE "ge')
+ assert.ok(analyze(uri,files).at({line:0,character:7}).completion().some(x=>x.label==='geometry'))
 })

@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Write TOHI# in English or Arabic. Draw, animate, explore bytecode and export native Linux programs in your browser.">
+<meta name="description" content="TOHI Studio is the official IDE for the TOHI# Programming Language. Write, draw and explore bytecode in English, Arabic and Iraqi Arabic. Export supported programs for Linux x86-64.">
 <meta name="theme-color" content="#171c26">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23171c26'/%3E%3Cpath d='M5 13L20 5L35 13L20 21ZM5 20L20 28L35 20M5 27L20 35L35 27' fill='none' stroke='%2378ead2' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://tohi-82x.pages.dev/studio/">
-<title>TOHI Studio 11 • مرسم البرمجة</title>
+<title>TOHI Studio · بيئة تطوير لغة TOHI#</title>
+<script>/*@appearance*/</script>
 <style>
 :root{
   box-sizing:border-box;
@@ -173,21 +174,27 @@ nav button,.tools button{font-size:13px;padding:7px 3px}
 <body data-tab="view">
 <header>
   <div class="brand">
-    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 10 18 2 33 10 18 18Z M3 17 18 25 33 17 M3 24 18 32 33 24"/></svg>
-    <h1>TOHI <span>STUDIO</span></h1><span class="badge">v11</span>
+    <a id="home" href="https://tohi-82x.pages.dev/" aria-label="TOHI#">/*@logo*/</a>
+    <h1>TOHI <span>Studio</span></h1><span class="badge">v11</span>
   </div>
+  <button id="commands" class="btn-pill" aria-label="لوحة الأوامر" title="Ctrl + K">@icon(search)<span>لوحة الأوامر</span><kbd>Ctrl K</kbd></button>
   <button id="bench-btn" class="btn-pill">قياس الأداء</button>
   <button class="btn-pill" id="language">EN</button>
-  <button id="settings" class="btn-pill">تخصيص</button>
+  <button id="appearance-button" data-appearance class="btn-pill" aria-label="المظهر" title="المظهر">@icon(palette)</button>
+  <button id="settings" class="btn-pill" aria-label="تخصيص" title="تخصيص">@icon(tune)</button>
   <button id="run" title="Ctrl + Enter">نفّذ</button>
   <details id="menu">
-    <summary aria-label="المزيد">⋯</summary>
+    <summary aria-label="المزيد">@icon(more_horiz)</summary>
     <div>
       <button id="web">تنزيل HTML مستقل</button>
       <button id="source">حفظ كود TOHI</button>
-      <button onclick="document.getElementById('import').click()">فتح ملف</button>
-      <input id="import" type="file" hidden accept=".txt,.tohi">
-      <button id="restore">استعادة النص السابق</button>
+      <button id="bundle">حفظ المشروع بملف واحد</button>
+      <button id="add-file">ملف جديد</button>
+      <button id="set-entry">اجعل الملف نقطة البداية</button>
+      <button id="remove-file">إزالة الملف من المشروع</button>
+      <button onclick="document.getElementById('import').click()">فتح ملفات</button>
+      <input id="import" type="file" hidden multiple accept=".txt,.tohi">
+      <button id="restore">استعادة المشروع السابق</button>
       <button data-c="stop">أوقف البرنامج</button>
       <button data-c="check">افحص الكود</button>
       <button data-c="asm">اعرض الـ Bytecode</button>
@@ -197,15 +204,28 @@ nav button,.tools button{font-size:13px;padding:7px 3px}
       <button data-c="ai">انسخ الدليل للـ AI</button>
       <button data-c="full">كبّر النتيجة</button>
       <button data-c="color">بدّل اللون</button>
+      <button id="mobile-commands">لوحة الأوامر</button>
+      <button id="mobile-bench">قياس الأداء</button>
+      <a id="ai-help" href="https://tohi-82x.pages.dev/ai/" target="_blank" rel="noopener noreferrer">مهارات الذكاء الاصطناعي</a>
       <a href="https://tohi-82x.pages.dev/">TOHI#</a>
-      <a href="https://github.com/var67221/TOHI-SHARP-LANGUAGE-CODING" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="https://github.com/var67221/tohi-lang" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       <a href="https://tohi-82x.pages.dev/files/tohi-studio.zip" target="_blank" rel="noopener noreferrer">تنزيل الاستوديو</a>
     </div>
   </details>
 </header>
+<dialog id="command-box" aria-labelledby="command-label">
+<div class="palette-top">@icon(search)<input id="command-q" type="search" autocomplete="off" placeholder="ابحث في الأوامر" aria-labelledby="command-label"><button id="command-close" aria-label="إغلاق">@icon(close)</button></div>
+<h2 id="command-label">لوحة الأوامر</h2><div id="command-items"></div>
+</dialog>
+<dialog id="new-file"><form id="file-form">
+<h2>ملف جديد</h2><input dir="ltr" aria-label="اسم الملف" id="new-name" placeholder="math.tohi" required maxlength="128" autocomplete="off">
+<p id="file-error" role="alert"></p>
+<div class="actions"><button type="button" id="cancel-file">إلغاء</button><button>إنشاء</button></div>
+</form></dialog>
 <dialog id="prefs"><h2>تخصيص الاستوديو</h2>
-<label>ألوان الواجهة<select id="theme"><option value="night">ليلي</option><option value="plum">بنفسجي</option><option value="paper">ورقي</option></select></label>
+<label>ألوان الواجهة<select id="theme"><option value="material">Material You</option><option value="night">ليلي</option><option value="plum">بنفسجي</option><option value="paper">ورقي</option></select></label>
 <label>لون التمييز<input id="h" type="range" max="360"></label>
+<label>تلميحات أثناء الكتابة<input type="checkbox" id="hints" checked></label>
 <label>حجم الخط <output id="scaleLabel"></output><input id="sz" type="range" min="11" max="24"></label>
 <label>عرض المحرر <output id="ratioLabel"></output><input id="split" type="range" min="37" max="63"></label>
 <label>دقة الرسم<select id="quality"><option value="0">حسب الشاشة</option><option value="1">اقتصادية ×1</option><option value="2">عالية ×2</option><option value="3">فائقة ×3</option><option value="4">فائقة ×4</option></select></label>
@@ -213,18 +233,24 @@ nav button,.tools button{font-size:13px;padding:7px 3px}
 <label>لون للرسم<input type="color" id="pick" value="#ff956e"><button style="width:auto" id="insertColor">إدراج <span id="swatch">#ff956e</span></button></label>
 <form method="dialog"><button>تم</button></form></dialog>
 <div class="toolbar"><div class="tools"><select id="project" aria-label="مشاريع جاهزة"><option value="">المشاريع الجاهزة</option></select>
-<button onclick="document.getElementById('source').click()">حفظ</button>
-<button onclick="exec('check')">فحص</button>
-<button onclick="exec('stop')">إيقاف</button></div>
+<button aria-label="حفظ" title="حفظ" onclick="document.getElementById('source').click()">@icon(save)<span>حفظ</span></button>
+<button aria-label="فحص" title="فحص" onclick="exec('check')">@icon(check_circle)<span>فحص</span></button>
+<button aria-label="إيقاف" title="إيقاف" onclick="exec('stop')">@icon(stop)<span>إيقاف</span></button></div>
 <nav>
-  <button data-v="code">الكود</button>
-  <button data-v="view">النتيجة</button>
-  <button data-v="vm">المحرك</button>
-  <button data-v="term">الطرفية</button>
-  <button data-v="guide">الدليل</button>
+  <button data-v="code">@icon(code)الكود</button>
+  <button data-v="view">@icon(visibility)النتيجة</button>
+  <button data-v="vm">@icon(memory)المحرك</button>
+  <button data-v="term">@icon(terminal)الطرفية</button>
+  <button data-v="guide">@icon(menu_book)الدليل</button>
 </nav></div>
 <main>
   <section class="pane editor">
+    <div class="filebar"><div id="buffers" dir="ltr"></div>
+      <button id="file-add" aria-label="ملف جديد" title="ملف جديد">@icon(add)</button>
+      <button id="format" aria-label="تنسيق" title="تنسيق">@icon(format_align_left)</button>
+      <button id="suggest" aria-label="إكمال الكود" title="Ctrl + Space">@icon(wand_stars)</button>
+    </div>
+    <div id="completions" dir="ltr" hidden></div>
     <div class="ed">
       <div id="ln" aria-hidden="true"></div>
       <div class="stack">
@@ -232,7 +258,7 @@ nav button,.tools button{font-size:13px;padding:7px 3px}
         <textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" aria-label="كود TOHI#" placeholder="اكتب أول أمر بلغة TOHI#، أو اختر مشروع جاهز من الدليل"></textarea>
       </div>
     </div>
-    <div class="meta-bar">
+    <div class="meta-bar"><button id="problems" hidden></button>
       <small id="stats"></small>
       <span id="vm-pill">TOHI# 11</span>
     </div>
@@ -424,12 +450,12 @@ help / run / bench / asm / ast / opt / check / stop / export / ai / full / color
 const AI=()=>`# TOHI# 11 — AI Specification & Language Reference
 > Reference for writing TOHI# programs.
 
-## Execution Architecture (NOT JavaScript transpilation!)
+## Execution architecture
 TOHI# 11 web execution pipeline:
   Source -> Lexer -> Recursive-Descent Parser (AST) -> Optimizer (Constant Folding, Dead Code Elimination, Peephole Superinstructions) -> Stack Bytecode VM (Cooperative Fibers, tail-call optimization, opt-in MEMO caching).
 
 ## Critical Syntax Rules for AI Code Generation
-1. One statement per line. Core keywords are UPPERCASE.
+1. Write a statement per logical line. English keywords use uppercase. Arabic and Iraqi spellings can coexist. Continue a list or call after an open delimiter or a comma inside brackets.
 2. Blocks opened by \`IF YOU DARE\`, \`MARCH\`, \`DO IT AGAIN\`, \`AS LONG AS\`, \`FOR EACH SOLDIER\`, \`FOR EACH CELL\`, \`TEACH\`, \`MEMO TEACH\`, \`BLUEPRINT\`, \`SKILL\`, \`TRY YOUR LUCK\`, \`CHOOSE\`, \`EVERY\`, \`MEANWHILE\`, \`WHEN KEY\`, \`WHEN TAP\`, \`WHEN SIGNAL\` MUST close with \`ENOUGH\`.
 3. Single-line shortcut: \`THEN\` auto-closes blocks on that line: \`IF YOU DARE x > 0 THEN SCREAM x\`.
 4. Single-line function: \`TEACH add(a, b) = a + b\` (no \`ENOUGH\`).
@@ -439,6 +465,10 @@ TOHI# 11 web execution pipeline:
 8. Inside \`BLUEPRINT\`/\`SKILL\`, \`ME\` refers to the current object instance automatically.
 9. Inside \`EVERY FRAME\`, use \`DT\` (seconds since last frame) for smooth motion. Keep UI updates clean using \`UI CLEAR\` before re-rendering declarative screens.
 10. Do NOT emit JavaScript \`function\`, \`let\`, \`const\`, \`var\`, \`if (...){}\`, or \`console.log\`. Emit pure TOHI# 11 syntax only.
+
+## Modules and verification
+Put USE "geometry", USE "motion", USE "numbers", USE "arabic" or USE "./math.tohi" above statements. Libraries may only import modules and define functions. State file names and provide each file. Use ASSERT for examples that test a property. Prefer tohi check main.tohi and tohi test in a trusted project. The MCP service accepts source text and cannot run programs. See https://tohi-82x.pages.dev/ai/ for the project skills.
+The web VM runs TOHI# bytecode with a JavaScript host. Linux x86-64 export emits machine code directly from the optimized AST for a numeric, text and static SVG subset. Test with tohi build. Closures, callback collections, UI, animation and Unicode helpers require the VM.
 
 ## Canonical Patterns
 
@@ -518,8 +548,8 @@ ${REF}`;
    STANDALONE RUNTIME PAGE (SHIPS ONLY BYTECODE + TOHI VM — NO USER JS!)
    ===================================================================== */
 /*@web-host*/
-function buildStandalonePage(bundle,db={}){
-  return makeWebPage(bundle,db,Number(store.get('quality',2)),TOHI_ENGINE_SOURCE)
+function buildStandalonePage(bundle,db={},preview=false){
+  return makeWebPage(bundle,db,Number(store.get('quality',2)),TOHI_ENGINE_SOURCE,preview)
 }
 
 /* =====================================================================
@@ -583,17 +613,20 @@ function updateInspector(bundle, mode=vmViewMode){
   }
 }
 
-function compileOnly(src=code.value){
+function compileOnly(src=workspace.source()){
   try{
     if(lastBundle&&src===lastSource){if(document.body.dataset.tab==='vm')updateInspector(lastBundle);return lastBundle}
-    const ast=TOHI.parseProgram(src);
+    const ast=TOHI.parseProgram(src,workspace.options());
     const bundle=TOHI.compileBytecode(ast);
     lastBundle=bundle;lastSource=src;
     if(document.body.dataset.tab==='vm')updateInspector(bundle);
     return bundle;
   }catch(e){
-    say(diagnostic(e),'e');
-    const k=String(e).match(/سطر (\d+)/);
+    say((e.file?e.file+' · ':'')+diagnostic(e),'e');
+    if(e.file && workspace.names.includes(e.file.slice(2)))workspace.open(e.file.slice(2))
+    else workspace.open(workspace.entry)
+    src=code.value
+    const k=e.line?[null,e.line]:String(e).match(/سطر (\d+)/);
     if(k && src===code.value){
       const L=src.split('\n'), ln=Number(k[1]);
       const a=L.slice(0,ln-1).join('\n').length+(ln>1?1:0);
@@ -603,15 +636,23 @@ function compileOnly(src=code.value){
   }
 }
 
-function run(src=code.value){
+function run(src=workspace.source()){
   const start=performance.now(), cached=src===lastSource;const bundle=compileOnly(src);
   if(!bundle) return;
   $('vm-pill').textContent=cached?(EN?'Cached build':'تجميع محفوظ'):(EN?'Build ':'تجميع ')+(performance.now()-start).toFixed(1)+' ms';
-  const page=buildStandalonePage(bundle, store.get('db',{}));
+  const page=buildStandalonePage(bundle,store.get('db',{}),true);
   tab('view');
   say(EN?`Built ${bundle.stats.optOps} instructions. Running…`:`> تم تجميع ${bundle.stats.optOps} تعليمة Bytecode — جاري التنفيذ داخل TOHI VM...`,'d');
-  $('png').disabled=true;$('pixels').textContent='TOHI 2D';$('view').srcdoc=page;
-  $('view').focus();
+  $('png').disabled=true;$('pixels').textContent='TOHI 2D'
+  // Moving focus to an iframe while its previous page is unloading can
+  // swallow the key-up event from Ctrl+Enter. Focus interactive programs
+  // only once the replacement document is ready.
+  const view=$('view')
+  view.onload=()=>{
+    view.onload=null
+    if(document.body.dataset.tab==='view'&&/\b(WHEN KEY|HELD|I HOLD|ASK)\b/.test(src))view.focus()
+  }
+  view.srcdoc=page
 }
 
 function runBenchmark(){
@@ -698,7 +739,7 @@ function copy(t){
   if(navigator.clipboard) navigator.clipboard.writeText(t).then(done,fail); else fail();
 }
 
-function setCode(v){code.value=v;store.set('code',v);paint()}
+function setCode(v){code.value=v;workspace.persist();paint()}
 const has=(o,k)=>Object.hasOwn(o,k);
 
 const CMD={
@@ -709,19 +750,22 @@ const CMD={
   ast:['اعرض شجرة الـ AST',()=>{if(compileOnly()){tab('vm');updateInspector(lastBundle,'ast')}}],
   opt:['تقرير المحسّن',()=>{if(compileOnly()){tab('vm');updateInspector(lastBundle,'opt')}}],
   stop:['أوقف البرنامج',()=>{$('png').disabled=true;$('pixels').textContent='TOHI 2D';$('view').srcdoc='';say((EN?'Stopped.':'توقف.'),'d')}],
-  check:['افحص بدون تنفيذ',()=>{if(compileOnly())say((EN?'Code check passed.':'الـ Lexer والـ AST والـ Bytecode كلها سليمة.'),'s')}],
+  check:['افحص بدون تنفيذ',()=>{if(compileOnly()){
+    const ok=EN?'Code check passed.':'اجتاز المشروع فحص المترجم.'
+    say(ok,'s');if(document.body.dataset.tab!=='term')toast(ok,'s')
+  }}],
   export:['انسخ HTML مستقل (مع VM)',()=>{const b=compileOnly();if(b)copy(buildStandalonePage(b,{}))}],
   ai:['انسخ الدليل للـ AI',()=>copy(AI())],
   full:['تكبير شاشة النتيجة',()=>{tab('view');full(true)}],
   color:['بدّل لون الثيم',()=>{const c=[90,155,210,275,28],i=c.indexOf(store.get('hue',90));exec('theme '+c[(i+1)%c.length])}],
-  theme:['theme 0-360',a=>{const c=Number(a);if(!Number.isFinite(c))return say((EN?'Choose a number from 0 to 360':'انطيني رقم 0-360'),'e');document.documentElement.style.setProperty('--h',c);store.set('hue',c)}],
+  theme:['theme 0-360',a=>{const c=Number(a);if(!Number.isFinite(c))return say((EN?'Choose a number from 0 to 360':'انطيني رقم 0-360'),'e');TOHIAppearance.set({seed:TOHIAppearance.fromHue(c)});store.set('hue',c)}],
   save:['save اسم',a=>{if(!a)return say((EN?'Enter a name.':'ناقصك اسم.'),'e');files={...files,[a]:code.value};store.set('files',files);say((EN?'Saved ':'انحفظ ')+a,'s')}],
-  open:['open اسم',a=>{if(has(files,a)){setCode(files[a]);say((EN?'Opened ':'انفتح ')+a,'s')}else say((EN?'File not found.':'ماكو ملف بهالاسم.'),'e')}],
+  open:['open اسم',a=>{if(has(files,a)){workspace.single(files[a]);say((EN?'Opened ':'انفتح ')+a,'s')}else say((EN?'File not found.':'ماكو ملف بهالاسم.'),'e')}],
   rm:['rm اسم',a=>{if(!has(files,a))return say((EN?'File not found.':'ماكو ملف بهالاسم.'),'e');delete files[a];store.set('files',files);say((EN?'Deleted ':'انحذف ')+a)}],
   ls:['ملفاتك المحفوظة',()=>say(Object.keys(files).join('  ')||(EN?'No saved files':'ماكو ملفات'))],
-  undo:['رجّع الكود السابق',()=>setCode(store.get('backup',code.value))],
+  undo:['رجّع الكود السابق',()=>workspace.restore()],
   clear:['امسح الطرفية',()=>term.replaceChildren()],
-  ver:['الإصدار',()=>say('TOHI# 11 — Native Bytecode VM (No JS Transpilation)')],
+  ver:['الإصدار',()=>say('TOHI# 11 — Bytecode VM · Linux x86-64 native export')],
 };
 
 function exec(line){
@@ -747,7 +791,7 @@ $('cli').onkeydown=e=>{
 
 /* Syntax Highlighting */
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const color=src=>src.split(/(استعد الحالة|احفظ الحالة|مستطيل ناعم|امسح اللوحة|قص مسار|خط النص|كل إطار|مستطيل|بيضاوي|شفافية|خلفية|دائرة|منحنى|إزاحة|دوران|تحجيم|تقطيع|نهاية|لوحة|مضلع|نجمة|مسار|بذرة|حلقة|توهج|اكتب|اطبع|حبر|قوس|دمج|خط|خلي|لف|من|الى|عند|[٠-٩]+|^[ \t]*(?:NOTE\b|#|\/\/).*$|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b\d+(?:\.\d+)?\b|\bMEMO\b|\b[A-Z]{2,}\b)/m).map((p,i)=>i%2?`<span class="${/^\s*(NOTE|#|\/\/)/.test(p)?'c':/^["']/.test(p)?'t':/^\d/.test(p)?'n':p==='MEMO'?'m':'k'}">${esc(p)}</span>`:esc(p)).join('');
+const color=src=>src.split(/(تأكد|تحقق|تاكد|استخدم|استعمل|جيب|دالة|أرجع|ارجع|إذا|وإلا|دع|ثابت|گول|كول|احچي|سوي|رجع|لو لا|لو اذا|اذا|يلا|بس|خلص|طالما|كرر|مرات|استعد الحالة|احفظ الحالة|مستطيل ناعم|امسح اللوحة|قص مسار|خط النص|كل إطار|مستطيل|بيضاوي|شفافية|خلفية|دائرة|منحنى|إزاحة|دوران|تحجيم|تقطيع|نهاية|لوحة|مضلع|نجمة|مسار|بذرة|حلقة|توهج|اكتب|اطبع|حبر|قوس|دمج|خط|خلي|لف|من|الى|عند|[٠-٩]+|^[ \t]*(?:NOTE\b|#|\/\/).*$|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b\d+(?:\.\d+)?\b|\bMEMO\b|\b[A-Z]{2,}\b)/m).map((p,i)=>i%2?`<span class="${/^\s*(NOTE|#|\/\/)/.test(p)?'c':/^["']/.test(p)?'t':/^[0-9٠-٩۰-۹]/.test(p)?'n':p==='MEMO'?'m':'k'}">${esc(p)}</span>`:esc(p)).join('');
 function paint(){
   const v=code.value,L=v.split('\n').length;
   $('hl').innerHTML=color(v)+'\n ';
@@ -757,7 +801,7 @@ function paint(){
 }
 function sync(){$('hl').scrollTop=$('ln').scrollTop=code.scrollTop;$('hl').scrollLeft=code.scrollLeft}
 
-const AR_OPEN=/^(كل إطار$|لف |اذا |كرر |طالما |سوي )/;
+const AR_OPEN=/^(إذا |وإلا|دالة |كل إطار$|لف |اذا |كرر |طالما |سوي )/;
 const OPEN_RE=/^(IF YOU|DO IT|AS LONG|FOR EACH|MEMO TEACH|TEACH|EVERY|MEANWHILE|WHEN|CHOOSE|MARCH|BLUEPRINT|SKILL|TRY|IF(?! IT)|REPEAT|ALL THE|WHILE|HOW TO|FOR EVERY)\b(?!.*\) ?= )/;
 function insert(x){
   x=x.split(' / ')[0];
@@ -1029,10 +1073,11 @@ $('exit').onclick=()=>full(false);
 addEventListener('keydown',e=>{if(e.key==='Escape')full(false)});
 $('q').oninput=e=>guide(e.target.value);
 let paintId,saveId;
-code.oninput=()=>{cancelAnimationFrame(paintId);paintId=requestAnimationFrame(paint);clearTimeout(saveId);saveId=setTimeout(()=>store.set('code',code.value),220)};
-addEventListener('pagehide',()=>store.set('code',code.value));
+code.oninput=()=>{workspace.remember();scheduleFeedback();cancelAnimationFrame(paintId);paintId=requestAnimationFrame(paint);clearTimeout(saveId);saveId=setTimeout(workspace.persist,220)};
+addEventListener('pagehide',()=>workspace.persist());
 code.onscroll=sync;
 code.onkeydown=e=>{
+  if(assistKey(e))return;
   const put=t=>{e.preventDefault();code.setRangeText(t,code.selectionStart,code.selectionEnd,'end');code.oninput()};
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
   else if(e.key==='Enter'&&!e.isComposing){
@@ -1041,29 +1086,31 @@ code.onkeydown=e=>{
   } else if(e.key==='Tab'&&!e.shiftKey) put('  ');
 };
 
-const hue=store.get('hue'); if(hue!=null) document.documentElement.style.setProperty('--h',hue);
+
+Object.assign(EX,/*@examples15*/)
 const project=$('project');
 for(const name of Object.keys(EX))project.add(new Option(name,name))
 function loadExample(k){
- if(code.value!==exampleSource(k))store.set('backup',code.value);
- setCode(EX[k]);run();toast((EN?'Example opened. Restore your last draft from More.':'تم فتح المشروع. يمكنك استعادة النص السابق من القائمة.'),'s')
+ workspace.single(exampleSource(k))
+ if(k.startsWith('تنفيذ مستقل •')){tab('code');$('exportNative').click();return}
+ run();toast((EN?'Example opened. Restore your last draft from More.':'تم فتح المشروع. يمكنك استعادة النص السابق من القائمة.'),'s')
 }
 project.onchange=()=>{if(project.value)loadExample(project.value);project.value=''}
-$('restore').onclick=()=>{const old=store.get('backup',null);if(old===null)return toast((EN?'No previous draft':'لا توجد نسخة سابقة'));store.set('backup',code.value);setCode(old);tab('code');$('menu').open=false};
+$('restore').onclick=()=>{workspace.restore();$('menu').open=false};
 function saveFile(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.download=name;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
 }
 $('png').onclick=()=>$('view').contentWindow.postMessage('png','*');
 $('web').onclick=()=>{$('menu').open=false;const b=compileOnly();if(b)saveFile(new Blob([buildStandalonePage(b,{})],{type:'text/html'}),'TOHI.html')};
-$('source').onclick=()=>{$('menu').open=false;saveFile(new Blob([code.value],{type:'text/plain'}),'project.tohi')};
+$('source').onclick=()=>{$('menu').open=false;saveFile(new Blob([code.value],{type:'text/plain'}),workspace.active)};
 $('import').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- if(file.size>2000000)return toast((EN?'File limit is 2 MB':'الحد الأقصى للملف ٢ ميغابايت'),'e');
- const v=await file.text();store.set('backup',code.value);setCode(v);tab('code');e.target.value='';$('menu').open=false
+ try{await workspace.importFiles(e.target.files)}
+ catch(error){toast(error.message,'e')}
+ finally{e.target.value='';$('menu').open=false}
 };
 $('settings').onclick=()=>$('prefs').showModal();
-for(const [key,def] of Object.entries({theme:'night',quality:2,sz:15,split:50,h:173})){
+for(const [key,def] of Object.entries({theme:'material',quality:2,sz:15,split:50,h:173})){
  const field=$(key),root=document.documentElement;
  field.value=store.get(key==='h'?'hue':key,def);
  const apply=()=>{
@@ -1072,15 +1119,25 @@ for(const [key,def] of Object.entries({theme:'night',quality:2,sz:15,split:50,h:
    $('scaleLabel').textContent=$('sz').value+' px';
    $('ratioLabel').textContent=$('split').value+'%';sync()
  };
- apply();field.oninput=()=>{apply();store.set(key==='h'?'hue':key,field.value)}
+ apply();field.oninput=()=>{
+   apply();store.set(key==='h'?'hue':key,field.value)
+   if(key==='h')TOHIAppearance.set({seed:TOHIAppearance.fromHue(field.value)})
+   if(key==='theme'&&field.value!=='material'){
+     const scheme={night:{mode:'dark',seed:'#006c57'},plum:{mode:'dark',seed:'#784bb6'},paper:{mode:'light',seed:'#3559c7'}}
+     TOHIAppearance.set(scheme[field.value])
+   }
+ }
 }
 $('pick').oninput=e=>$('swatch').textContent=e.target.value;
 $('insertColor').onclick=()=>{code.setRangeText('"'+$('pick').value+'"',code.selectionStart,code.selectionEnd,'end');code.oninput();$('prefs').close();tab('code');code.focus()};
 
+/*@workspace*/
+/*@assistant*/
 const initialCode=(resetSample?null:store.get('code',null))??exampleSource('بحيرة الغروب');
-setCode(initialCode);
+const fromPlayground=workspace.start(initialCode,resetSample)
 guide();
-if(initialCode===exampleSource('بحيرة الغروب'))run();else{tab(innerWidth>860?'view':'code');compileOnly(initialCode)}
+if(!fromPlayground&&workspace.source()===exampleSource('بحيرة الغروب')&&workspace.names.length===1)run()
+else{tab('code');compileOnly()}
 say(EN?'TOHI# 11 ready':'TOHI# 11 جاهز','d');
 </script>
 </body>

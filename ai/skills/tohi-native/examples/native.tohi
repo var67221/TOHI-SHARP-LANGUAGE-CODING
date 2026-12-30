@@ -1,0 +1,4 @@
+USE "numbers"
+LET samples BE [3, 5, 7, 9]
+ASSERT AVG(samples) == 6, "average"
+SAY cube(AVG(samples))

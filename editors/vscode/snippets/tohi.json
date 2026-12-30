@@ -1,8 +1,101 @@
 {
- "Print":{"prefix":"say","body":["SAY \"${1:Hello}\""]},
- "Function":{"prefix":"teach","body":["TEACH ${1:twice}(${2:x})","  GIVE ME BACK ${2:x} * 2","ENOUGH"]},
- "Loop":{"prefix":"march","body":["MARCH ${1:i} FROM 1 TO ${2:10}","  SAY ${1:i}","ENOUGH"]},
- "Iraqi loop":{"prefix":"كرر","body":["كرر ${1:٣} مرات","  گول \"${2:هلا}\"","بس"]},
- "Arabic canvas":{"prefix":"لوحة","body":["لوحة ٦٤٠، ٤٨٠","خلفية \"#102920\"","دائرة ٣٢٠، ٢٤٠، ٨٠، \"gold\""]},
- "Animation":{"prefix":"frame","body":["CANVAS 640, 480","EVERY FRAME","  BACKGROUND \"#102920\"","  DRAW CIRCLE 320 + 80 * SIN(TIME), 240, 50, \"gold\"","ENOUGH"]}
+  "Print": {
+    "prefix": "say",
+    "body": [
+      "SAY \"${1:Hello}\""
+    ]
+  },
+  "Function": {
+    "prefix": "teach",
+    "body": [
+      "TEACH ${1:twice}(${2:x})",
+      "  GIVE ME BACK ${2:x} * 2",
+      "ENOUGH"
+    ]
+  },
+  "Loop": {
+    "prefix": "march",
+    "body": [
+      "MARCH ${1:i} FROM 1 TO ${2:10}",
+      "  SAY ${1:i}",
+      "ENOUGH"
+    ]
+  },
+  "Iraqi loop": {
+    "prefix": "كرر",
+    "body": [
+      "كرر ${1:٣} مرات",
+      "  گول \"${2:هلا}\"",
+      "بس"
+    ]
+  },
+  "Arabic canvas": {
+    "prefix": "لوحة",
+    "body": [
+      "لوحة ٦٤٠، ٤٨٠",
+      "خلفية \"#102920\"",
+      "دائرة ٣٢٠، ٢٤٠، ٨٠، \"gold\""
+    ]
+  },
+  "Animation": {
+    "prefix": "frame",
+    "body": [
+      "CANVAS 640, 480",
+      "EVERY FRAME",
+      "  BACKGROUND \"#102920\"",
+      "  DRAW CIRCLE 320 + 80 * SIN(TIME), 240, 50, \"gold\"",
+      "ENOUGH"
+    ]
+  },
+  "Import geometry": {
+    "prefix": "use",
+    "body": [
+      "USE \"${1:geometry}\""
+    ]
+  },
+  "Import source": {
+    "prefix": "usefile",
+    "body": [
+      "USE \"./${1:math}.tohi\""
+    ]
+  },
+  "Test": {
+    "prefix": "assert",
+    "body": [
+      "ASSERT ${1:value} == ${2:42}, \"${3:Expected 42}\""
+    ]
+  },
+  "Arabic function": {
+    "prefix": "دالة",
+    "body": [
+      "دالة ${1:ضعف}(${2:س})",
+      "  أرجع ${2:س} × ٢",
+      "نهاية"
+    ]
+  },
+  "Iraqi module": {
+    "prefix": "جيب",
+    "body": [
+      "جيب \"arabic\"",
+      "گول مربع(${1:٧})"
+    ]
+  },
+  "List pipeline": {
+    "prefix": "fold",
+    "body": [
+      "LET ${1:total} BE FOLD(${2:items}, 0, (sum, x) => sum + x)"
+    ]
+  },
+  "Orbit": {
+    "prefix": "orbit",
+    "body": [
+      "USE \"geometry\"",
+      "CANVAS 360, 260",
+      "BACKGROUND \"#192A26\"",
+      "MARCH i FROM 0 TO 11",
+      "  LET a BE TAU * i / 12",
+      "  DRAW CIRCLE polarX(180, 90, a), polarY(130, 90, a), 8, \"${1:gold}\"",
+      "ENOUGH"
+    ]
+  }
 }

@@ -5,6 +5,52 @@ Binary64 math, loops, numeric functions and tail calls. Printed values round to 
 Start with Sunset Lake. Use one canvas, static colors, transforms, gradients and paths. Set SEED before RANDOM. Keep text output separate from SVG.
 Objects, audio, events, UI, MEMO and 3D require the web VM. Unsupported exports show a diagnostic.
 Fixed numeric lists support indexed reads and writes, iteration, SUM, AVG, FIRST, LAST and LENGTH. Indices start at zero.
+## Libraries and projects
+Put imports first. This module supplies square, cube, gcd, lcm and percent. Call a function on the next line.
+Get circleArea, circumference, distanceSquared, nearer, polarX and polarY. Polar functions take a center coordinate, radius and angle in radians.
+Shape progress with easeCubic, easeQuint, pingPong, oscillate and quadratic. Try oscillate(20, 80, 0.5).
+Imports numbers and geometry, then adds Arabic function names. Add گول مربع(٧) on a new line to print 49.
+Create math.tohi with + and write TEACH twice(n) = n * 2. Import it here and add SAY twice(21) below.
+Library files accept imports and function declarations. Each module loads once. Cycles and conflicting exports produce diagnostics.
+Search actions in either language or jump to a file. On mobile choose Command palette from More.
+Complete keywords, functions and imports. Move with the arrows and press Tab to accept. Shift + Alt + F formats the active document.
+Run and export start at the file marked with a triangle. Change the entry file or bundle the project in More. Save each source file to retain the project layout.
+After installing the CLI, use a system terminal to create a project. Try tohi test demo and tohi run demo/main.tohi. The Studio console has a separate command set.
+## Assertions and expressions
+A failed test throws on the VM. Native export expects a fixed message, writes it to standard error and exits with status 3.
+Split list literals and calls across lines inside brackets. A trailing comma is optional. The first index is zero.
+Choose the fallback only for null or a missing value. Keep 0, false and empty strings. VM only.
+Return a function that captures by. Add SAY scale(3)(4) to print 12. Closures require the VM.
+## Collections and callbacks on the VM
+Map each item to a new value. A second callback parameter receives the index.
+Keep values that pass a test. This example keeps 4 and 7.
+Combine items from left to right, starting at zero. The sum is 6.
+Stop as soon as an item passes the test.
+Stop at the first item that fails the test.
+Pair corresponding items up to the shorter list.
+Group values by a positive integer size. The last group may be smaller.
+## Arabic and Unicode text on the VM
+Count grapheme clusters. Arabic diacritics stay with their base letters, yielding 4.
+Return the grapheme clusters as a list, retaining combining marks.
+Slice by grapheme index. The end is exclusive, so this keeps the first emoji intact.
+Normalize Unicode before comparing text. NFC is the default form.
+Convert Arabic and Persian numerals and the decimal mark into a string of ASCII digits and a decimal point.
+## Native math and vector drawing
+Round down, up or to the nearest integer with ties toward positive infinity.
+Return the sign. This example prints negative one.
+Native exponentiation requires a constant integer exponent. The result is 0.125.
+Return the vector angle in radians. Supply y before x.
+Interpolate smoothly across two distinct edges. The result stays between zero and one.
+Compute cubic easing for progress between 0 and 1. Frame-by-frame animation requires the web host.
+Draw an arc using radians. Start your program with CANVAS 200, 200.
+Alternate dash and gap lengths. Use DASH alone to restore a solid line.
+Clip drawing to a fixed path. Surround the clip and drawing commands with PUSH STYLE and POP STYLE.
+Discard the fractional part toward zero. This prints −1.
+Compute the length of a two-dimensional vector. The result is 5.
+Natural, binary and decimal logarithms. Supply a positive number.
+Angles use radians. ASIN and ACOS accept values from −1 to 1.
+Check eligibility in the system terminal without creating or running an executable.
+Choose Close open blocks in the command palette. Studio inserts missing endings only if the result compiles.
 ## Drawing in English and Arabic
 Set logical width and height
 Fill the canvas independently of transforms

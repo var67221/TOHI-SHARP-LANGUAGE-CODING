@@ -1,5 +1,28 @@
 # TOHI# changelog
 
+## 15.0.0
+
+### Language and compilers
+
+- Added static imports with USE, استخدم, استعمل and جيب. Four built-in libraries ship as TOHI# source. Local modules may import libraries and declare functions.
+- Added assertions, multiline expressions inside delimiters, optional trailing commas, short-circuit `??`, Arabic declarations and function spellings.
+- Implemented shared lexical captures for VM closures, higher-order list operations and Unicode grapheme helpers. Improved constant lookup and memoization keys.
+- Extended the Linux x86-64 backend with local fixed lists, checked indexing, more numeric operations, constant integer powers, static SVG arcs, dashes and clipping. A failed ASSERT exits with status 3.
+- Fixed branch stack balance in nested calls, single evaluation of compound assignment targets and invalid zero-step loops. A zero MARCH step now raises an error. Earlier versions could skip or repeat indefinitely. Existing keywords and opcode numbers are preserved.
+
+### Developer tools
+
+- Added `tohi init`, `test`, `libraries`, `bundle`, `check --native`, `skills` and `mcp`.
+- Added LSP definitions, references, document symbols, parameter hints, imported-buffer diagnostics and quick fixes for missing terminators.
+- Added sandboxed web preview, native compatibility check, project tests, source bundling, localized commands, skill installation and an opt-in MCP provider in VS Code.
+- Shipped a Zed development kit, a Tree-sitter grammar, Emacs and Sublime Text support, plus improved Vim, Neovim and TextMate packages.
+- Added three project skills and a read-only MCP service with five compiler tools.
+
+### Site and Studio
+
+- Added shared Material color roles, local fonts, custom palettes, contrast settings, keyboard search, bilingual documentation and native-generated artwork.
+- Studio now supports multiple open files, selecting an entry, bundling, autocomplete, formatting, a command palette, draft restoration and code transfer from the playground. Preserve individual source files to keep the original layout.
+
 ## 14.0.0
 
 - Extracted compiler, bytecode definitions, VM, browser host and native emitter from the Studio distribution. Preserved the old native CLI entry point.
@@ -10,4 +33,4 @@
 ## 13.0.0
 
 - Bilingual Studio, native fixed-size lists with index checks, reductions and extra numeric operations.
-- [Release](https://github.com/var67221/TOHI-SHARP-LANGUAGE-CODING/releases/tag/v13.0.0)
+- [Release](https://github.com/var67221/tohi-lang/releases/tag/v13.0.0)

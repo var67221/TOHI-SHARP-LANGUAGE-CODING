@@ -1,71 +1,100 @@
 # TOHI#
 
-**TOHI# is an open-source programming language for writing programs, drawing graphics and building interactive projects in English, Arabic and Iraqi Arabic.** Run a `.tohi` file from the terminal, work in VS Code, or try it in a browser. The compiler also exports a subset of the language to standalone Linux x86-64 executables.
+**TOHI# is an open-source programming language for creative coding, numerical work and interactive web projects.** Write English, Arabic and Iraqi Arabic in the same `.tohi` file. Use a terminal, an editor or a browser. The compiler targets the TOHI# bytecode VM and, for a supported subset, standalone Linux x86-64 machine code.
 
-**TOHI# لغة برمجة مفتوحة المصدر** تكتب بيها برامجك وترسم وتبني مشاريع تفاعلية بالعربية واللهجة العراقية والإنجليزية. تقدر تستخدم الطرفية أو محررك المفضّل أو تجرّبها بالمتصفح.
+**TOHI# لغة برمجة مفتوحة المصدر** تدعم الإنجليزية والعربية واللهجة العراقية بنفس الملف. اكتب برنامجك وشغّله من الطرفية أو محررك المفضّل، وارسم وابنِ مشاريع تفاعلية من المتصفح.
 
-[**Try TOHI#**](https://tohi-82x.pages.dev/playground/) · [**جرّب بالعربي**](https://tohi-82x.pages.dev/ar/playground/) · [Language reference](https://tohi-82x.pages.dev/reference/) · [Install tools](https://tohi-82x.pages.dev/downloads/) · [الدليل العربي](docs/README.ar.md) · [MIT](LICENSE)
+[Try TOHI#](https://tohi-82x.pages.dev/playground/) · [جرّب بالعربي](https://tohi-82x.pages.dev/ar/playground/) · [Reference](https://tohi-82x.pages.dev/reference/) · [الدليل العراقي والعربي](docs/README.ar.md) · [Downloads](https://tohi-82x.pages.dev/downloads/) · [MIT](LICENSE)
 
-## A first loop
+## Your first program
 
-These programs use the same parser and VM. Save either as `hello.tohi`.
+Save one example as `hello.tohi` in UTF-8. Each prints 2, 4 and 6 on separate lines.
 
-```text
-LET name BE "TOHI#"
-REPEAT 3 TIMES
-  SAY "Hello, " + name
-ENOUGH
-```
+<table>
+<tr><th>English</th><th>العربية</th><th>عراقي</th></tr>
+<tr>
+<td><pre dir="ltr">TEACH twice(x) = x * 2
+MARCH i FROM 1 TO 3
+  SAY twice(i)
+ENOUGH</pre></td>
+<td><pre dir="ltr">دالة ضعف(س) = س × ٢
+لف i من ١ الى ٣
+  اطبع ضعف(i)
+نهاية</pre></td>
+<td><pre dir="ltr">سوي ضعف(س) = س × ٢
+لف i من ١ الى ٣
+  گول ضعف(i)
+بس</pre></td>
+</tr>
+</table>
 
-```text
-خلي اسم = "TOHI#"
-كرر ٣ مرات
-  گول "هلا بيكم من " + اسم
-بس
-```
+## Install and run
 
-## Install the CLI
-
-With Node.js 20 or newer and npm, install the versioned package directly from the official site. No Studio installation is needed.
+Install [Node.js](https://nodejs.org/) 20 or newer and npm. The versioned CLI archive includes the compiler, both backends, built-in libraries, language server and AI tools. It has no external runtime packages.
 
 ```sh
-npm install -g https://tohi-82x.pages.dev/files/tohi-lang-14.0.0.tgz
+npm install -g https://tohi-82x.pages.dev/files/tohi-lang-15.0.0.tgz
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi
 ```
 
+Prefer a local checkout? Run `node cli/tohi.cjs run examples/iraqi.tohi` from the repository root. [Release files and checksums](https://github.com/var67221/tohi-lang/releases) are available for manual installation.
+
+## Start a project
+
+```sh
+tohi init my-project
+cd my-project
+tohi run main.tohi
+tohi test
+tohi bundle main.tohi
+tohi check --native main.tohi
+tohi build main.tohi
+```
+
+The starter imports a local function and prints `42`. `tohi test` runs saved `*.test.tohi` files in the chosen folder. `bundle` writes one portable source file. `build` writes `main.run`. Run `./main.run` on Linux x86-64 after reviewing the source.
+
 | Command | Purpose |
 | --- | --- |
-| `tohi help` | List commands and arguments |
-| `tohi fmt hello.tohi` | Reindent in place after an AST comparison. Use `--check` to keep the file unchanged |
-| `tohi asm hello.tohi` | Inspect bytecode without running it |
-| `tohi web hello.tohi` | Produce a standalone HTML program using the web VM |
-| `tohi build hello.tohi` | Create a new Linux x86-64 ELF file, `hello.run` |
-| `tohi-lsp` | Start the Language Server over stdio |
+| `tohi help` | See all commands and flags |
+| `tohi check main.tohi` | Compile to bytecode without execution |
+| `tohi check --native main.tohi` | Test the real ELF emitter in memory without writing a file |
+| `tohi fmt main.tohi` | Reindent in place after an AST comparison. Use `--check` to leave the file unchanged |
+| `tohi asm main.tohi` | Disassemble VM instructions |
+| `tohi libraries geometry` | Inspect a built-in module. Omit the name to list modules |
+| `tohi web main.tohi` | Export HTML with the web runtime |
+| `tohi build main.tohi -o demo.run` | Choose a new native output path |
+| `tohi lsp` or `tohi-lsp` | Start the Language Server on stdio |
+| `tohi skills` or `tohi mcp` | Inspect project skills or start the read-only MCP compiler service |
 
 ## Creative coding
 
-[![Dunes, a TOHI# sunset drawn with Bézier curves](site/dunes.svg)](https://tohi-82x.pages.dev/playground/?example=dunes)
+[![Evening on the Tigris, a sailboat at sunset rendered by the TOHI# native SVG backend](site/tigris.svg)](https://tohi-82x.pages.dev/playground/?example=tigris)
 
-[Edit Dunes online](https://tohi-82x.pages.dev/playground/?example=dunes) · [Read its source](examples/dunes.tohi) · [Explore Iraqi Arabic programming](examples/iraqi.tohi) · [Open TOHI Studio](https://tohi-82x.pages.dev/studio/)
+[Edit the drawing](https://tohi-82x.pages.dev/playground/?example=tigris) · [Read the source](examples/tigris.tohi) · [Try a moving orbit](https://tohi-82x.pages.dev/playground/?example=orbit) · [Browse examples](examples/)
 
-## How execution works
+Build the drawing from a checkout on Linux x86-64 with `node cli/tohi.cjs build examples/tigris.tohi -o tigris.run`. Then run `./tigris.run > tigris.svg`. The drawing above is the executable’s output.
 
-The [lexer and parser](compiler/index.cjs) normalize language aliases and build an AST. The optimizer folds constants and removes unreachable branches. The bytecode compiler emits instructions for the [TOHI stack VM](vm/index.cjs). The [native backend](native/emit.js) reads the optimized AST directly. JavaScript implements the tools and VM. Neither execution path transpiles TOHI# programs to JavaScript.
+## Execution model
 
-| Target | Runs where | Capabilities |
+The [lexer and parser](compiler/index.cjs) normalize aliases and build an AST. A [static linker](compiler/modules.cjs) resolves imports. The optimizer folds constants and removes unreachable branches. The bytecode compiler emits instructions for the [TOHI# stack VM](vm/index.cjs). A separate [native compiler](native/emit.js) reads the optimized AST and emits an ELF file directly.
+
+The compiler and VM are written in JavaScript. TOHI# programs are never transpiled into JavaScript. The native executable runs without Node.js, a browser, the VM or a shared C runtime. TOHI# is not self-hosted.
+
+| Target | Host | Examples of supported features |
 | --- | --- | --- |
-| CLI VM | Node.js | Terminal I/O, arithmetic, control flow, functions, lists and records |
-| Web VM | Browser | Canvas, input, UI, animation and audio. Optional Three.js scenes use a network connection |
-| Native compiler, experimental | Build with Node.js or Studio, run on Linux x86-64 | Numeric functions, checked fixed lists, loops, text and static SVG. No Node.js or shared runtime libraries required by the emitted executable |
+| CLI VM | Node.js 20+ | Terminal I/O, control flow, closures, records, dynamic lists, Unicode and tests |
+| Web VM | Modern browser | VM features plus Canvas, events, UI, animation and audio. Optional Three.js scenes need a network connection |
+| Native compiler, experimental | Build with Node.js or Studio. Run on Linux x86-64 | Numeric functions, checked fixed lists, loops, text output, assertions and static SVG |
 
-Native support is partial. Events, sound, objects, dynamic lists, MEMO and 3D need the VM. Check [target limits](https://tohi-82x.pages.dev/native/) and [trust boundaries](SECURITY.md) before running downloaded code.
+Use the VM for dynamic collections, higher-order functions, MEMO and grapheme operations. Check [target limits](https://tohi-82x.pages.dev/native/), [language notes](docs/language.md) and [trust boundaries](SECURITY.md) before running downloaded code.
 
-## Developer tools
+## Editors and AI tools
 
-- [TOHI# Language Support for VS Code](https://tohi-82x.pages.dev/files/tohi.vsix) includes a compiler and LSP client. Install the VSIX manually in a trusted workspace.
-- [Vim, Neovim and TextMate](editors/README.md) have different feature sets. Visual Studio IDE and Zed do not have dedicated releases.
-- [TOHI Studio](studio/) is the official IDE. [The playground](https://tohi-82x.pages.dev/playground/) runs examples without setup.
+- [TOHI# Language Support for VS Code](https://tohi-82x.pages.dev/files/tohi.vsix) includes a compiler and LSP client. Install the VSIX manually in a trusted workspace. Use F12 for definitions and Ctrl+Alt+P for a web preview.
+- [Editor setup](editors/README.md) covers Zed, Vim, Neovim, Emacs, Sublime Text and the TextMate bundle for compatible JetBrains IDEs. Features differ by editor.
+- [AI skills and MCP](ai/README.md) cover programming, creative coding and native compilation. Inspect `tohi skills install codex --dry-run` before installing. The MCP server checks supplied code without executing it.
+- [TOHI Studio](https://tohi-82x.pages.dev/studio/?lang=en) is the official IDE for TOHI#. The [playground](https://tohi-82x.pages.dev/playground/) opens examples without installing tools.
 
-See the [language specification](docs/language.md), [architecture](https://tohi-82x.pages.dev/architecture/), [change history](CHANGELOG.md) and [contribution guide](CONTRIBUTING.md).
+[Architecture](https://tohi-82x.pages.dev/architecture/) · [Libraries and tests](https://tohi-82x.pages.dev/libraries/) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

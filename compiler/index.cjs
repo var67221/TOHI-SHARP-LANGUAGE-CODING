@@ -1,3 +1,4 @@
+const { linkProgram, libraries, bundleSource } = require('./modules.cjs')
 const { OP, OP_NAME, tohiError } = require('../compiler/bytecode.cjs')
 /* ---------- Human-friendly phrase normalizer (lexical preprocessor) ---------- */
 const STR_RE = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`)/;
@@ -43,6 +44,14 @@ const shapes={"CANVAS": [2], "BACKGROUND": [1], "INK": [1, 3], "DRAW CIRCLE": [3
 const shapeKeys=Object.keys(shapes);
 const arabicKeys=Object.keys(arabic).sort((a,b)=>b.length-a.length);
 const IRAQI = [
+[/^دع (\S+) ?= ?(.+)$/,'REMEMBER $1 IS $2'],
+[/^ثابت (\S+) ?= ?(.+)$/,'SWEAR $1 IS $2'],
+[/^إذا (.+)$/,'IF YOU DARE $1'],
+[/^وإلا$/,'ELSE FINE'],
+[/^وإلا إذا (.+)$/,'ELSE IF YOU DARE $1'],
+[/^دالة (.+)$/,'TEACH $1'],
+[/^(?:أرجع|ارجع) (.+)$/,'GIVE ME BACK $1'],
+[/^(?:تحقق|تأكد|تاكد) (.+)$/,'ASSERT $1'],
 [/^(?:گول|كول|احچي) (.+)$/,'SHUT UP AND PRINT $1'],
 [/^خلي (\S+) ?= ?(.+)$/,'REMEMBER $1 IS $2'],
 [/^اذا (.+)$/,'IF YOU DARE $1'],
@@ -143,7 +152,7 @@ function lexExpr(src, line=1){
     }
     const two=s.slice(i,i+2), three=s.slice(i,i+3);
     if(['===','!=='].includes(three)){toks.push({t:'OP',v:three.slice(0,2),line,col:start+1});i+=3;continue}
-    if(['==','!=','<=','>=','&&','||','+=','-=','*=','/=','%=','=>','**'].includes(two)){
+    if(['==','!=','<=','>=','&&','||','??','+=','-=','*=','/=','%=','=>','**'].includes(two)){
       toks.push({t:'OP',v:two,line,col:start+1});i+=2;continue;
     }
     if('+-*/%<>=!(),[]:.;?{}'.includes(c)){
@@ -185,6 +194,7 @@ function parseExpr(src, line=1){
   }
   function ternary(){
     let c=or();
+    while(match('OP','??')) c={type:'Bin',op:'??',left:c,right:or(),line};
     if(match('OP','?')){
       const a=expr();
       expect('OP',':');
@@ -248,7 +258,7 @@ function parseExpr(src, line=1){
       if(match('OP','(')){
         const args=[];
         if(!match('OP',')')){
-          do { args.push(expr()); } while(match('OP',','));
+          do { args.push(expr()); } while(match('OP',',') && !(peek().t==='OP' && peek().v===')'));
           expect('OP',')');
         }
         node={type:'Call',callee:node,args,line};
@@ -296,7 +306,7 @@ function parseExpr(src, line=1){
     if(match('OP','[')){
       const items=[];
       if(!match('OP',']')){
-        do { items.push(expr()); } while(match('OP',','));
+        do { items.push(expr()); } while(match('OP',',') && !(peek().t==='OP' && peek().v===']'));
         expect('OP',']');
       }
       return {type:'Array',items,line};
@@ -309,7 +319,7 @@ function parseExpr(src, line=1){
           if(k.t!=='ID'&&k.t!=='STR') throw tohiError('001','مفتاح غير صالح في الكائن',k.line,k.col);
           expect('OP',':');
           pairs.push([k.v,expr()]);
-        } while(match('OP',','));
+        } while(match('OP',',') && !(peek().t==='OP' && peek().v==='}'));
         expect('OP','}');
       }
       return {type:'Object',pairs,line};
@@ -334,13 +344,37 @@ function parseSmartValue(raw, line){
 /* =====================================================================
    STAGE 2: STATEMENT PARSER -> FULL PROGRAM AST
    ===================================================================== */
+// A continuation starts only at an explicit opening delimiter or comma.
+// Keep physical line offsets for diagnostics and ignore delimiters in strings.
+function logicalRows(src){
+  const lines=src.split('\n'), rows=[]
+  const delta=part=>mapOutside(part,x=>x.replace(/[^()[\]{}]/g,'')).split(STR_RE)
+    .reduce((n,s,i)=>i%2?n:n+[...s].reduce((k,c)=>k+('([{'.includes(c)?1:-1),0),0)
+  for(let i=0;i<lines.length;i++){
+    const raw=lines[i], line=i+1
+    let trimmed=raw.trim()
+    if(!trimmed||/^(NOTE\b|#|\/\/)/.test(trimmed)) continue
+    if(/[([{,،]$/.test(trimmed)){
+      let depth=delta(trimmed)
+      if(depth>0){
+        const parts=[trimmed]
+        while(depth>0 && i+1<lines.length){
+          const t=lines[++i].trim()
+          if(!t||/^(NOTE\b|#|\/\/)/.test(t))continue
+          depth+=delta(t)
+          parts.push(t)
+        }
+        if(depth!==0)throw tohiError('001','Unbalanced delimiters · أقواس غير متوازنة',line)
+        trimmed=parts.join(' ')
+      }
+    }
+    rows.push({raw,trimmed,line,endLine:i+1})
+  }
+  return rows
+}
 function splitTopLines(src){
   const out=[];
-  const lines=src.split('\n');
-  for(let i=0;i<lines.length;i++){
-    const raw=lines[i];
-    const trimmed=raw.trim();
-    if(!trimmed||/^(NOTE\b|#|\/\/)/.test(trimmed)) continue;
+  for(const {raw,trimmed,line,endLine} of logicalRows(src)){
     // Handle THEN chaining on single line
     let src1 = mapOutside(trimmed, s=>s.replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)&15)).replace(/،/g,',').replace(/٫/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/(^|\s)لو اذا(?=\s)/g,'$1ELSE IF').replace(/(^|\s)لو لا(?=\s|$)/g,'$1ELSE').replace(/ يلا /g,' THEN '));
     if(/^(IF|اذا) /.test(src1)) src1 = mapOutside(src1, s=>s.replace(/\s+(?=(?:ELSE|OTHERWISE)\b)/g,' THEN '));
@@ -362,17 +396,23 @@ function splitTopLines(src){
         q=mapOutside(q, normalizeHumanExpr);
         const h=HUMAN_STMTS.find(r=>r[0].test(q));
         if(h) q=q.replace(h[0],h[1]);
-        expanded.push({text:q,line:i+1});
+        expanded.push({text:q,line});
       }
     }
-    out.push({items:expanded,hasThen:parts.length>1,line:i+1,indent:raw.length-raw.trimStart().length});
+    out.push({items:expanded,hasThen:parts.length>1,line,endLine,indent:raw.length-raw.trimStart().length});
   }
   return out;
 }
 
 const BLOCK_OPENERS=/^(IF YOU DARE|DO IT AGAIN|AS LONG AS|FOR EACH SOLDIER|FOR EACH CELL|MARCH|TEACH|MEMO TEACH|BLUEPRINT|SKILL|TRY YOUR LUCK|CHOOSE|EVERY|MEANWHILE|WHEN KEY|WHEN TAP|WHEN SIGNAL)\b(?!.*\) ?= )/;
 
-function parseProgram(src){
+function loadProgram(src,options){
+  return linkProgram(src,parseUnit,options)
+}
+function parseProgram(src,options){
+  return loadProgram(src,options).ast
+}
+function parseUnit(src){
   const groups=splitTopLines(src);
   const flat=[];
   let pend=null; // سطر IF المختصر ينتظر فروع ELSE
@@ -462,6 +502,11 @@ function parseProgram(src){
     if(l==='KEEP MARCHING') return {type:'Continue',line};
     if(m=l.match(/^GIVE ME BACK (.+)$/)) return {type:'Return',value:parseSmartValue(m[1],line),line};
     if(m=l.match(/^EXPLODE (.+)$/)) return {type:'Throw',value:parseSmartValue(m[1],line),line};
+    if(m=l.match(/^ASSERT (.+)$/)){
+      const a=splitArgs(m[1])
+      if(!a.length || a.length>2)throw tohiError('001','ASSERT condition, "message"',line)
+      return {type:'Assert',test:parseExpr(a[0],line),message:a[1]?parseExpr(a[1],line):{type:'Lit',val:'Assertion failed · فشل التحقق',line},line}
+    }
     if(m=l.match(/^INSPECT (.+) OTHERWISE (.+)$/))
       return {type:'If',test:{type:'Unary',op:'!',arg:parseExpr(m[1],line),line},conseq:[{type:'Throw',value:parseSmartValue(m[2],line),line}],alt:null,line};
     if(m=l.match(/^DO (?!IT AGAIN )(.+)$/)) return {type:'Expr',expr:parseExpr(m[1],line),line};
@@ -720,9 +765,10 @@ function parseProgram(src){
       throw tohiError('002','إغلاق أو فرع بلوك في غير مكانه: '+l,line);
 
     /* Direct assignment statement: x = expr, x += expr, board[i] = "X" */
-    if(/^([\w$\u0600-\u06FF]+(?:\.[\w$\u0600-\u06FF]+|\[[^=]*?\])*) *([-+*/%]?=)(?!=) *(.+)$/.test(l)){
+    if(l.includes('=') && /^[\p{L}_$]/u.test(l)){
+      // Let the expression parser balance nested, computed indices.
       const e=parseExpr(l,line);
-      return {type:'Expr',expr:e,line};
+      if(e.type==='Assign')return {type:'Expr',expr:e,line};
     }
 
     throw tohiError('001','أمر غير معروف: '+l,line);
@@ -768,6 +814,7 @@ function optimizeAST(ast){
           case '>=': v=a>=b; break;
           case '&&': v=a&&b; break;
           case '||': v=a||b; break;
+          case '??': v=a??b; break;
           default: ok=false;
         }
         if(ok){ stats.folded++; return {type:'Lit',val:v,line:node.line}; }
@@ -806,6 +853,7 @@ function optimizeAST(ast){
       else if(s.type==='AssignStmt'){ s.target=foldExpr(s.target); s.value=foldExpr(s.value); }
       else if(s.type==='Print'||s.type==='Sleep'||s.type==='Return'||s.type==='Throw') s.value=foldExpr(s.value);
       else if(s.type==='Expr') s.expr=foldExpr(s.expr);
+      else if(s.type==='Assert'){ s.test=foldExpr(s.test); s.message=foldExpr(s.message); }
       else if(s.type==='If'){
         s.test=foldExpr(s.test);
         s.conseq=foldStmts(s.conseq);
@@ -850,15 +898,44 @@ function compileBytecode(programAst){
   const functions = [];
   let fnSeq = 0;
 
-  function makeChunk(name, params=[], memo=false){
-    return { id: fnSeq++, name, params, memo, locals: [...params], code: [], consts: [], lines: [], tcoCalls: 0 };
+  // Compiler-only state. Bytecode stores compact relative capture descriptors,
+  // never the owning AST, environment objects, or host closures.
+  const parents=new Map(), pools=new Map(), loops=new Map(), negativeZero=Symbol();
+  function makeChunk(name, params=[], memo=false, parent=null){
+    const chunk={id:fnSeq++,name,params,memo,locals:[...params],captures:[],code:[],consts:[],lines:[],tcoCalls:0};
+    if(parent?.file)chunk.file=parent.file;
+    parents.set(chunk,parent);
+    pools.set(chunk,new Map());
+    loops.set(chunk,[]);
+    return chunk;
   }
 
-  function addConst(ch, v){
-    const idx = ch.consts.findIndex(x=>Object.is(x,v));
-    if(idx!==-1) return idx;
-    ch.consts.push(v);
-    return ch.consts.length-1;
+  function addConst(ch,v){
+    const pool=pools.get(ch), key=Object.is(v,-0)?negativeZero:v;
+    if(pool.has(key))return pool.get(key);
+    const slot=ch.consts.push(v)-1;
+    pool.set(key,slot);
+    return slot;
+  }
+
+  // A capture points either to a slot in the immediate parent's local frame
+  // or to a binding the parent has already captured from a more distant frame.
+  function captureSlot(ch,name){
+    const parent=parents.get(ch);
+    if(!parent || parent.id===0)return -1;
+    const local=localSlot(parent,name);
+    const kind=local===-1?1:0;
+    const index=kind?captureSlot(parent,name):local;
+    if(index===-1)return -1;
+    const found=ch.captures.findIndex(([k,i])=>k===kind&&i===index);
+    return found<0?ch.captures.push([kind,index])-1:found;
+  }
+  function binding(ch,name,write,line){
+    const s=localSlot(ch,name);
+    if(ch.id!==0 && s!==-1)return emit(ch,write?OP.STORE_L:OP.LOAD_L,s,0,line);
+    const capture=captureSlot(ch,name);
+    if(capture!==-1)return emit(ch,write?OP.STORE_CAPTURE:OP.LOAD_CAPTURE,capture,0,line);
+    return emit(ch,write?OP.STORE_G:OP.LOAD_G,addConst(ch,name),0,line);
   }
 
   function emit(ch, op, a=0, b=0, line=0){
@@ -887,12 +964,7 @@ function compileBytecode(programAst){
       case 'Lit':
         emit(ch, OP.CONST, addConst(ch,node.val), 0, line);
         break;
-      case 'Id': {
-        const s=localSlot(ch,node.name);
-        if(!isGlobal(ch)&&s!==-1) emit(ch, OP.LOAD_L, s, 0, line);
-        else emit(ch, OP.LOAD_G, addConst(ch,node.name), 0, line);
-        break;
-      }
+      case 'Id': binding(ch,node.name,false,line); break;
       case 'Unary':
         compileExpr(ch, node.arg);
         emit(ch, node.op==='-'?OP.NEG:OP.NOT, 0, 0, line);
@@ -906,9 +978,9 @@ function compileBytecode(programAst){
           ch.code[j][1]=ch.code.length;
           break;
         }
-        if(node.op==='||'){
+        if(node.op==='||'||node.op==='??'){
           compileExpr(ch, node.left);
-          const j=emit(ch, OP.JMP_T, 0, 0, line);
+          const j=emit(ch, node.op==='??'?OP.JMP_PRESENT:OP.JMP_T, 0, 0, line);
           emit(ch, OP.POP, 0, 0, line);
           compileExpr(ch, node.right);
           ch.code[j][1]=ch.code.length;
@@ -922,12 +994,10 @@ function compileBytecode(programAst){
       }
       case 'Cond': {
         compileExpr(ch, node.test);
-        const jf=emit(ch, OP.JMP_F, 0, 0, line);
-        emit(ch, OP.POP, 0, 0, line);
+        const jf=emit(ch, OP.POP_JMP_F, 0, 0, line);
         compileExpr(ch, node.conseq, isTail);
         const je=emit(ch, OP.JMP, 0, 0, line);
         ch.code[jf][1]=ch.code.length;
-        emit(ch, OP.POP, 0, 0, line);
         compileExpr(ch, node.alt, isTail);
         ch.code[je][1]=ch.code.length;
         break;
@@ -953,7 +1023,7 @@ function compileBytecode(programAst){
         emit(ch, OP.GET_PROP, addConst(ch,node.prop), 0, line);
         break;
       case 'Lambda': {
-        const lch=makeChunk('<lambda>', node.params, false);
+        const lch=makeChunk('<lambda>', node.params, false,ch);
         compileExpr(lch, node.body, true);
         emit(lch, OP.RET, 0, 0, line);
         peephole(lch, stats);
@@ -985,23 +1055,23 @@ function compileBytecode(programAst){
   function compileStoreExpr(ch, target, op, valNode, keepOnStack, line){
     const binOp = op==='='?null:{'+=':OP.ADD,'-=':OP.SUB,'*=':OP.MUL,'/=':OP.DIV,'%=':OP.MOD}[op];
     if(target.type==='Id'){
-      const s=localSlot(ch,target.name);
       if(binOp){
-        if(!isGlobal(ch)&&s!==-1) emit(ch, OP.LOAD_L, s, 0, line);
-        else emit(ch, OP.LOAD_G, addConst(ch,target.name), 0, line);
+        binding(ch,target.name,false,line);
         compileExpr(ch, valNode);
         emit(ch, binOp, 0, 0, line);
       } else {
         compileExpr(ch, valNode);
       }
       if(keepOnStack) emit(ch, OP.DUP, 0, 0, line);
-      if(!isGlobal(ch)&&s!==-1) emit(ch, OP.STORE_L, s, 0, line);
-      else emit(ch, OP.STORE_G, addConst(ch,target.name), 0, line);
+      binding(ch,target.name,true,line);
     } else if(target.type==='Index'){
       compileExpr(ch, target.obj);
       compileExpr(ch, target.idx);
       if(binOp){
-        compileExpr(ch, target);
+        // Preserve the evaluated lvalue. Both the index and the base may
+        // have side effects, so an update must evaluate them only once.
+        emit(ch, OP.DUP2, 0, 0, line);
+        emit(ch, OP.GET_IDX, 0, 0, line);
         compileExpr(ch, valNode);
         emit(ch, binOp, 0, 0, line);
       } else compileExpr(ch, valNode);
@@ -1009,16 +1079,17 @@ function compileBytecode(programAst){
     } else if(target.type==='Prop'){
       compileExpr(ch, target.obj);
       if(binOp){
-        compileExpr(ch, target);
+        emit(ch, OP.DUP, 0, 0, line);
+        emit(ch, OP.GET_PROP, addConst(ch,target.prop), 0, line);
         compileExpr(ch, valNode);
         emit(ch, binOp, 0, 0, line);
       } else compileExpr(ch, valNode);
       emit(ch, OP.SET_PROP, addConst(ch,target.prop), keepOnStack?1:0, line);
-    }
+    } else throw tohiError('001','Invalid assignment target · الطرف الأيسر لا يقبل الإسناد',line);
   }
 
-  const loopStack=[];
   function compileStmt(ch, s){
+    const loopStack=loops.get(ch);
     const line=s.line||0;
     switch(s.type){
       case 'Var': {
@@ -1063,25 +1134,32 @@ function compileBytecode(programAst){
         }
         emit(ch, OP.RET, 0, 0, line);
         break;
+      case 'Assert': {
+        compileExpr(ch,s.test);
+        const ok=emit(ch,OP.JMP_T,0,0,line);
+        emit(ch,OP.POP,0,0,line);
+        compileExpr(ch,s.message);
+        emit(ch,OP.THROW,0,0,line);
+        ch.code[ok][1]=ch.code.length;
+        emit(ch,OP.POP,0,0,line);
+        break;
+      }
       case 'Throw':
         compileExpr(ch, s.value);
         emit(ch, OP.THROW, 0, 0, line);
         break;
       case 'If': {
+        // Unlike short-circuit expressions a branch consumes its condition
+        // on both paths. A second POP would eat the caller's operands.
         compileExpr(ch, s.test);
-        const jf=emit(ch, OP.JMP_F, 0, 0, line);
-        emit(ch, OP.POP, 0, 0, line);
+        const jf=emit(ch, OP.POP_JMP_F, 0, 0, line);
         for(const st of s.conseq) compileStmt(ch, st);
         if(s.alt){
           const je=emit(ch, OP.JMP, 0, 0, line);
           ch.code[jf][1]=ch.code.length;
-          emit(ch, OP.POP, 0, 0, line);
           for(const st of s.alt) compileStmt(ch, st);
           ch.code[je][1]=ch.code.length;
-        } else {
-          ch.code[jf][1]=ch.code.length;
-          emit(ch, OP.POP, 0, 0, line);
-        }
+        } else ch.code[jf][1]=ch.code.length;
         break;
       }
       case 'Choose': {
@@ -1121,14 +1199,12 @@ function compileBytecode(programAst){
         const ctx={breaks:[],continues:[]};
         loopStack.push(ctx);
         compileExpr(ch, s.test);
-        const jf=emit(ch, OP.JMP_F, 0, 0, line);
-        emit(ch, OP.POP, 0, 0, line);
+        const jf=emit(ch, OP.POP_JMP_F, 0, 0, line);
         for(const st of s.body) compileStmt(ch, st);
         const contPos=ch.code.length;
         for(const c of ctx.continues) ch.code[c][1]=start;
         emit(ch, OP.JMP, start, 0, line);
         ch.code[jf][1]=ch.code.length;
-        emit(ch, OP.POP, 0, 0, line);
         for(const b of ctx.breaks) ch.code[b][1]=ch.code.length;
         loopStack.pop();
         break;
@@ -1147,15 +1223,13 @@ function compileBytecode(programAst){
         const ctx={breaks:[],continues:[]};
         loopStack.push(ctx);
         iLoad(); nLoad(); emit(ch, OP.LT, 0, 0, line);
-        const jf=emit(ch, OP.JMP_F, 0, 0, line);
-        emit(ch, OP.POP, 0, 0, line);
+        const jf=emit(ch, OP.POP_JMP_F, 0, 0, line);
         for(const st of s.body) compileStmt(ch, st);
         const cont=ch.code.length;
         for(const c of ctx.continues) ch.code[c][1]=cont;
         iLoad(); emit(ch, OP.CONST, addConst(ch,1), 0, line); emit(ch, OP.ADD, 0, 0, line); iStore();
         emit(ch, OP.JMP, start, 0, line);
         ch.code[jf][1]=ch.code.length;
-        emit(ch, OP.POP, 0, 0, line);
         for(const b of ctx.breaks) ch.code[b][1]=ch.code.length;
         loopStack.pop();
         break;
@@ -1169,37 +1243,32 @@ function compileBytecode(programAst){
         if(s.step) compileExpr(ch, s.step);
         else {
           load(s.name); load(endName); emit(ch, OP.LTE, 0, 0, line);
-          const j1=emit(ch, OP.JMP_F, 0, 0, line);
-          emit(ch, OP.POP, 0, 0, line);
+          const j1=emit(ch, OP.POP_JMP_F, 0, 0, line);
           emit(ch, OP.CONST, addConst(ch,1), 0, line);
           const j2=emit(ch, OP.JMP, 0, 0, line);
           ch.code[j1][1]=ch.code.length;
-          emit(ch, OP.POP, 0, 0, line);
           emit(ch, OP.CONST, addConst(ch,-1), 0, line);
           ch.code[j2][1]=ch.code.length;
         }
+        if(s.step)emit(ch,OP.CHECK_STEP,0,0,line);
         store(stepName);
         const start=ch.code.length;
         const ctx={breaks:[],continues:[]};
         loopStack.push(ctx);
         load(stepName); emit(ch, OP.CONST, addConst(ch,0), 0, line); emit(ch, OP.GT, 0, 0, line);
-        const jneg=emit(ch, OP.JMP_F, 0, 0, line);
-        emit(ch, OP.POP, 0, 0, line);
+        const jneg=emit(ch, OP.POP_JMP_F, 0, 0, line);
         load(s.name); load(endName); emit(ch, OP.LTE, 0, 0, line);
         const jcmpDone=emit(ch, OP.JMP, 0, 0, line);
         ch.code[jneg][1]=ch.code.length;
-        emit(ch, OP.POP, 0, 0, line);
         load(s.name); load(endName); emit(ch, OP.GTE, 0, 0, line);
         ch.code[jcmpDone][1]=ch.code.length;
-        const jf=emit(ch, OP.JMP_F, 0, 0, line);
-        emit(ch, OP.POP, 0, 0, line);
+        const jf=emit(ch, OP.POP_JMP_F, 0, 0, line);
         for(const st of s.body) compileStmt(ch, st);
         const cont=ch.code.length;
         for(const c of ctx.continues) ch.code[c][1]=cont;
         load(s.name); load(stepName); emit(ch, OP.ADD, 0, 0, line); store(s.name);
         emit(ch, OP.JMP, start, 0, line);
         ch.code[jf][1]=ch.code.length;
-        emit(ch, OP.POP, 0, 0, line);
         for(const b of ctx.breaks) ch.code[b][1]=ch.code.length;
         loopStack.pop();
         break;
@@ -1214,8 +1283,7 @@ function compileBytecode(programAst){
         const ctx={breaks:[],continues:[]};
         loopStack.push(ctx);
         load(iName); load(arrName); emit(ch, OP.GET_PROP, addConst(ch,'length'), 0, line); emit(ch, OP.LT, 0, 0, line);
-        const jf=emit(ch, OP.JMP_F, 0, 0, line);
-        emit(ch, OP.POP, 0, 0, line);
+        const jf=emit(ch, OP.POP_JMP_F, 0, 0, line);
         load(arrName); load(iName); emit(ch, OP.GET_IDX, 0, 0, line); store(s.name);
         for(const st of s.body) compileStmt(ch, st);
         const cont=ch.code.length;
@@ -1223,7 +1291,6 @@ function compileBytecode(programAst){
         load(iName); emit(ch, OP.CONST, addConst(ch,1), 0, line); emit(ch, OP.ADD, 0, 0, line); store(iName);
         emit(ch, OP.JMP, start, 0, line);
         ch.code[jf][1]=ch.code.length;
-        emit(ch, OP.POP, 0, 0, line);
         for(const b of ctx.breaks) ch.code[b][1]=ch.code.length;
         loopStack.pop();
         break;
@@ -1274,8 +1341,11 @@ function compileBytecode(programAst){
         break;
       }
       case 'FnDecl': {
-        const fch=makeChunk(s.name, s.params, s.memo);
-        for(const st of s.body) compileStmt(fch, st);
+        if(!isGlobal(ch))allocLocal(ch,s.name);
+        const fch=makeChunk(s.name, s.params, s.memo,ch);
+        if(s.file) fch.file=s.file;
+        try{for(const st of s.body) compileStmt(fch, st)}
+        catch(e){if(s.file){e.file=s.file;e.importLine=s.importLine}throw e}
         emit(fch, OP.CONST, addConst(fch, null), 0, line);
         emit(fch, OP.RET, 0, 0, line);
         peephole(fch, stats);
@@ -1286,7 +1356,7 @@ function compileBytecode(programAst){
         break;
       }
       case 'Blueprint': {
-        const bch=makeChunk(s.name, s.fields, false);
+        const bch=makeChunk(s.name, s.fields, false,ch);
         const meSlot=allocLocal(bch,'ME');
         for(const f of s.fields){
           emit(bch, OP.CONST, addConst(bch,f), 0, line);
@@ -1295,7 +1365,7 @@ function compileBytecode(programAst){
         emit(bch, OP.MAKE_OBJ, s.fields.length, 0, line);
         emit(bch, OP.STORE_L, meSlot, 0, line);
         for(const m of s.methods){
-          const mch=makeChunk(s.name+'.'+m.name, m.params, false);
+          const mch=makeChunk(s.name+'.'+m.name, m.params, false,bch);
           allocLocal(mch,'ME');
           for(const st of m.body) compileStmt(mch, st);
           emit(mch, OP.CONST, addConst(mch,null), 0, m.line);
@@ -1333,7 +1403,7 @@ function compileBytecode(programAst){
       }
       case 'Event': {
         const params = s.kind==='tap' ? s.arg : s.param ? [s.param] : [];
-        const ech=makeChunk('<'+s.kind+'>', params, false);
+        const ech=makeChunk('<'+s.kind+'>', params, false,ch);
         for(const st of s.body) compileStmt(ech, st);
         emit(ech, OP.CONST, addConst(ech,null), 0, line);
         emit(ech, OP.RET, 0, 0, line);
@@ -1406,7 +1476,7 @@ function peephole(ch, stats){
   }
   remap[c.length]=out.length;
   for(const ins of out){
-    if(ins[0]===OP.JMP||ins[0]===OP.JMP_F||ins[0]===OP.JMP_T||ins[0]===OP.TRY_BEGIN){
+    if(ins[0]===OP.JMP||ins[0]===OP.JMP_F||ins[0]===OP.JMP_T||ins[0]===OP.JMP_PRESENT||ins[0]===OP.POP_JMP_F||ins[0]===OP.TRY_BEGIN){
       if(ins[1]>=0&&ins[1]<=c.length) ins[1]=remap[ins[1]];
     }
   }
@@ -1435,4 +1505,4 @@ function disassemble(bundle){
   return lines.join('\n');
 }
 
-module.exports = { OP, OP_NAME, lexExpr, parseExpr, parseProgram, optimizeAST, compileBytecode, disassemble, arabic, splitTopLines, BLOCK_OPENERS }
+module.exports = { OP, OP_NAME, lexExpr, parseExpr, parseProgram, loadProgram, libraries, bundleSource, optimizeAST, compileBytecode, disassemble, arabic, splitTopLines, BLOCK_OPENERS }

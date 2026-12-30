@@ -28,14 +28,74 @@ entry('EVERY FRAME','Frame callback, web only · لكل إطار في الويب
 entry('SUM|AVG|LENGTH|COUNT|FIRST|LAST','Numeric list operation · دالة قائمة','SUM(values)')
 entry('RAD|DEG|SIN|COS|ABS|SQRT|MIN|MAX|DIST|LERP|CLAMP|MAP|WRAP','Math function · دالة رياضية','')
 entry('TIME|DT|WIDTH|HEIGHT|MOUSE','Web environment value · قيمة من بيئة الويب','')
+entry('USE|استخدم|استعمل|جيب','Import a bundled library or a relative .tohi file · استيراد مكتبة','USE "geometry"')
+entry('ASSERT|تحقق|تأكد|تاكد','Require a condition, with an optional message · تحقق من شرط','ASSERT amount >= 0, "Negative amount"')
+entry('دع','Declare a variable · تعريف متغير','دع س = ٤')
+entry('ثابت','Declare a constant · تعريف ثابت','ثابت حد = ١٠')
+entry('إذا','Conditional · شرط','إذا س > ٠')
+entry('وإلا|وإلا إذا','Alternative branch · فرع بديل','وإلا')
+entry('دالة','Define a function · تعريف دالة','دالة ضعف(س) = س × ٢')
+entry('أرجع|ارجع','Return a value · إرجاع قيمة','أرجع س')
+entry('DRAW ARC','Clockwise arc in radians · قوس بالراديان','DRAW ARC 100, 100, 50, 0, PI, "gold", 4')
+entry('DASH','Stroke dash pattern · نمط تقطيع الخط','DASH 4, 2')
+entry('CLIP PATH','Limit drawing to a path · حصر الرسم داخل مسار','CLIP PATH "M0 0H100V100Z"')
+entry('TRY YOUR LUCK|IF IT EXPLODES|NO MATTER WHAT','Exception handling · معالجة الأخطاء','TRY YOUR LUCK')
+entry('BLUEPRINT|SKILL','Object blueprint or method · صنف أو دالة','BLUEPRINT Point(x,y)')
+entry('ASK','Read input · قراءة إدخال','ASK name "Name?"')
+entry('SLEEP','Wait in seconds · انتظار بالثواني','SLEEP 0.5')
+entry('RETREAT|KEEP MARCHING','Exit or continue a loop · إنهاء دورة أو تخطيها','RETREAT')
+entry('WHEN TAP|WHEN KEY|WHEN SIGNAL','Web event · حدث في الويب','WHEN TAP x, y')
+entry('PUSH STYLE|POP STYLE','Save or restore drawing state · حفظ حالة الرسم واستعادتها','PUSH STYLE')
+entry('DRAW LINE','Draw a segment · رسم خط','DRAW LINE 10, 10, 70, 90, "gold", 3')
+entry('DRAW BOX','Rectangle from the top left · رسم مستطيل','DRAW BOX 10, 10, 60, 40, "gold"')
+entry('DRAW ROUND BOX','Rectangle with rounded corners · مستطيل ناعم','DRAW ROUND BOX 20, 20, 110, 60, 14, "gold"')
+entry('DRAW ELLIPSE','Ellipse with radii · بيضاوي','DRAW ELLIPSE 80, 90, 40, 18, "gold"')
+entry('DRAW POLYGON','Regular polygon · مضلع منتظم','DRAW POLYGON 80, 90, 40, 6, "gold"')
+entry('DRAW RING','Draw a ring · حلقة','DRAW RING 90, 100, 45, 5, "gold"')
+entry('PI|TAU','Circle constant · ثابت دائري','TAU / 4')
+const signatures = {
+ ABS:'x',ROUND:'x',FLOOR:'x',CEIL:'x',SIGN:'x',MIN:'a, b',MAX:'a, b',SQRT:'x',POW:'base, exponent',
+ TRUNC:'x',ASIN:'x',ACOS:'x',ATAN:'x',LOG:'x',LOG2:'x',LOG10:'x',HYPOT:'x, y',
+ SIN:'radians',COS:'radians',TAN:'radians',ATAN2:'y, x',RAD:'degrees',DEG:'radians',DIST:'x1, y1, x2, y2',
+ LERP:'from, to, t',SMOOTH:'low, high, value',CLAMP:'value, low, high',WRAP:'value, period',
+ MAP:'value, inMin, inMax, outMin, outMax',RANDOM:'low, high',EASE_IN:'t',EASE_OUT:'t',EASE_IO:'t',
+ LENGTH:'items',COUNT:'items',SUM:'items',AVG:'items',FIRST:'items',LAST:'items',SORT:'items',
+ REVERSE:'items',JOIN:'items, separator',HAS:'items, value',UNIQUE:'items',MEDIAN:'items',RANGE:'from, to',
+ TRANSFORM:'items, fn',FILTER:'items, predicate',FOLD:'items, initial, fn',SOME:'items, predicate',
+ ALL:'items, predicate',ZIP:'a, b',CHUNK:'items, size',GRAPHEMES:'text',GLENGTH:'text',
+ GSLICE:'text, start, end',NORMALIZE:'text, form',DIGITS:'text',NUM:'value',TEXT:'value',TRIM:'text',
+ SPLIT:'text, separator',REPLACE:'text, old, replacement',SUBSTR:'text, start, end',CONTAINS:'text, part',
+ MIX:'color1, color2, amount',HSL:'h, s, l',RGBA:'r, g, b, a',JSON_STR:'value',JSON_PARSE:'text'
+}
+const notes={
+ ATAN:'Inverse tangent in radians · معكوس الظل بالراديان',ASIN:'Inverse sine in radians · معكوس الجيب بالراديان',
+ ACOS:'Inverse cosine in radians · معكوس جيب التمام بالراديان',TRUNC:'Drop the fractional part · حذف الكسر باتجاه الصفر',
+ HYPOT:'Length of a 2D vector · طول متجه ثنائي الأبعاد',LOG:'Natural logarithm · اللوغاريتم الطبيعي',
+ LOG2:'Base-2 logarithm · اللوغاريتم الثنائي',LOG10:'Base-10 logarithm · اللوغاريتم العشري',
+ GLENGTH:'Count grapheme clusters · عدد الحروف المرئية',
+ GRAPHEMES:'Split into graphemes · تقسيم إلى حروف مرئية',
+ GSLICE:'Slice by grapheme index · قص حسب الحروف المرئية',
+ DIGITS:'Convert Arabic digits to ASCII · تحويل الأرقام العربية',
+ NORMALIZE:'Normalize Unicode, default NFC · توحيد ترميز النص',
+ TRANSFORM:'Map a synchronous callback over a list · تحويل عناصر قائمة',
+ FILTER:'Keep matching items · تصفية العناصر',FOLD:'Reduce from an initial value · تجميع القيم',
+ SOME:'Test any item · تحقق من عنصر واحد على الأقل',ALL:'Test all items · تحقق من كل العناصر',
+ CHUNK:'Split into groups · تقسيم إلى مجموعات',ZIP:'Pair corresponding values · جمع العناصر المتقابلة',
+ ROUND:'Round to nearest, ties toward positive infinity · تقريب لأقرب عدد صحيح'
+}
+for(const [label,parameters] of Object.entries(signatures)){
+  const signature=label+'('+parameters+')'
+  docs.set(label,{label,detail:notes[label]||docs.get(label)?.detail||'Built-in function · دالة مضمّنة',
+    example:signature,params:parameters.split(', '),kind:3})
+}
 for(const [alias,label] of Object.entries(arabic)) {
   if(!docs.has(label))entry(label,label+' · '+alias,'')
   if(!docs.has(alias))docs.set(alias,{...docs.get(label),label:alias})
 }
 function symbols(text){
   const result = new Map(docs)
-  for(const m of text.matchAll(/^\s*(?:LET|REMEMBER|TEACH|MEMO TEACH|SQUAD|SWEAR|خلي|سوي)\s+([\p{L}_][\p{L}\p{N}_]*)/gmu))
+  for(const m of text.matchAll(/^\s*(?:LET|REMEMBER|TEACH|MEMO TEACH|SQUAD|SWEAR|خلي|سوي|دالة|دع|ثابت)\s+([\p{L}_][\p{L}\p{N}_]*)/gmu))
     result.set(m[1],{label:m[1],detail:'Local symbol · اسم في الملف',example:m[0].trim()})
   return result
 }
-module.exports={docs,symbols}
+module.exports = {docs,symbols,signatures}

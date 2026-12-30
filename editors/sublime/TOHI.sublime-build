@@ -1,0 +1,15 @@
+{
+  "selector": "source.tohi",
+  "working_dir": "$file_path",
+  "cmd": ["tohi", "check", "$file"],
+  "file_regex": "^(.+?):([0-9]+): (.+)$",
+  "variants": [
+    {"name": "Check native compatibility", "cmd": ["tohi", "check", "--native", "$file"]},
+    {"name": "Run in VM", "cmd": ["tohi", "run", "$file"]},
+    {"name": "Tests", "cmd": ["tohi", "test", "$file_path"]},
+    {"name": "Web export", "cmd": ["tohi", "web", "$file"]},
+    {"name": "Build Linux x86-64", "cmd": ["tohi", "build", "$file"]},
+    {"name": "Bundle libraries", "cmd": ["tohi", "bundle", "$file"]},
+    {"name": "Show bytecode", "cmd": ["tohi", "asm", "$file"]}
+  ]
+}
