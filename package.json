@@ -32,6 +32,7 @@
     "cli",
     "compiler",
     "vm",
+    "native/system.cjs",
     "native/emit.js",
     "native/runtime.json",
     "native/cli.cjs",

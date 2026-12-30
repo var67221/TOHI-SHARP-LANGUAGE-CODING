@@ -15,7 +15,11 @@ Usage: tohi <command> file.tohi
   fmt [--check]    Indent safely in place, or check formatting
   asm              Print disassembled bytecode
   web   [-o file]  Export a standalone web program (.html)
-  build [-o file]  Export a Linux x86-64 ELF (.run)
+  build file.tohi [-t target] [-o file] [--id org.example.app] [--json]
+    linux (default), exe (Windows console), vm, html, source, asm, s,
+    wasm, kernel, pwa, android, apk (debug), ios, ipa (signed on Mac)
+  build --fast --json file.tohi   Compile-only check for agents
+  agent "request"  Print a compiler-checked draft. Never runs it.\n  ask "question"    TOHI Intelligence via Cloudflare or a custom provider
   bundle [-o file] Inline libraries in a portable .tohi program
   libraries [name] List bundled modules or print their TOHI# source
   init [directory] Create a sample project and tests
@@ -33,6 +37,15 @@ function web(bundle) {
     read('../compiler/bytecode.cjs')+'\n'+read('../vm/index.cjs'))
 }
 
+function checkTerminal(bundle,vm=createTohiVM(bundle,{})){
+  const webCalls=new Set()
+  for(const f of bundle.functions) for(const [op,a] of f.code){
+    const name=f.consts[a]
+    if(op===require('../compiler/bytecode.cjs').OP.LOAD_G && typeof name==='string' &&
+      /^__[A-Z]/.test(name) && !(name in vm.globals))webCalls.add(name)
+  }
+  if(webCalls.size)throw Error('This program uses web features ('+[...webCalls].join(', ')+'). Use tohi web.')
+}
 async function run(bundle) {
   const started=performance.now()
   let input
@@ -46,13 +59,7 @@ async function run(bundle) {
       return (await input.next()).value??''
     }
   })
-  const webCalls=new Set()
-  for(const f of bundle.functions) for(const [op,a] of f.code){
-    const name=f.consts[a]
-    if(op===require('../compiler/bytecode.cjs').OP.LOAD_G && typeof name==='string' &&
-      /^__[A-Z]/.test(name) && !(name in vm.globals))webCalls.add(name)
-  }
-  if(webCalls.size)throw Error('This program uses web features ('+[...webCalls].join(', ')+'). Use tohi web.')
+  checkTerminal(bundle,vm)
   try{await vm.run()}finally{await input?.return?.()}
 }
 
@@ -60,6 +67,8 @@ async function main(args) {
   const [action,...rest]=args
   if(!action||['help','--help','-h'].includes(action))return console.log(help)
   if(['version','--version','-v'].includes(action))return console.log('TOHI# '+version)
+  if(['build','biuld'].includes(action.toLowerCase()))return require('./build.cjs').build(rest)
+  if(action==='ask'||action==='agent')return require('./intelligence.cjs').ask(rest,action==='agent')
   if(action==='skills')return require('../ai/install.cjs').skills(rest)
   if(action==='mcp')return require('../ai/server.cjs').serve()
   if(action==='libraries'){
@@ -116,11 +125,10 @@ async function main(args) {
     }
     return
   }
-  if(action==='build'||action==='web'||action==='bundle'){
-    const elf=action==='build'
-    const dest=output||path.join(path.dirname(file),path.parse(file).name+(elf?'.run':action==='bundle'?'.bundle.tohi':'.html'))
-    const data=elf?native(text,options).out:action==='bundle'?bundleSource(loadProgram(text,options).units):web(compile(text,options))
-    fs.writeFileSync(dest,data,{flag:'wx',mode:elf?0o755:0o644})
+  if(action==='web'||action==='bundle'){
+    const dest=output||path.join(path.dirname(file),path.parse(file).name+(action==='bundle'?'.bundle.tohi':'.html'))
+    const data=action==='bundle'?bundleSource(loadProgram(text,options).units):web(compile(text,options))
+    fs.writeFileSync(dest,data,{flag:'wx',mode:0o644})
     return console.log(dest)
   }
   const bundle=compile(text,options)
@@ -128,8 +136,8 @@ async function main(args) {
   if(action==='asm')return console.log(disassemble(bundle))
   await run(bundle)
 }
+module.exports={main,web,run,checkTerminal}
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{
-  console.error((e.file||process.argv.slice(3).find(arg=>!arg.startsWith('--'))||'tohi')+':'+(e.line||1)+': '+e.message)
+  console.error((e.file||(['ask','agent'].includes(process.argv[2])?'TOHI Intelligence':process.argv.slice(3).find(arg=>!arg.startsWith('--')))||'tohi')+':'+(e.line||1)+': '+e.message)
   process.exitCode=1
 })
-module.exports={main,web}

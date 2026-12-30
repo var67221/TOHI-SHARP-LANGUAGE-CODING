@@ -12,6 +12,8 @@ function tool(name,description,inputSchema=program){
   return {name,description,inputSchema,annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}}
 }
 const tools=[
+  tool('tohi_build_check','Compile in memory for vm, linux, exe (console compatibility), wasm, s or kernel. Never run, sign or write files.',
+    {...program,required:['source','target'],properties:{...program.properties,target:{type:'string',enum:['vm','linux','exe','wasm','s','kernel']}}}),
   tool('tohi_check','Compile a TOHI# program to bytecode. Returns diagnostics or compiler statistics. Never runs the program.'),
   tool('tohi_format','Format TOHI# in memory after checking AST equivalence. Returns text, never writes files.'),
   tool('tohi_native_check','Try the real TOHI# Linux x86-64 emitter. Returns size and text/SVG output kind, never the binary.'),
@@ -33,6 +35,11 @@ function runTool(name,args){
     results.sort((a,b)=>Number(b.label.toLowerCase()===q)-Number(a.label.toLowerCase()===q))
     return {matches:results.slice(0,24),total:results.length}
   }
+  const target=args.target
+  if(name==='tohi_build_check'){
+    if(!['vm','linux','exe','wasm','s','kernel'].includes(target))throw Error('Invalid build target')
+    args={...args};delete args.target
+  }
   if(!tools.some(t=>t.name===name))throw Error('Unknown tool')
   if(Object.keys(args).some(k=>!['source','files'].includes(k))||typeof args.source!=='string'||args.source.length>65536)
     throw Error('Expected source text (limit 65536 characters) and optional files')
@@ -50,6 +57,7 @@ function runTool(name,args){
   const options={read:id=>sources.get(id)}
   const src=args.source
   try{
+    if(name==='tohi_build_check')return {ok:true,target,...require('../cli/build.cjs').validate(src,options,target)}
     if(name==='tohi_format')return {source:format(src,options)}
     if(name==='tohi_native_check'){
       const result=native(src,options)

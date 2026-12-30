@@ -1,0 +1,83 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os')
+const {spawnSync}=require('node:child_process')
+const {make}=require('../cli/build.cjs')
+const {system}=require('../native/system.cjs')
+const {runTool}=require('../ai/tools.cjs')
+const {assist}=require('../cli/intelligence.cjs')
+const src=fs.readFileSync('examples/systems/core.tohi','utf8')
+const tmp=()=>fs.mkdtempSync(path.join(os.tmpdir(),'xs-check-'))
+test('Fast agent mode is read-only, detects target mismatches and accepts stdin',()=>{
+ const cwd=tmp()
+ try{
+  const run=(input,...args)=>spawnSync(process.execPath,[path.resolve('cli/tohi.cjs'),'biuld','-','--fast','--json',...args],{input,cwd,encoding:'utf8'})
+  const r=run('ASSERT false')
+  assert.equal(r.status,0);assert.equal(JSON.parse(r.stdout).ok,true)
+  const bad=run('CANVAS 200,200','--target','exe')
+  assert.equal(bad.status,1);assert.equal(JSON.parse(bad.stdout).ok,false)
+  assert.deepEqual(fs.readdirSync(cwd),[])
+  assert.equal(runTool('tohi_build_check',{target:'wasm',source:src}).ok,true)
+  assert.equal(runTool('tohi_build_check',{target:'kernel',source:'SAY 1'}).ok,false)
+ }finally{fs.rmSync(cwd,{recursive:true,force:true})}
+})
+test('WebAssembly computes i32 results and rejects unsupported constructs',()=>{
+ const module=new WebAssembly.Module(system(src+'\nTEACH minus(n) = n - 3\nTEACH max() = 2147483647\n',{},'wasm'))
+ const f=new WebAssembly.Instance(module).exports
+ assert.equal(f.kernel(),84);assert.equal(f.twice(21),42);assert.equal(f.minus(1),-2)
+ assert.equal(f.twice(f.max()),-2)
+ assert.throws(()=>system('TEACH main(n) = n / 2',{},'wasm'))
+ assert.throws(()=>system('TEACH kernel() = kernel()',{},'kernel'))
+ assert.throws(()=>system('TEACH kernel() = f(1)',{},'kernel'))
+ assert.throws(()=>system('TEACH foo(x) = x\nSAY 2',{},'s'))
+})
+test('Multiboot header checksum and System V external calls',()=>{
+ const elf=system(src,{},'kernel')
+ assert.equal(elf.readUInt32LE(128),0x1badb002)
+ assert.equal((elf.readUInt32LE(128)+elf.readUInt32LE(132)+elf.readUInt32LE(136))>>>0,0)
+ if(process.platform!=='linux'||process.arch!=='x64')return
+ const dir=tmp()
+ try{
+  const text=fs.readFileSync('examples/systems/bridge.tohi','utf8')
+  fs.writeFileSync(path.join(dir,'test.s'),system(text,{},'s'))
+  fs.writeFileSync(path.join(dir,'main.c'),'extern int compute(int);int main(){return compute(7)!=22;}')
+  const cc=spawnSync('gcc',['main.c','test.s',path.resolve('examples/systems/increment.S'),'-o','demo'],{cwd:dir})
+  assert.equal(cc.status,0,String(cc.stderr))
+  assert.equal(spawnSync(path.join(dir,'demo')).status,0)
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+})
+test('Export HTML, mobile sources and PWA with no clobber',()=>{
+ const dir=tmp()
+ try{
+  for(const [target,item] of [['html',''],['ios','App/index.html'],['android','src/main/assets/index.html'],['pwa','index.html']]){
+   const dest=path.join(dir,target)
+   const a={src:'گول ٤٢',file:'demo.tohi',dest,target}
+   make(a)
+   const html=fs.readFileSync(path.join(dest,item),'utf8')
+   assert.ok(html.includes('__BYTECODE'))
+   if(['ios','android'].includes(target))assert.ok(html.includes('Content-Security-Policy'))
+   assert.throws(()=>make(a),/exists/)
+  }
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+})
+test('Only a selected custom provider sees its key. No redirects.',async t=>{
+ const requests=[]
+ const server=require('node:http').createServer((req,res)=>{
+  let body='';req.on('data',c=>body+=c)
+  req.on('end',()=>{
+   requests.push({key:req.headers.authorization,body})
+   if(req.url==='/redirect')res.writeHead(302,{location:'/no'})
+   res.end(JSON.stringify({choices:[{message:{content:'SAY 42'}}]}))
+  })
+ })
+ await new Promise(r=>server.listen(0,'127.0.0.1',r))
+ t.after(()=>server.close())
+ const endpoint='http://127.0.0.1:'+server.address().port
+ const args={endpoint,prompt:'Show one example',model:'test',key:'test-only'}
+ assert.equal(await assist(args),'SAY 42')
+ assert.equal(requests[0].key,'Bearer test-only')
+ assert.ok(!requests[0].body.includes('test-only'))
+ await assert.rejects(assist({...args,endpoint:endpoint+'/redirect'}))
+ await assert.rejects(assist({...args,endpoint:'http://example.org/chat'}))
+ assert.equal(requests.length,2)
+})

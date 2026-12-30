@@ -1,0 +1,58 @@
+name: TOHI XS CODE Windows
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: |
+          npm ci --prefix design
+          npm ci --prefix desktop
+          npm install --prefix "$RUNNER_TEMP/sdk" --force --ignore-scripts node-linux-x64@26.15.1 node-win-x64@26.15.1
+          sdk="$RUNNER_TEMP/sdk/node_modules"
+          "$sdk/node-linux-x64/bin/node" scripts/sea.cjs dist/tohi.exe "$sdk/node-win-x64/bin/node.exe"
+          npm run build --prefix desktop
+          curl -fsSL --retry 3 https://github.com/electron/electron/releases/download/v45.8.3/electron-v45.8.3-win32-x64.zip -o electron.zip
+          echo 'ecd177071a451c969516cc945187ea1c9dcd5c95804c852081e8d36a994c7600  electron.zip' | sha256sum -c
+          unzip -q electron.zip -d win
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/nodejs/node/v26.15.1/LICENSE -o NODE-LICENSE
+          node desktop/package-win.cjs win NODE-LICENSE
+          python3 desktop/manifest.py
+          sudo apt-get update -qq
+          sudo apt-get install -y nsis
+          makensis -V2 desktop/setup.nsi
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Windows-x64
+          path: dist/TOHI-XS-CODE-Setup-x64.exe
+          compression-level: 0
+  smoke:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: Windows-x64
+      - shell: pwsh
+        run: |
+          $setup = Start-Process .\TOHI-XS-CODE-Setup-x64.exe -ArgumentList '/S' -Wait -PassThru
+          if ($setup.ExitCode) { throw 'Install failed' }
+          $root = "$env:LOCALAPPDATA\Programs\TOHI XS CODE"
+          $cli = "$root\tohi.exe"
+          & $cli version
+          $check = 'SAY 42' | & $cli build - --fast --json | ConvertFrom-Json
+          if (!$check.ok) { throw 'Compile failed' }
+          & $cli build "$root\examples\budget.tohi" -t exe -o budget.exe
+          if ((.\budget.exe) -ne '26000') { throw 'EXE output' }
+          & $cli build "$root\examples\systems\core.tohi" -t wasm -o core.wasm
+          if (!(Test-Path core.wasm)) { throw 'WASM failed' }
+          $editor = Start-Process "$root\TOHI XS CODE.exe" -PassThru
+          Start-Sleep 8
+          if ($editor.HasExited) { throw 'Editor exited' }
+          Stop-Process -Id $editor.Id

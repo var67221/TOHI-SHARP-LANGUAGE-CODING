@@ -61,7 +61,7 @@ test('MCP stdio tools and allowlisted reference resources',{timeout:10000},()=>{
   assert.equal(status,0,stderr)
   const replies=stdout.trim().split('\n').map(JSON.parse).sort((a,b)=>a.id-b.id)
   assert.equal(replies[0].result.protocolVersion,'2025-06-18')
-  assert.equal(replies[1].result.tools.length,5)
+  assert.equal(replies[1].result.tools.length,6)
   assert.ok(replies[2].result.resources.length>=13)
   assert.match(replies[3].result.contents[0].text,/polarX/)
   assert.ok(replies[4].error)

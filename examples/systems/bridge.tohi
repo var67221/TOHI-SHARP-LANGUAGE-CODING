@@ -1,0 +1,2 @@
+# extern increment/1
+TEACH compute(x) = x * 2 + increment(x)

@@ -8,6 +8,14 @@
 
 [Try TOHI#](https://tohi-xs-code.pages.dev/playground/) · [جرّب بالعربي](https://tohi-xs-code.pages.dev/ar/playground/) · [Reference](https://tohi-xs-code.pages.dev/reference/) · [الدليل العراقي والعربي](docs/README.ar.md) · [Downloads](https://tohi-xs-code.pages.dev/downloads/) · [MIT](LICENSE)
 
+## TOHI XS CODE and TOHI Build
+
+[Desktop and terminal guide](desktop/README.md) · [Windows build workflow](.github/workflows/windows.yml) · [Systems examples](examples/systems)
+
+Build from the terminal or the bilingual Windows editor. Export console EXEs, web apps, Android debug APKs with the Android SDK and iOS projects for Xcode. The systems targets support a limited integer subset. For agents, try `tohi build main.tohi --fast --json` or connect to `tohi mcp`. These commands require this source revision or the XS CODE bundle.
+
+[دليل المحرر والطرفية](desktop/README.md) يشرح التصدير من ويندوز ومتطلبات أندرويد وقيود آيفون وفحص الكود من الوكلاء. تگدر تشتغل محليًا بدون حساب، ومساعد TOHI Intelligence اختياري ويحتاج اتصال.
+
 ## Your first program
 
 Save one example as `hello.tohi` in UTF-8. Each prints 2, 4 and 6 on separate lines.

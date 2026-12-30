@@ -55,7 +55,11 @@ function serve(input=process.stdin,output=process.stdout){
     if(!tools.some(t=>t.name===params?.name))return error(-32602,'Unknown tool')
     if(active.has(id)||active.size>=4)return error(-32001,'Too many pending calls or duplicate id')
     // A pathological parse cannot stall the host or other callers indefinitely.
-    const worker=new Worker(path.join(__dirname,'worker.cjs'),{
+    // SEA workers cannot inherit the parent VFS. Use the fixed bundled compiler,
+    // never user-supplied text, as the worker entry point.
+    const embedded=require('node:sea').isSea()
+    const worker=new Worker(embedded?fs.readFileSync(path.join(__dirname,'embedded-worker.cjs'),'utf8'):path.join(__dirname,'worker.cjs'),{
+      eval:embedded,
       workerData:{name:params.name,args:params.arguments},
       resourceLimits:{maxOldGenerationSizeMb:96,maxYoungGenerationSizeMb:16,stackSizeMb:4}
     })
