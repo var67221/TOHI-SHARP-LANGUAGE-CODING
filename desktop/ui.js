@@ -1,3 +1,4 @@
+import models from '../cli/models.json'
 import {basicSetup} from 'codemirror'
 import {EditorState} from '@codemirror/state'
 import {EditorView,keymap,hoverTooltip} from '@codemirror/view'
@@ -206,6 +207,12 @@ function commands(){
   button($('actions'),t(en,ara),()=>{$('commands').close();if(id==='saveAs')save(id);else $(id).click()})
 }
 async function init(){
+ const selector=$('model')
+ const group=document.createElement('optgroup')
+ group.label='Cloudflare Workers AI'
+ for(const [id,name] of Object.entries(models))group.append(new Option(name,id))
+ selector.prepend(group)
+ selector.value=Object.hasOwn(models,localStorage.xsModel)?localStorage.xsModel:'oss'
  const cfg=await call('init');docs=cfg.docs;locale();state=setup();add(cfg.starter);panel(true)
  const size=$('size');size.oninput=()=>{
   put('pixels',size.value+' px')
@@ -223,7 +230,7 @@ async function init(){
  for(const id of ['run','format','asm','check'])$(id).onclick=()=>task(id)
  $('target').onchange=hint;$('query').oninput=commands
  $('query').onkeydown=e=>{if(e.key==='Enter')$('actions').firstChild?.click()}
- $('model').onchange=()=>{notice();if($('model').value==='custom')$('provider').showModal()}
+ $('model').onchange=()=>{if($('model').value!=='custom')localStorage.xsModel=$('model').value;notice();if($('model').value==='custom')$('provider').showModal()}
  $('prompt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}
  document.querySelectorAll('.suggest').forEach((b,i)=>b.onclick=()=>{
   if(i===2)return task('check','linux')

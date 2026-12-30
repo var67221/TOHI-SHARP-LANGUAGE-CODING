@@ -25,7 +25,7 @@ Section
  CreateShortCut "$SMPROGRAMS\TOHI XS CODE\TOHI CMD.lnk" "$INSTDIR\TOHI CMD.cmd" "" "$INSTDIR\TOHI XS CODE.exe"
  WriteRegStr HKCU "${REGSUB}" "DisplayName" "TOHI XS CODE"
  WriteRegStr HKCU "${REGSUB}" "DisplayIcon" "$INSTDIR\TOHI XS CODE.exe"
- WriteRegStr HKCU "${REGSUB}" "DisplayVersion" "1.0.0"
+ WriteRegStr HKCU "${REGSUB}" "DisplayVersion" "1.0.1"
  WriteRegStr HKCU "${REGSUB}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
 Section "Uninstall"

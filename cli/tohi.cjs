@@ -19,7 +19,8 @@ Usage: tohi <command> file.tohi
     linux (default), exe (Windows console), vm, html, source, asm, s,
     wasm, kernel, pwa, android, apk (debug), ios, ipa (signed on Mac)
   build --fast --json file.tohi   Compile-only check for agents
-  agent "request"  Print a compiler-checked draft. Never runs it.\n  ask "question"    TOHI Intelligence via Cloudflare or a custom provider
+  models          List built-in Cloudflare model IDs
+  agent [--model ID] "request"  Print a compiler-checked draft. Never runs it.\n  ask [--model ID] "question"    TOHI Intelligence via Cloudflare or a custom provider
   bundle [-o file] Inline libraries in a portable .tohi program
   libraries [name] List bundled modules or print their TOHI# source
   init [directory] Create a sample project and tests
@@ -68,6 +69,7 @@ async function main(args) {
   if(!action||['help','--help','-h'].includes(action))return console.log(help)
   if(['version','--version','-v'].includes(action))return console.log('TOHI# '+version)
   if(['build','biuld'].includes(action.toLowerCase()))return require('./build.cjs').build(rest)
+  if(action==='models')return console.log(Object.entries(require('./models.json')).map(([id,name])=>id.padEnd(10)+name).join('\n'))
   if(action==='ask'||action==='agent')return require('./intelligence.cjs').ask(rest,action==='agent')
   if(action==='skills')return require('../ai/install.cjs').skills(rest)
   if(action==='mcp')return require('../ai/server.cjs').serve()

@@ -16,6 +16,10 @@ app.on('browser-window-created',(_,win)=>{
  wc.once('did-finish-load',async()=>{
   try{
    await until("!!document.querySelector('.cm-content')")
+   await until("document.querySelectorAll('#model option').length===11")
+   await js("document.querySelector('#model').value='llama';document.querySelector('#model').dispatchEvent(new Event('change'))")
+   await until("localStorage.xsModel==='llama'")
+   await js("document.querySelector('#model').value='oss';document.querySelector('#model').dispatchEvent(new Event('change'))")
    await shot('desk')
    await click('prefs')
    await js("const slider=document.getElementById('size');slider.value=19;slider.dispatchEvent(new Event('input'))")

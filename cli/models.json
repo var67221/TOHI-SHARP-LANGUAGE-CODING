@@ -1,0 +1,12 @@
+{
+  "oss": "GPT-OSS 120B",
+  "llama": "Llama 3.3 70B",
+  "qwen": "Qwen 3.8 27B",
+  "coder": "Qwen 2.5 Coder 32B",
+  "flash": "GLM 4.7 Flash",
+  "scout": "Llama 4 Scout",
+  "gemma": "Gemma 4 26B A4B",
+  "mistral": "Mistral Small 3.1 24B",
+  "oss20": "GPT-OSS 20B",
+  "granite": "Granite 4 Micro"
+}

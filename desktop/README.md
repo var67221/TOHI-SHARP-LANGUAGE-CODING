@@ -1,4 +1,4 @@
-# TOHI XS CODE 1.0 for Windows x64
+# TOHI XS CODE 1.0.1 for Windows x64
 
 ## ابدأ هنا
 
@@ -76,8 +76,18 @@ Other clients can launch the same command with stdio. The read-only tool tohi_bu
 
 ## Intelligence
 
-Use `tohi agent "Print 42"` for a new draft checked by the compiler. It can retry once, sending its own draft and the compiler message back to the chosen provider. It does not read project files, write or execute the draft. Review results for logic errors. Run `tohi ask "Explain TEACH"`. The built-in provider uses a shared Cloudflare Worker with Qwen Coder and Granite Micro. No personal API key is required. The Worker limits traffic to 4 requests per IP per minute, 8 requests globally per minute and 80 per UTC day. Availability and rate limits may change. A failed upstream request can count toward the quota. Only the question, TOHI guidance and explicitly attached code are sent. The Worker stores counters only. Provider processing policies apply.
+Use `tohi agent "Print 42"` for a new draft checked by the compiler. It can retry once, sending its own draft and the compiler message back to the chosen provider. It does not read project files, write or execute the draft. Review results for logic errors. Run `tohi ask "Explain TEACH"`. The built-in provider uses a shared Cloudflare Worker with ten selectable models. No personal API key is required. The Worker limits traffic to 4 requests per IP per minute, 8 requests globally per minute and 80 per UTC day. Availability and rate limits may change. A failed upstream request can count toward the quota. Only the question, TOHI guidance and explicitly attached code are sent. The Worker stores counters only. Provider processing policies apply.
 
-Set TOHI_MODEL to granite or coder. For a separate OpenAI-compatible provider set TOHI_ENDPOINT to a complete HTTPS chat completions URL, TOHI_MODEL to its model ID and TOHI_API_KEY through your local secret store. HTTP is allowed only on loopback. The desktop uses its own Preferences fields and keeps the key in memory until closed. Do not put keys in source code. Local edit, build and run work offline.
+GPT-OSS 120B (oss) is the default. Select a model in the Intelligence panel. The desktop remembers the last built-in model locally. Run `tohi models` to see the bundled list. Pass `--model ID` immediately after ask or agent to override TOHI_MODEL for one request.
+
+اختَر النموذج من القائمة فوق مربع السؤال. يحفظ المحرر آخر نموذج Cloudflare محليًا. حصة الاستخدام مشتركة بين النماذج. إذا اخترت مزوّدًا مخصصًا تُرسل الطلبات إلى العنوان الذي أدخلته.
+
+```powershell
+tohi models
+tohi ask --model llama "Explain TEACH"
+tohi agent --model oss "Print 42 using SAY"
+```
+
+ For a separate OpenAI-compatible provider set TOHI_ENDPOINT to a complete HTTPS chat completions URL, TOHI_MODEL to its model ID and TOHI_API_KEY through your local secret store. HTTP is allowed only on loopback. The desktop uses its own Preferences fields and keeps the key in memory until closed. Do not put keys in source code. Local edit, build and run work offline.
 
 [Language guide](https://tohi-xs-code.pages.dev/reference/) · [بالعراقي](https://tohi-xs-code.pages.dev/ar/iraqi-arabic/) · [Source](https://github.com/var67221/tohi-lang)

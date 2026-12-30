@@ -81,3 +81,29 @@ test('Only a selected custom provider sees its key. No redirects.',async t=>{
  await assert.rejects(assist({...args,endpoint:'http://example.org/chat'}))
  assert.equal(requests.length,2)
 })
+test('Cloudflare models match the CLI and return only the final assistant text',async()=>{
+ const models=require('../cli/models.json')
+ const src=fs.readFileSync('intelligence/worker.mjs','utf8')
+ const mod=await import('data:text/javascript;base64,'+Buffer.from(src.replace("import {DurableObject} from 'cloudflare:workers'","class DurableObject {}")).toString('base64'))
+ const url='https://example.org/'
+ const catalog=await (await mod.default.fetch(new Request(url+'models'),{})).json()
+ assert.deepEqual(Object.keys(catalog.models).sort(),Object.keys(models).sort())
+ const listing=spawnSync(process.execPath,['cli/tohi.cjs','models'],{encoding:'utf8'})
+ assert.equal(listing.status,0)
+ for(const [model,label] of Object.entries(models)){
+  assert.ok(listing.stdout.includes(label))
+  const body=JSON.stringify({model,prompt:'Print 42'})
+  const req=new Request(url+'v1/assist',{method:'POST',headers:{'content-type':'application/json','content-length':String(body.length)},body})
+  const env={LIMIT:{limit:async()=>({success:true})},BUDGET:{getByName:()=>({reserve:async()=>true})},AI:{run:async(id,input)=>{
+   assert.equal(id,catalog.models[model])
+   if(model.startsWith('oss')){
+    assert.equal(input.input,'Print 42')
+    return {output:[{type:'reasoning',content:[{text:'internal'}]},{type:'message',role:'assistant',content:[{type:'output_text',text:'SAY 42'}]}]}
+   }
+   assert.equal(input.messages[1].content,'Print 42')
+   return {choices:[{message:{content:'SAY 42'}}]}
+  }}}
+  assert.deepEqual(await (await mod.default.fetch(req,env)).json(),{text:'SAY 42',model})
+ }
+ await assert.rejects(assist({model:'unknown',prompt:'Hi'}),/Unknown Cloudflare/)
+})
