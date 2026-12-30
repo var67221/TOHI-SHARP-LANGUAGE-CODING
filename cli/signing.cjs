@@ -11,8 +11,12 @@ function settings(){
  return {key,alias}
 }
 function powershell(script,interactive=false){
- const exe=path.join(process.env.SystemRoot||process.env.SYSTEMROOT,'System32','WindowsPowerShell','v1.0','powershell.exe')
- return execFileSync(exe,['-NoProfile','-EncodedCommand',Buffer.from("$ErrorActionPreference='Stop';"+script,'utf16le').toString('base64')],{encoding:'utf8',stdio:interactive?'inherit':'pipe',windowsHide:!interactive,env:{...process.env,TOHI_VAULT:vault,TOHI_KS:settings().key,TOHI_ALIAS:settings().alias}})
+ const psHome=path.join(process.env.SystemRoot||process.env.SYSTEMROOT,'System32','WindowsPowerShell','v1.0')
+ const exe=path.join(psHome,'powershell.exe')
+ // A parent pwsh session can supply incompatible PowerShell 7 modules to Windows PowerShell.
+ const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>key.toLowerCase()!=='psmodulepath'))
+ env.PSModulePath=path.join(psHome,'Modules')
+ return execFileSync(exe,['-NoProfile','-EncodedCommand',Buffer.from("$ErrorActionPreference='Stop';"+script,'utf16le').toString('base64')],{encoding:'utf8',stdio:interactive?'inherit':'pipe',windowsHide:!interactive,env:{...env,TOHI_VAULT:vault,TOHI_KS:settings().key,TOHI_ALIAS:settings().alias}})
 }
 function credentials(){
  const {key,alias}=settings()
