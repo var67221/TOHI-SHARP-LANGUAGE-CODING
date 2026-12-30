@@ -1,0 +1,1077 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "tohi",
+  "word": "identifier",
+  "rules": {
+    "source_file": {
+      "type": "REPEAT",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "comment"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "string"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "number"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "function_declaration"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "import_statement"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "constant"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "keyword"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "identifier"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "operator"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "punctuation"
+          }
+        ]
+      }
+    },
+    "comment": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "#[^\\n]*"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\/\\/[^\\n]*"
+          },
+          {
+            "type": "PATTERN",
+            "value": "NOTE[ \\t][^\\n]*"
+          },
+          {
+            "type": "STRING",
+            "value": "NOTE"
+          }
+        ]
+      }
+    },
+    "string": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "\"([^\"\\\\\\n]|\\\\.)*\""
+          },
+          {
+            "type": "PATTERN",
+            "value": "'([^'\\\\\\n]|\\\\.)*'"
+          },
+          {
+            "type": "PATTERN",
+            "value": "`([^`\\\\\\n]|\\\\.)*`"
+          }
+        ]
+      }
+    },
+    "function_declaration": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "TEACH"
+              },
+              {
+                "type": "STRING",
+                "value": "سوي"
+              },
+              {
+                "type": "STRING",
+                "value": "دالة"
+              }
+            ]
+          },
+          "named": true,
+          "value": "keyword"
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        }
+      ]
+    },
+    "import_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "USE"
+              },
+              {
+                "type": "STRING",
+                "value": "استخدم"
+              },
+              {
+                "type": "STRING",
+                "value": "استعمل"
+              },
+              {
+                "type": "STRING",
+                "value": "جيب"
+              }
+            ]
+          },
+          "named": true,
+          "value": "keyword"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string"
+        }
+      ]
+    },
+    "constant": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "true"
+        },
+        {
+          "type": "STRING",
+          "value": "false"
+        },
+        {
+          "type": "STRING",
+          "value": "null"
+        },
+        {
+          "type": "STRING",
+          "value": "NULL"
+        },
+        {
+          "type": "STRING",
+          "value": "PI"
+        },
+        {
+          "type": "STRING",
+          "value": "TAU"
+        },
+        {
+          "type": "STRING",
+          "value": "TIME"
+        },
+        {
+          "type": "STRING",
+          "value": "DT"
+        },
+        {
+          "type": "STRING",
+          "value": "MOUSE"
+        },
+        {
+          "type": "STRING",
+          "value": "WIDTH"
+        },
+        {
+          "type": "STRING",
+          "value": "HEIGHT"
+        }
+      ]
+    },
+    "keyword": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "LET"
+        },
+        {
+          "type": "STRING",
+          "value": "BE"
+        },
+        {
+          "type": "STRING",
+          "value": "REMEMBER"
+        },
+        {
+          "type": "STRING",
+          "value": "IS"
+        },
+        {
+          "type": "STRING",
+          "value": "SWEAR"
+        },
+        {
+          "type": "STRING",
+          "value": "NOW"
+        },
+        {
+          "type": "STRING",
+          "value": "SAY"
+        },
+        {
+          "type": "STRING",
+          "value": "SHUT"
+        },
+        {
+          "type": "STRING",
+          "value": "UP"
+        },
+        {
+          "type": "STRING",
+          "value": "AND"
+        },
+        {
+          "type": "STRING",
+          "value": "PRINT"
+        },
+        {
+          "type": "STRING",
+          "value": "SCREAM"
+        },
+        {
+          "type": "STRING",
+          "value": "IF"
+        },
+        {
+          "type": "STRING",
+          "value": "YOU"
+        },
+        {
+          "type": "STRING",
+          "value": "DARE"
+        },
+        {
+          "type": "STRING",
+          "value": "THEN"
+        },
+        {
+          "type": "STRING",
+          "value": "ELSE"
+        },
+        {
+          "type": "STRING",
+          "value": "FINE"
+        },
+        {
+          "type": "STRING",
+          "value": "OTHERWISE"
+        },
+        {
+          "type": "STRING",
+          "value": "DO"
+        },
+        {
+          "type": "STRING",
+          "value": "IT"
+        },
+        {
+          "type": "STRING",
+          "value": "AGAIN"
+        },
+        {
+          "type": "STRING",
+          "value": "TIMES"
+        },
+        {
+          "type": "STRING",
+          "value": "REPEAT"
+        },
+        {
+          "type": "STRING",
+          "value": "FOR"
+        },
+        {
+          "type": "STRING",
+          "value": "EACH"
+        },
+        {
+          "type": "STRING",
+          "value": "SOLDIER"
+        },
+        {
+          "type": "STRING",
+          "value": "EVERY"
+        },
+        {
+          "type": "STRING",
+          "value": "MARCH"
+        },
+        {
+          "type": "STRING",
+          "value": "FROM"
+        },
+        {
+          "type": "STRING",
+          "value": "TO"
+        },
+        {
+          "type": "STRING",
+          "value": "STEP"
+        },
+        {
+          "type": "STRING",
+          "value": "WHILE"
+        },
+        {
+          "type": "STRING",
+          "value": "AS"
+        },
+        {
+          "type": "STRING",
+          "value": "LONG"
+        },
+        {
+          "type": "STRING",
+          "value": "IN"
+        },
+        {
+          "type": "STRING",
+          "value": "ENOUGH"
+        },
+        {
+          "type": "STRING",
+          "value": "DONE"
+        },
+        {
+          "type": "STRING",
+          "value": "GIVE"
+        },
+        {
+          "type": "STRING",
+          "value": "ME"
+        },
+        {
+          "type": "STRING",
+          "value": "BACK"
+        },
+        {
+          "type": "STRING",
+          "value": "MEMO"
+        },
+        {
+          "type": "STRING",
+          "value": "BLUEPRINT"
+        },
+        {
+          "type": "STRING",
+          "value": "SKILL"
+        },
+        {
+          "type": "STRING",
+          "value": "TRY"
+        },
+        {
+          "type": "STRING",
+          "value": "YOUR"
+        },
+        {
+          "type": "STRING",
+          "value": "LUCK"
+        },
+        {
+          "type": "STRING",
+          "value": "EXPLODE"
+        },
+        {
+          "type": "STRING",
+          "value": "EXPLODES"
+        },
+        {
+          "type": "STRING",
+          "value": "NO"
+        },
+        {
+          "type": "STRING",
+          "value": "MATTER"
+        },
+        {
+          "type": "STRING",
+          "value": "WHAT"
+        },
+        {
+          "type": "STRING",
+          "value": "CHOOSE"
+        },
+        {
+          "type": "STRING",
+          "value": "ASK"
+        },
+        {
+          "type": "STRING",
+          "value": "SLEEP"
+        },
+        {
+          "type": "STRING",
+          "value": "WAIT"
+        },
+        {
+          "type": "STRING",
+          "value": "UNTIL"
+        },
+        {
+          "type": "STRING",
+          "value": "WHEN"
+        },
+        {
+          "type": "STRING",
+          "value": "TAP"
+        },
+        {
+          "type": "STRING",
+          "value": "KEY"
+        },
+        {
+          "type": "STRING",
+          "value": "FRAME"
+        },
+        {
+          "type": "STRING",
+          "value": "SIGNAL"
+        },
+        {
+          "type": "STRING",
+          "value": "SEND"
+        },
+        {
+          "type": "STRING",
+          "value": "WITH"
+        },
+        {
+          "type": "STRING",
+          "value": "SQUAD"
+        },
+        {
+          "type": "STRING",
+          "value": "RECORD"
+        },
+        {
+          "type": "STRING",
+          "value": "GRID"
+        },
+        {
+          "type": "STRING",
+          "value": "BY"
+        },
+        {
+          "type": "STRING",
+          "value": "RECRUIT"
+        },
+        {
+          "type": "STRING",
+          "value": "INTO"
+        },
+        {
+          "type": "STRING",
+          "value": "DISMISS"
+        },
+        {
+          "type": "STRING",
+          "value": "PROMOTE"
+        },
+        {
+          "type": "STRING",
+          "value": "DEMOTE"
+        },
+        {
+          "type": "STRING",
+          "value": "INSPECT"
+        },
+        {
+          "type": "STRING",
+          "value": "ASSERT"
+        },
+        {
+          "type": "STRING",
+          "value": "RETREAT"
+        },
+        {
+          "type": "STRING",
+          "value": "KEEP"
+        },
+        {
+          "type": "STRING",
+          "value": "MARCHING"
+        },
+        {
+          "type": "STRING",
+          "value": "OR"
+        },
+        {
+          "type": "STRING",
+          "value": "NOT"
+        },
+        {
+          "type": "STRING",
+          "value": "CANVAS"
+        },
+        {
+          "type": "STRING",
+          "value": "BACKGROUND"
+        },
+        {
+          "type": "STRING",
+          "value": "DRAW"
+        },
+        {
+          "type": "STRING",
+          "value": "CIRCLE"
+        },
+        {
+          "type": "STRING",
+          "value": "RING"
+        },
+        {
+          "type": "STRING",
+          "value": "BOX"
+        },
+        {
+          "type": "STRING",
+          "value": "LINE"
+        },
+        {
+          "type": "STRING",
+          "value": "ELLIPSE"
+        },
+        {
+          "type": "STRING",
+          "value": "ARC"
+        },
+        {
+          "type": "STRING",
+          "value": "POLYGON"
+        },
+        {
+          "type": "STRING",
+          "value": "STAR"
+        },
+        {
+          "type": "STRING",
+          "value": "CURVE"
+        },
+        {
+          "type": "STRING",
+          "value": "PATH"
+        },
+        {
+          "type": "STRING",
+          "value": "CLIP"
+        },
+        {
+          "type": "STRING",
+          "value": "DASH"
+        },
+        {
+          "type": "STRING",
+          "value": "INK"
+        },
+        {
+          "type": "STRING",
+          "value": "GLOW"
+        },
+        {
+          "type": "STRING",
+          "value": "WRITE"
+        },
+        {
+          "type": "STRING",
+          "value": "AT"
+        },
+        {
+          "type": "STRING",
+          "value": "FONT"
+        },
+        {
+          "type": "STRING",
+          "value": "PUSH"
+        },
+        {
+          "type": "STRING",
+          "value": "POP"
+        },
+        {
+          "type": "STRING",
+          "value": "STYLE"
+        },
+        {
+          "type": "STRING",
+          "value": "TRANSLATE"
+        },
+        {
+          "type": "STRING",
+          "value": "ROTATE"
+        },
+        {
+          "type": "STRING",
+          "value": "SCALE"
+        },
+        {
+          "type": "STRING",
+          "value": "OPACITY"
+        },
+        {
+          "type": "STRING",
+          "value": "BLEND"
+        },
+        {
+          "type": "STRING",
+          "value": "SEED"
+        },
+        {
+          "type": "STRING",
+          "value": "WIPE"
+        },
+        {
+          "type": "STRING",
+          "value": "MAKE"
+        },
+        {
+          "type": "STRING",
+          "value": "UI"
+        },
+        {
+          "type": "STRING",
+          "value": "CLEAR"
+        },
+        {
+          "type": "STRING",
+          "value": "STAGE"
+        },
+        {
+          "type": "STRING",
+          "value": "SPAWN"
+        },
+        {
+          "type": "STRING",
+          "value": "SAVE"
+        },
+        {
+          "type": "STRING",
+          "value": "LOAD"
+        },
+        {
+          "type": "STRING",
+          "value": "DELETE"
+        },
+        {
+          "type": "STRING",
+          "value": "تحقق"
+        },
+        {
+          "type": "STRING",
+          "value": "تأكد"
+        },
+        {
+          "type": "STRING",
+          "value": "تاكد"
+        },
+        {
+          "type": "STRING",
+          "value": "دع"
+        },
+        {
+          "type": "STRING",
+          "value": "ثابت"
+        },
+        {
+          "type": "STRING",
+          "value": "إذا"
+        },
+        {
+          "type": "STRING",
+          "value": "وإلا"
+        },
+        {
+          "type": "STRING",
+          "value": "أرجع"
+        },
+        {
+          "type": "STRING",
+          "value": "ارجع"
+        },
+        {
+          "type": "STRING",
+          "value": "خلي"
+        },
+        {
+          "type": "STRING",
+          "value": "گول"
+        },
+        {
+          "type": "STRING",
+          "value": "احچي"
+        },
+        {
+          "type": "STRING",
+          "value": "كول"
+        },
+        {
+          "type": "STRING",
+          "value": "اذا"
+        },
+        {
+          "type": "STRING",
+          "value": "بس"
+        },
+        {
+          "type": "STRING",
+          "value": "نهاية"
+        },
+        {
+          "type": "STRING",
+          "value": "خلص"
+        },
+        {
+          "type": "STRING",
+          "value": "كرر"
+        },
+        {
+          "type": "STRING",
+          "value": "لف"
+        },
+        {
+          "type": "STRING",
+          "value": "رجع"
+        },
+        {
+          "type": "STRING",
+          "value": "طالما"
+        },
+        {
+          "type": "STRING",
+          "value": "لو"
+        },
+        {
+          "type": "STRING",
+          "value": "لا"
+        },
+        {
+          "type": "STRING",
+          "value": "يلا"
+        },
+        {
+          "type": "STRING",
+          "value": "من"
+        },
+        {
+          "type": "STRING",
+          "value": "الى"
+        },
+        {
+          "type": "STRING",
+          "value": "مرات"
+        },
+        {
+          "type": "STRING",
+          "value": "مرة"
+        },
+        {
+          "type": "STRING",
+          "value": "لوحة"
+        },
+        {
+          "type": "STRING",
+          "value": "خلفية"
+        },
+        {
+          "type": "STRING",
+          "value": "اطبع"
+        },
+        {
+          "type": "STRING",
+          "value": "عند"
+        },
+        {
+          "type": "STRING",
+          "value": "اكتب"
+        },
+        {
+          "type": "STRING",
+          "value": "دائرة"
+        },
+        {
+          "type": "STRING",
+          "value": "حبر"
+        },
+        {
+          "type": "STRING",
+          "value": "مستطيل"
+        },
+        {
+          "type": "STRING",
+          "value": "نجمة"
+        },
+        {
+          "type": "STRING",
+          "value": "قوس"
+        },
+        {
+          "type": "STRING",
+          "value": "مسار"
+        },
+        {
+          "type": "STRING",
+          "value": "خط"
+        },
+        {
+          "type": "STRING",
+          "value": "منحنى"
+        },
+        {
+          "type": "STRING",
+          "value": "بيضاوي"
+        },
+        {
+          "type": "STRING",
+          "value": "مضلع"
+        },
+        {
+          "type": "STRING",
+          "value": "إزاحة"
+        },
+        {
+          "type": "STRING",
+          "value": "دوران"
+        },
+        {
+          "type": "STRING",
+          "value": "تحجيم"
+        },
+        {
+          "type": "STRING",
+          "value": "تقطيع"
+        },
+        {
+          "type": "STRING",
+          "value": "شفافية"
+        },
+        {
+          "type": "STRING",
+          "value": "توهج"
+        },
+        {
+          "type": "STRING",
+          "value": "حلقة"
+        },
+        {
+          "type": "STRING",
+          "value": "بذرة"
+        },
+        {
+          "type": "STRING",
+          "value": "دمج"
+        },
+        {
+          "type": "STRING",
+          "value": "كل"
+        },
+        {
+          "type": "STRING",
+          "value": "إطار"
+        },
+        {
+          "type": "STRING",
+          "value": "امسح"
+        },
+        {
+          "type": "STRING",
+          "value": "اللوحة"
+        },
+        {
+          "type": "STRING",
+          "value": "احفظ"
+        },
+        {
+          "type": "STRING",
+          "value": "استعد"
+        },
+        {
+          "type": "STRING",
+          "value": "الحالة"
+        },
+        {
+          "type": "STRING",
+          "value": "ناعم"
+        },
+        {
+          "type": "STRING",
+          "value": "النص"
+        },
+        {
+          "type": "STRING",
+          "value": "قص"
+        }
+      ]
+    },
+    "number": {
+      "type": "PATTERN",
+      "value": "[0-9٠-٩۰-۹]+([.٫][0-9٠-٩۰-۹]+)?([eE][+\\-]?[0-9]+)?"
+    },
+    "identifier": {
+      "type": "PATTERN",
+      "value": "[a-zA-Z_$\\u0620-\\u065f\\u066e-\\u06ef\\u06fa-\\u06ff][a-zA-Z0-9_$\\u0620-\\u065f\\u066e-\\u06ef\\u06fa-\\u06ff]*"
+    },
+    "operator": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "??"
+        },
+        {
+          "type": "STRING",
+          "value": "=>"
+        },
+        {
+          "type": "STRING",
+          "value": "**"
+        },
+        {
+          "type": "STRING",
+          "value": "+="
+        },
+        {
+          "type": "STRING",
+          "value": "-="
+        },
+        {
+          "type": "STRING",
+          "value": "*="
+        },
+        {
+          "type": "STRING",
+          "value": "/="
+        },
+        {
+          "type": "STRING",
+          "value": "%="
+        },
+        {
+          "type": "STRING",
+          "value": "=="
+        },
+        {
+          "type": "STRING",
+          "value": "!="
+        },
+        {
+          "type": "STRING",
+          "value": "<="
+        },
+        {
+          "type": "STRING",
+          "value": ">="
+        },
+        {
+          "type": "STRING",
+          "value": "&&"
+        },
+        {
+          "type": "STRING",
+          "value": "||"
+        },
+        {
+          "type": "PATTERN",
+          "value": "[=+*%<>\\/!×÷?\\-]"
+        }
+      ]
+    },
+    "punctuation": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        },
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        },
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        },
+        {
+          "type": "STRING",
+          "value": "."
+        },
+        {
+          "type": "STRING",
+          "value": ","
+        },
+        {
+          "type": "STRING",
+          "value": "،"
+        },
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    }
+  },
+  "extras": [
+    {
+      "type": "PATTERN",
+      "value": "\\s"
+    }
+  ],
+  "conflicts": [],
+  "precedences": [],
+  "externals": [],
+  "inline": [],
+  "supertypes": [],
+  "reserved": {}
+}

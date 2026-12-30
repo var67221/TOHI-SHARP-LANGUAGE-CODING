@@ -1,0 +1,999 @@
+[
+  {
+    "type": "constant",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "function_declaration",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "keyword",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "import_statement",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "keyword",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "keyword",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "operator",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "punctuation",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "source_file",
+    "named": true,
+    "root": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "comment",
+          "named": true
+        },
+        {
+          "type": "constant",
+          "named": true
+        },
+        {
+          "type": "function_declaration",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "import_statement",
+          "named": true
+        },
+        {
+          "type": "keyword",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "!=",
+    "named": false
+  },
+  {
+    "type": "%=",
+    "named": false
+  },
+  {
+    "type": "&&",
+    "named": false
+  },
+  {
+    "type": "(",
+    "named": false
+  },
+  {
+    "type": ")",
+    "named": false
+  },
+  {
+    "type": "**",
+    "named": false
+  },
+  {
+    "type": "*=",
+    "named": false
+  },
+  {
+    "type": "+=",
+    "named": false
+  },
+  {
+    "type": ",",
+    "named": false
+  },
+  {
+    "type": "-=",
+    "named": false
+  },
+  {
+    "type": ".",
+    "named": false
+  },
+  {
+    "type": "/=",
+    "named": false
+  },
+  {
+    "type": ":",
+    "named": false
+  },
+  {
+    "type": ";",
+    "named": false
+  },
+  {
+    "type": "<=",
+    "named": false
+  },
+  {
+    "type": "==",
+    "named": false
+  },
+  {
+    "type": "=>",
+    "named": false
+  },
+  {
+    "type": ">=",
+    "named": false
+  },
+  {
+    "type": "??",
+    "named": false
+  },
+  {
+    "type": "AGAIN",
+    "named": false
+  },
+  {
+    "type": "AND",
+    "named": false
+  },
+  {
+    "type": "ARC",
+    "named": false
+  },
+  {
+    "type": "AS",
+    "named": false
+  },
+  {
+    "type": "ASK",
+    "named": false
+  },
+  {
+    "type": "ASSERT",
+    "named": false
+  },
+  {
+    "type": "AT",
+    "named": false
+  },
+  {
+    "type": "BACK",
+    "named": false
+  },
+  {
+    "type": "BACKGROUND",
+    "named": false
+  },
+  {
+    "type": "BE",
+    "named": false
+  },
+  {
+    "type": "BLEND",
+    "named": false
+  },
+  {
+    "type": "BLUEPRINT",
+    "named": false
+  },
+  {
+    "type": "BOX",
+    "named": false
+  },
+  {
+    "type": "BY",
+    "named": false
+  },
+  {
+    "type": "CANVAS",
+    "named": false
+  },
+  {
+    "type": "CHOOSE",
+    "named": false
+  },
+  {
+    "type": "CIRCLE",
+    "named": false
+  },
+  {
+    "type": "CLEAR",
+    "named": false
+  },
+  {
+    "type": "CLIP",
+    "named": false
+  },
+  {
+    "type": "CURVE",
+    "named": false
+  },
+  {
+    "type": "DARE",
+    "named": false
+  },
+  {
+    "type": "DASH",
+    "named": false
+  },
+  {
+    "type": "DELETE",
+    "named": false
+  },
+  {
+    "type": "DEMOTE",
+    "named": false
+  },
+  {
+    "type": "DISMISS",
+    "named": false
+  },
+  {
+    "type": "DO",
+    "named": false
+  },
+  {
+    "type": "DONE",
+    "named": false
+  },
+  {
+    "type": "DRAW",
+    "named": false
+  },
+  {
+    "type": "DT",
+    "named": false
+  },
+  {
+    "type": "EACH",
+    "named": false
+  },
+  {
+    "type": "ELLIPSE",
+    "named": false
+  },
+  {
+    "type": "ELSE",
+    "named": false
+  },
+  {
+    "type": "ENOUGH",
+    "named": false
+  },
+  {
+    "type": "EVERY",
+    "named": false
+  },
+  {
+    "type": "EXPLODE",
+    "named": false
+  },
+  {
+    "type": "EXPLODES",
+    "named": false
+  },
+  {
+    "type": "FINE",
+    "named": false
+  },
+  {
+    "type": "FONT",
+    "named": false
+  },
+  {
+    "type": "FOR",
+    "named": false
+  },
+  {
+    "type": "FRAME",
+    "named": false
+  },
+  {
+    "type": "FROM",
+    "named": false
+  },
+  {
+    "type": "GIVE",
+    "named": false
+  },
+  {
+    "type": "GLOW",
+    "named": false
+  },
+  {
+    "type": "GRID",
+    "named": false
+  },
+  {
+    "type": "HEIGHT",
+    "named": false
+  },
+  {
+    "type": "IF",
+    "named": false
+  },
+  {
+    "type": "IN",
+    "named": false
+  },
+  {
+    "type": "INK",
+    "named": false
+  },
+  {
+    "type": "INSPECT",
+    "named": false
+  },
+  {
+    "type": "INTO",
+    "named": false
+  },
+  {
+    "type": "IS",
+    "named": false
+  },
+  {
+    "type": "IT",
+    "named": false
+  },
+  {
+    "type": "KEEP",
+    "named": false
+  },
+  {
+    "type": "KEY",
+    "named": false
+  },
+  {
+    "type": "LET",
+    "named": false
+  },
+  {
+    "type": "LINE",
+    "named": false
+  },
+  {
+    "type": "LOAD",
+    "named": false
+  },
+  {
+    "type": "LONG",
+    "named": false
+  },
+  {
+    "type": "LUCK",
+    "named": false
+  },
+  {
+    "type": "MAKE",
+    "named": false
+  },
+  {
+    "type": "MARCH",
+    "named": false
+  },
+  {
+    "type": "MARCHING",
+    "named": false
+  },
+  {
+    "type": "MATTER",
+    "named": false
+  },
+  {
+    "type": "ME",
+    "named": false
+  },
+  {
+    "type": "MEMO",
+    "named": false
+  },
+  {
+    "type": "MOUSE",
+    "named": false
+  },
+  {
+    "type": "NO",
+    "named": false
+  },
+  {
+    "type": "NOT",
+    "named": false
+  },
+  {
+    "type": "NOW",
+    "named": false
+  },
+  {
+    "type": "NULL",
+    "named": false
+  },
+  {
+    "type": "OPACITY",
+    "named": false
+  },
+  {
+    "type": "OR",
+    "named": false
+  },
+  {
+    "type": "OTHERWISE",
+    "named": false
+  },
+  {
+    "type": "PATH",
+    "named": false
+  },
+  {
+    "type": "PI",
+    "named": false
+  },
+  {
+    "type": "POLYGON",
+    "named": false
+  },
+  {
+    "type": "POP",
+    "named": false
+  },
+  {
+    "type": "PRINT",
+    "named": false
+  },
+  {
+    "type": "PROMOTE",
+    "named": false
+  },
+  {
+    "type": "PUSH",
+    "named": false
+  },
+  {
+    "type": "RECORD",
+    "named": false
+  },
+  {
+    "type": "RECRUIT",
+    "named": false
+  },
+  {
+    "type": "REMEMBER",
+    "named": false
+  },
+  {
+    "type": "REPEAT",
+    "named": false
+  },
+  {
+    "type": "RETREAT",
+    "named": false
+  },
+  {
+    "type": "RING",
+    "named": false
+  },
+  {
+    "type": "ROTATE",
+    "named": false
+  },
+  {
+    "type": "SAVE",
+    "named": false
+  },
+  {
+    "type": "SAY",
+    "named": false
+  },
+  {
+    "type": "SCALE",
+    "named": false
+  },
+  {
+    "type": "SCREAM",
+    "named": false
+  },
+  {
+    "type": "SEED",
+    "named": false
+  },
+  {
+    "type": "SEND",
+    "named": false
+  },
+  {
+    "type": "SHUT",
+    "named": false
+  },
+  {
+    "type": "SIGNAL",
+    "named": false
+  },
+  {
+    "type": "SKILL",
+    "named": false
+  },
+  {
+    "type": "SLEEP",
+    "named": false
+  },
+  {
+    "type": "SOLDIER",
+    "named": false
+  },
+  {
+    "type": "SPAWN",
+    "named": false
+  },
+  {
+    "type": "SQUAD",
+    "named": false
+  },
+  {
+    "type": "STAGE",
+    "named": false
+  },
+  {
+    "type": "STAR",
+    "named": false
+  },
+  {
+    "type": "STEP",
+    "named": false
+  },
+  {
+    "type": "STYLE",
+    "named": false
+  },
+  {
+    "type": "SWEAR",
+    "named": false
+  },
+  {
+    "type": "TAP",
+    "named": false
+  },
+  {
+    "type": "TAU",
+    "named": false
+  },
+  {
+    "type": "THEN",
+    "named": false
+  },
+  {
+    "type": "TIME",
+    "named": false
+  },
+  {
+    "type": "TIMES",
+    "named": false
+  },
+  {
+    "type": "TO",
+    "named": false
+  },
+  {
+    "type": "TRANSLATE",
+    "named": false
+  },
+  {
+    "type": "TRY",
+    "named": false
+  },
+  {
+    "type": "UI",
+    "named": false
+  },
+  {
+    "type": "UNTIL",
+    "named": false
+  },
+  {
+    "type": "UP",
+    "named": false
+  },
+  {
+    "type": "WAIT",
+    "named": false
+  },
+  {
+    "type": "WHAT",
+    "named": false
+  },
+  {
+    "type": "WHEN",
+    "named": false
+  },
+  {
+    "type": "WHILE",
+    "named": false
+  },
+  {
+    "type": "WIDTH",
+    "named": false
+  },
+  {
+    "type": "WIPE",
+    "named": false
+  },
+  {
+    "type": "WITH",
+    "named": false
+  },
+  {
+    "type": "WRITE",
+    "named": false
+  },
+  {
+    "type": "YOU",
+    "named": false
+  },
+  {
+    "type": "YOUR",
+    "named": false
+  },
+  {
+    "type": "[",
+    "named": false
+  },
+  {
+    "type": "]",
+    "named": false
+  },
+  {
+    "type": "comment",
+    "named": true
+  },
+  {
+    "type": "false",
+    "named": false
+  },
+  {
+    "type": "identifier",
+    "named": true
+  },
+  {
+    "type": "null",
+    "named": false
+  },
+  {
+    "type": "number",
+    "named": true
+  },
+  {
+    "type": "string",
+    "named": true
+  },
+  {
+    "type": "true",
+    "named": false
+  },
+  {
+    "type": "{",
+    "named": false
+  },
+  {
+    "type": "||",
+    "named": false
+  },
+  {
+    "type": "}",
+    "named": false
+  },
+  {
+    "type": "،",
+    "named": false
+  },
+  {
+    "type": "أرجع",
+    "named": false
+  },
+  {
+    "type": "إذا",
+    "named": false
+  },
+  {
+    "type": "إزاحة",
+    "named": false
+  },
+  {
+    "type": "إطار",
+    "named": false
+  },
+  {
+    "type": "احفظ",
+    "named": false
+  },
+  {
+    "type": "احچي",
+    "named": false
+  },
+  {
+    "type": "اذا",
+    "named": false
+  },
+  {
+    "type": "ارجع",
+    "named": false
+  },
+  {
+    "type": "استعد",
+    "named": false
+  },
+  {
+    "type": "اطبع",
+    "named": false
+  },
+  {
+    "type": "اكتب",
+    "named": false
+  },
+  {
+    "type": "الحالة",
+    "named": false
+  },
+  {
+    "type": "اللوحة",
+    "named": false
+  },
+  {
+    "type": "النص",
+    "named": false
+  },
+  {
+    "type": "الى",
+    "named": false
+  },
+  {
+    "type": "امسح",
+    "named": false
+  },
+  {
+    "type": "بذرة",
+    "named": false
+  },
+  {
+    "type": "بس",
+    "named": false
+  },
+  {
+    "type": "بيضاوي",
+    "named": false
+  },
+  {
+    "type": "تأكد",
+    "named": false
+  },
+  {
+    "type": "تاكد",
+    "named": false
+  },
+  {
+    "type": "تحجيم",
+    "named": false
+  },
+  {
+    "type": "تحقق",
+    "named": false
+  },
+  {
+    "type": "تقطيع",
+    "named": false
+  },
+  {
+    "type": "توهج",
+    "named": false
+  },
+  {
+    "type": "ثابت",
+    "named": false
+  },
+  {
+    "type": "حبر",
+    "named": false
+  },
+  {
+    "type": "حلقة",
+    "named": false
+  },
+  {
+    "type": "خط",
+    "named": false
+  },
+  {
+    "type": "خلص",
+    "named": false
+  },
+  {
+    "type": "خلفية",
+    "named": false
+  },
+  {
+    "type": "خلي",
+    "named": false
+  },
+  {
+    "type": "دائرة",
+    "named": false
+  },
+  {
+    "type": "دع",
+    "named": false
+  },
+  {
+    "type": "دمج",
+    "named": false
+  },
+  {
+    "type": "دوران",
+    "named": false
+  },
+  {
+    "type": "رجع",
+    "named": false
+  },
+  {
+    "type": "شفافية",
+    "named": false
+  },
+  {
+    "type": "طالما",
+    "named": false
+  },
+  {
+    "type": "عند",
+    "named": false
+  },
+  {
+    "type": "قص",
+    "named": false
+  },
+  {
+    "type": "قوس",
+    "named": false
+  },
+  {
+    "type": "كرر",
+    "named": false
+  },
+  {
+    "type": "كل",
+    "named": false
+  },
+  {
+    "type": "كول",
+    "named": false
+  },
+  {
+    "type": "لا",
+    "named": false
+  },
+  {
+    "type": "لف",
+    "named": false
+  },
+  {
+    "type": "لو",
+    "named": false
+  },
+  {
+    "type": "لوحة",
+    "named": false
+  },
+  {
+    "type": "مرات",
+    "named": false
+  },
+  {
+    "type": "مرة",
+    "named": false
+  },
+  {
+    "type": "مسار",
+    "named": false
+  },
+  {
+    "type": "مستطيل",
+    "named": false
+  },
+  {
+    "type": "مضلع",
+    "named": false
+  },
+  {
+    "type": "من",
+    "named": false
+  },
+  {
+    "type": "منحنى",
+    "named": false
+  },
+  {
+    "type": "ناعم",
+    "named": false
+  },
+  {
+    "type": "نجمة",
+    "named": false
+  },
+  {
+    "type": "نهاية",
+    "named": false
+  },
+  {
+    "type": "وإلا",
+    "named": false
+  },
+  {
+    "type": "يلا",
+    "named": false
+  },
+  {
+    "type": "گول",
+    "named": false
+  }
+]

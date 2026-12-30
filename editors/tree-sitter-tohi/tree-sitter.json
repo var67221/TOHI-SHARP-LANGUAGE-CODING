@@ -1,0 +1,11 @@
+{
+  "grammars": [{
+    "name":"tohi","camelcase":"Tohi","scope":"source.tohi","path":".",
+    "file-types":["tohi"],"highlights":"queries/highlights.scm"
+  }],
+  "metadata":{
+    "version":"15.0.0","license":"MIT","description":"Lexical highlighting for TOHI#",
+    "links":{"repository":"https://github.com/var67221/TOHI-SHARP-LANGUAGE-CODING"}
+  },
+  "bindings":{"c":true}
+}
