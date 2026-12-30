@@ -23,8 +23,8 @@
 <button class="suggest" data-i="code" data-t="Explain this program|اشرح هذا البرنامج"></button>
 <button class="suggest" data-i="science" data-t="Add an assertion|أضف اختبار تحقق"></button>
 <button class="suggest" data-i="memory" data-t="Check native compatibility|افحص التوافق مع لينكس"></button></div>
-<div class="compose"><div class="bar"><select id="model"><option value="coder">Qwen Coder</option><option value="granite">Granite Micro</option><option value="custom">Custom provider</option></select><button id="settings" data-i="tune" title="Provider"></button></div>
-<textarea id="prompt" dir="auto" rows="3"></textarea>
+<div class="compose"><div class="bar"><select id="model" aria-label="Model · النموذج"><option value="coder">Qwen Coder</option><option value="granite">Granite Micro</option><option value="custom">Custom provider</option></select><button id="settings" data-i="tune" title="Provider"></button></div>
+<textarea id="prompt" aria-label="Prompt · السؤال" dir="auto" rows="3"></textarea>
 <div class="bar"><label><input type="checkbox" id="share"><span data-t="Attach code|أرفق الكود"></span></label><label><input type="checkbox" id="agent"><span data-t="Edit|تعديل"></span></label><button id="send" class="primary" title="Send">↑</button></div></div>
 <small id="notice"></small></div>
 <div id="preview" hidden><iframe sandbox="allow-scripts" title="TOHI Web VM"></iframe><button id="stop" data-i="stop" data-t="Stop|إيقاف"></button></div></aside>
@@ -32,13 +32,13 @@
 <footer><span id="status"></span><span id="loc" dir="ltr"></span><span>UTF-8</span><span dir="ltr">TOHI# · 15</span></footer>
 <dialog id="buildDialog"><form method="dialog"><div class="bar"><h2>TOHI Build</h2><button data-i="close"></button></div>
 <p data-t="Export the active editor including unsaved changes.|صدّر الملف الحالي مع التعديلات غير المحفوظة."></p>
-<select id="target"></select><p id="hint"></p>
+<select id="target" aria-label="Export format · صيغة التصدير"></select><p id="hint"></p>
 <div class="bar"><button id="fast" type="button" data-i="check" data-t="Fast check|فحص سريع"></button><button type="button" id="export" class="primary" data-i="download" data-t="Export|تصدير"></button></div></form></dialog>
 <dialog id="provider"><form method="dialog"><div class="bar"><h2 data-t="Preferences|الإعدادات"></h2><button data-i="close"></button></div>
-<label><span data-t="Editor size|حجم الخط"></span><input type="range" id="size" min="12" max="26"></label>
+<label class="scale"><span data-t="Editor size|حجم الخط"></span><output for="size" id="pixels"></output><input type="range" id="size" min="12" max="26"></label>
 <h3 data-t="Custom provider|مزود مخصص"></h3>
 <p data-t="Use an OpenAI-compatible Chat Completions endpoint. The key stays in memory for this session and goes only to this address.|أدخل عنوان Chat Completions متوافق مع OpenAI. المفتاح مؤقت لهذه الجلسة ويُرسل لهذا العنوان فقط."></p>
-<input type="url" id="endpoint" placeholder="https://…/v1/chat/completions"><input id="customModel" placeholder="Model ID"><input type="password" id="key" autocomplete="off" placeholder="API key">
+<div class="credentials" dir="ltr"><input type="url" id="endpoint" placeholder="https://…/v1/chat/completions"><input id="customModel" placeholder="Model ID"><input type="password" id="key" autocomplete="off" placeholder="API key"></div>
 <button class="accent" data-t="Done|تم"></button></form></dialog>
 <dialog id="commands"><input id="query"><div id="actions"></div></dialog>
 </body></html>

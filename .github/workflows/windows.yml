@@ -22,7 +22,7 @@ jobs:
           unzip -q electron.zip -d win
           curl -fsSL --retry 3 https://raw.githubusercontent.com/nodejs/node/v26.15.1/LICENSE -o NODE-LICENSE
           node desktop/package-win.cjs win NODE-LICENSE
-          python3 desktop/manifest.py
+          node desktop/manifest.cjs
           sudo apt-get update -qq
           sudo apt-get install -y nsis
           makensis -V2 desktop/setup.nsi

@@ -12,11 +12,20 @@ app.on('browser-window-created',(_,win)=>{
   for(let n=0;n<160;n++){if(await js(cond))return;await wait(100)}
   throw Error('timeout '+cond+' '+await js('document.body.innerText.slice(-450)'))
  }
- const shot=async name=>{await wait(220);fs.writeFileSync(path.join(dir,name+'.png'),(await wc.capturePage()).toPNG())}
+ const shot=async name=>{await wait(580);fs.writeFileSync(path.join(dir,name+'.png'),(await wc.capturePage()).toPNG())}
  wc.once('did-finish-load',async()=>{
   try{
    await until("!!document.querySelector('.cm-content')")
    await shot('desk')
+   await click('prefs')
+   await js("const slider=document.getElementById('size');slider.value=19;slider.dispatchEvent(new Event('input'))")
+   await until("document.querySelector('#pixels').textContent==='19 px'")
+   await shot('prefs')
+   await js("slider.value=16;slider.dispatchEvent(new Event('input'));document.getElementById('provider').close()")
+   await click('share');await click('agent')
+   await click('find');await shot('find')
+   await js("document.querySelector('.cm-search button[name=close]').click()")
+   await click('share');await click('agent')
    await click('run');await until("document.querySelector('#output').innerText.includes('26000')")
    await click('check');await until("document.querySelector('#output').innerText.includes('instructions')")
    await click('asm');await until("document.querySelector('#output').innerText.includes('PRINT')")

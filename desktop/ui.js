@@ -207,7 +207,10 @@ function commands(){
 }
 async function init(){
  const cfg=await call('init');docs=cfg.docs;locale();state=setup();add(cfg.starter);panel(true)
- const size=$('size');size.oninput=()=>{localStorage.xsSize=size.value;document.body.style.setProperty('--code',size.value+'px');view.requestMeasure()}
+ const size=$('size');size.oninput=()=>{
+  put('pixels',size.value+' px')
+  size.style.setProperty('--fill',(size.value-size.min)/(size.max-size.min)*100+'%')
+  localStorage.xsSize=size.value;document.body.style.setProperty('--code',size.value+'px');view.requestMeasure()}
  size.value=localStorage.xsSize||16;size.oninput()
  put('output',t('Ready. Press F5 to run the active file.','جاهز. اضغط F5 لتشغيل الملف الحالي.'))
  for(const [id,s] of Object.entries(descriptions))$('target').add(new Option(s[0],id))
@@ -235,3 +238,25 @@ async function init(){
  },true)
 }
 init().catch(fail)
+
+// Position the ink at the pointer without inserting elements into editable text.
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+document.addEventListener('pointerdown',event=>{
+ const el=event.target.closest('button')
+ if(!el||el.disabled||motion.matches)return
+ const r=el.getBoundingClientRect()
+ el.style.setProperty('--x',event.clientX-r.left+'px')
+ el.style.setProperty('--y',event.clientY-r.top+'px')
+ el.classList.remove('ink')
+ void el.offsetWidth
+ el.classList.add('ink')
+})
+document.addEventListener('animationend',event=>{
+ if(event.animationName==='inkSpread')event.target.classList.remove('ink')
+})
+for(const id of ['output','hint','status']){
+ const el=$(id)
+ new MutationObserver(()=>{
+  if(!motion.matches&&el.textContent)el.animate([{opacity:.4,translate:'0 4px'},{opacity:1,translate:'0 0'}],{duration:230,easing:'ease-out'})
+ }).observe(el,{childList:true})
+}
