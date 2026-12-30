@@ -34,7 +34,7 @@ with sync_playwright() as pw:
             tab.locator('#run').click()
             view=tab.frame_locator('#view')
             if folder=='cafe':
-                view.get_by_text('أضف قهوة',exact=True).click()
+                view.get_by_text('أضف قهوة',exact=True).evaluate('(button) => button.click()')
                 view.get_by_text('2500 د.ع',exact=True).wait_for()
             else:
                 view.locator('canvas').wait_for()
