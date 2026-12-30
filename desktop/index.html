@@ -33,6 +33,11 @@
 <dialog id="buildDialog"><form method="dialog"><div class="bar"><h2>TOHI Build</h2><button data-i="close"></button></div>
 <p data-t="Export the active editor including unsaved changes.|صدّر الملف الحالي مع التعديلات غير المحفوظة."></p>
 <select id="target" aria-label="Export format · صيغة التصدير"></select><p id="hint"></p>
+<div id="androidOptions" hidden>
+<label><span data-t="Application ID|معرّف التطبيق"></span><input id="appId" dir="ltr" placeholder="org.example.app"></label>
+<label><span data-t="Version code|رقم الإصدار"></span><input id="versionCode" dir="ltr" value="1" inputmode="numeric"></label>
+<label><span data-t="Version name|اسم الإصدار"></span><input id="versionName" dir="ltr" value="1.0"></label>
+</div>
 <div class="bar"><button id="fast" type="button" data-i="check" data-t="Fast check|فحص سريع"></button><button type="button" id="export" class="primary" data-i="download" data-t="Export|تصدير"></button></div></form></dialog>
 <dialog id="provider"><form method="dialog"><div class="bar"><h2 data-t="Preferences|الإعدادات"></h2><button data-i="close"></button></div>
 <label class="scale"><span data-t="Editor size|حجم الخط"></span><output for="size" id="pixels"></output><input type="range" id="size" min="12" max="26"></label>

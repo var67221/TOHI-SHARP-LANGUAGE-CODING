@@ -17,7 +17,9 @@ Usage: tohi <command> file.tohi
   web   [-o file]  Export a standalone web program (.html)
   build file.tohi [-t target] [-o file] [--id org.example.app] [--json]
     linux (default), exe (Windows console), vm, html, source, asm, s,
-    wasm, kernel, pwa, android, apk (debug), ios, ipa (signed on Mac)
+    wasm, kernel, pwa, android, apk, aab, ios, ipa (signed on Mac)
+  build file.tohi -t apk|aab --release [--version-code 1] [--version-name 1.0]
+  signing init | remember | forget   Android upload key and Windows password storage
   build --fast --json file.tohi   Compile-only check for agents
   models          List built-in Cloudflare model IDs
   agent [--model ID] "request"  Print a compiler-checked draft. Never runs it.\n  ask [--model ID] "question"    TOHI Intelligence via Cloudflare or a custom provider
@@ -69,6 +71,7 @@ async function main(args) {
   if(!action||['help','--help','-h'].includes(action))return console.log(help)
   if(['version','--version','-v'].includes(action))return console.log('TOHI# '+version)
   if(['build','biuld'].includes(action.toLowerCase()))return require('./build.cjs').build(rest)
+  if(action==='signing')return require('./signing.cjs').command(rest)
   if(action==='models')return console.log(Object.entries(require('./models.json')).map(([id,name])=>id.padEnd(10)+name).join('\n'))
   if(action==='ask'||action==='agent')return require('./intelligence.cjs').ask(rest,action==='agent')
   if(action==='skills')return require('../ai/install.cjs').skills(rest)

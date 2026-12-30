@@ -131,3 +131,8 @@ option::checkmark{order:2;margin-inline-start:auto;color:var(--p)}
 .cm-editor .cm-tooltip-autocomplete ul li[aria-selected]{background:var(--sel);color:var(--md-onPrimaryContainer)}
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::picker(select),dialog::backdrop{animation:none!important;transition:none!important}}
+#androidOptions{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-bottom:12px;animation:rise .2s ease-out}
+#androidOptions label:first-child{grid-column:1/-1}
+#androidOptions label{color:var(--sub);font-size:13px}
+#androidOptions input{color:var(--ink);font:14px var(--mono);background:var(--hi)}
+#androidOptions input:focus{outline:2px solid var(--p)}

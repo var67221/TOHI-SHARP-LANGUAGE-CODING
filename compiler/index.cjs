@@ -145,10 +145,41 @@ function lexExpr(src, line=1){
       i++; toks.push({t:'STR',v,line,col:start+1}); continue;
     }
     if(/[0-9]/.test(c)||(c==='.'&&/[0-9]/.test(s[i+1]||''))){
-      while(i<s.length&&/[0-9.]/.test(s[i]))i++;
-      if(s[i]==='e'||s[i]==='E'){i++;if(s[i]==='+'||s[i]==='-')i++;while(i<s.length&&/[0-9]/.test(s[i]))i++}
-      if(!Number.isFinite(Number(s.slice(start,i))))throw tohiError('001','عدد غير صالح',line,start+1);
-      toks.push({t:'NUM',v:Number(s.slice(start,i)),line,col:start+1}); continue;
+      const invalid=()=>{throw tohiError('001','عدد غير صالح · Invalid number',line,start+1)}
+      const digits=(re,group=false)=>{
+        let n=0,arabic=false,underscore=false
+        while(i<s.length){
+          if(re.test(s[i])){i++;n++;continue}
+          if(s[i]!=='_'&&s[i]!=='٬')break
+          if(!n||!re.test(s[i+1]||''))invalid()
+          if(s[i]==='٬'){
+            if(!group||underscore||(arabic?n!==3:n>3))invalid()
+            arabic=true
+          }else{
+            if(arabic)invalid()
+            underscore=true
+          }
+          i++;n=0
+        }
+        if(arabic&&n!==3)invalid()
+        return n
+      }
+      const prefix=c==='0'?s[i+1]?.toLowerCase():''
+      if(prefix==='x'||prefix==='b'){
+        i+=2
+        if(!digits(prefix==='x'?/[0-9a-fA-F]/:/[01]/)||/[\w.]/.test(s[i]||''))invalid()
+      }else{
+        digits(/[0-9]/,true)
+        if(s[i]==='.'){i++;digits(/[0-9]/)}
+        if(s[i]==='e'||s[i]==='E'){
+          i++;if(s[i]==='+'||s[i]==='-')i++
+          if(!digits(/[0-9]/))invalid()
+        }
+        if(s[i]==='.')invalid()
+      }
+      const v=Number(s.slice(start,i).replace(/[_٬]/g,''))
+      if(!Number.isFinite(v))invalid()
+      toks.push({t:'NUM',v,line,col:start+1}); continue;
     }
     const two=s.slice(i,i+2), three=s.slice(i,i+3);
     if(['===','!=='].includes(three)){toks.push({t:'OP',v:three.slice(0,2),line,col:start+1});i+=3;continue}

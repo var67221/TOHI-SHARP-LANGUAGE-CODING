@@ -56,3 +56,30 @@ jobs:
           Start-Sleep 8
           if ($editor.HasExited) { throw 'Editor exited' }
           Stop-Process -Id $editor.Id
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Check Android releases using a disposable upload key and Windows DPAPI
+        shell: pwsh
+        run: |
+          $root = "$env:LOCALAPPDATA\Programs\TOHI XS CODE"
+          $cli = "$root\tohi.exe"
+          if (!(Test-Path "$env:ANDROID_HOME\build-tools\35.0.0\aapt2.exe") -or !(Test-Path "$env:ANDROID_HOME\platforms\android-35\android.jar")) {
+            & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" 'build-tools;35.0.0' 'platforms;android-35'
+          }
+          $env:TOHI_BUNDLETOOL = "$env:RUNNER_TEMP\bundletool.jar"
+          curl.exe -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o $env:TOHI_BUNDLETOOL
+          if ((Get-FileHash $env:TOHI_BUNDLETOOL).Hash -ne 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29') { throw 'Bundletool checksum' }
+          $env:TOHI_STORE_PASS = [guid]::NewGuid().ToString()
+          & $cli signing init
+          if ($LASTEXITCODE) { throw 'Key creation failed' }
+          & $cli signing remember
+          if ($LASTEXITCODE) { throw 'DPAPI failed' }
+          Remove-Item Env:TOHI_STORE_PASS
+          Copy-Item "$root\examples\tigris.tohi" main.tohi
+          foreach ($format in 'apk','aab') {
+            & $cli build main.tohi -t $format --release
+            if ($LASTEXITCODE -or !(Test-Path "main-release.$format")) { throw "No $format" }
+          }
+          & $cli signing forget

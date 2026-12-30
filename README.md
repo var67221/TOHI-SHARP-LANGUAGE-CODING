@@ -2,17 +2,48 @@
 
 [TOHI XS CODE](https://tohi-xs-code.pages.dev/) · [Programming in Iraqi Arabic](https://tohi-xs-code.pages.dev/iraqi-arabic/) · [لغة برمجة باللهجة العراقية](https://tohi-xs-code.pages.dev/ar/iraqi-arabic/)
 
-**TOHI# is an open-source programming language for creative coding, numerical work and interactive web projects.** Write English, Arabic and Iraqi Arabic in the same `.tohi` file. Use a terminal, an editor or a browser. The compiler targets the TOHI# bytecode VM and, for a supported subset, standalone Linux x86-64 machine code.
+**TOHI# is an open-source programming language for terminal tools, numerical work, Android apps and creative coding.** Write English, Arabic and Iraqi Arabic in the same `.tohi` file. Use a terminal, an editor or a browser. The compiler targets the TOHI# bytecode VM and, for a supported subset, standalone Linux x86-64 machine code.
 
-**TOHI# لغة برمجة مفتوحة المصدر** تدعم الإنجليزية والعربية واللهجة العراقية بنفس الملف. اكتب برنامجك وشغّله من الطرفية أو محررك المفضّل، وارسم وابنِ مشاريع تفاعلية من المتصفح.
+**TOHI# لغة برمجة مفتوحة المصدر** تدعم الإنجليزية والعربية واللهجة العراقية بنفس الملف. اكتب برنامجك وشغّله من الطرفية أو محررك المفضّل، وابنِ تطبيقات أندرويد موقّعة ومشاريع تفاعلية للويب.
 
 [Try TOHI#](https://tohi-xs-code.pages.dev/playground/) · [جرّب بالعربي](https://tohi-xs-code.pages.dev/ar/playground/) · [Reference](https://tohi-xs-code.pages.dev/reference/) · [الدليل العراقي والعربي](docs/README.ar.md) · [Downloads](https://tohi-xs-code.pages.dev/downloads/) · [MIT](LICENSE)
+
+## One program, two execution paths
+
+[Run this checkout example](examples/checkout.tohi) on the bytecode VM or compile it to a standalone Linux x86-64 executable. Both print **45000**. The program mixes Iraqi Arabic and English, applies a 10% discount and checks the result before printing.
+
+```tohi
+خلي السعر = ١٢٬٥٠٠
+LET quantity BE 4
+سوي خصم(مبلغ، معدل) = مبلغ * معدل / ١٠٠
+خلي المجموع = السعر * quantity
+خلي الصافي = المجموع - خصم(المجموع، ١٠)
+ASSERT الصافي == 45_000
+گول الصافي
+```
+
+```sh
+node cli/tohi.cjs run examples/checkout.tohi
+node cli/tohi.cjs build examples/checkout.tohi -t linux -o checkout.run
+./checkout.run
+```
+
+The shared lexer also accepts binary and hexadecimal literals such as `0b1010_0101` and `0xFF`. Try [linking an assembly function](examples/systems/bridge.tohi), [exporting i32 functions to WebAssembly](examples/systems/core.tohi) or [drawing the Tigris](examples/tigris.tohi).
+
+## Android release builds · توقيع تطبيقات أندرويد
+
+[Set up signing once · إعداد التوقيع](docs/android-release.md). Build an installable APK or a Play upload bundle. Both package the TOHI Web VM in an offline Android WebView. Use the CLI from this checkout or XS CODE 1.1.0.
+
+```sh
+tohi build main.tohi -t apk --release
+tohi build main.tohi -t aab --release
+```
 
 ## TOHI XS CODE and TOHI Build
 
 [Desktop and terminal guide](desktop/README.md) · [Windows build workflow](.github/workflows/windows.yml) · [Systems examples](examples/systems)
 
-Build from the terminal or the bilingual Windows editor. Export console EXEs, web apps, Android debug APKs with the Android SDK and iOS projects for Xcode. The systems targets support a limited integer subset. For agents, try `tohi build main.tohi --fast --json` or connect to `tohi mcp`. These commands require this source revision or the XS CODE bundle.
+Build from the terminal or the bilingual Windows editor. Export console EXEs, web apps, signed Android packages and iOS projects for Xcode. The systems targets support a limited integer subset. For agents, try `tohi build main.tohi --fast --json` or connect to `tohi mcp`. These commands require this source revision or the XS CODE bundle.
 
 [دليل المحرر والطرفية](desktop/README.md) يشرح التصدير من ويندوز ومتطلبات أندرويد وقيود آيفون وفحص الكود من الوكلاء. تگدر تشتغل محليًا بدون حساب، ومساعد TOHI Intelligence اختياري ويحتاج اتصال.
 

@@ -49,7 +49,7 @@ function setup(){
   if(s.eatSpace())return null
   if(s.match(/^(?:#|\/\/|NOTE\b).*/))return 'comment'
   if(s.match(/^"(?:[^"\\]|\\.)*"?/)||s.match(/^'[^']*'?/))return 'string'
-  if(s.match(/^[\p{N}]+(?:[.٫][\p{N}]+)?/u))return 'number'
+  if(s.match(/^(?:[0٠۰][xX][a-fA-F\p{N}_]+|[0٠۰][bB][01٠١۰۱_]+|\p{N}[\p{N}_٬]*(?:[.٫][\p{N}_]+)?(?:[eE][+-]?[\p{N}_]+)?)/u))return 'number'
   const w=s.match(/^[\p{L}_][\p{L}\p{N}_]*/u)
   if(w)return tokens.has(w[0])||/^[A-Z]+$/.test(w[0])?'keyword':'variableName'
   s.next();return null
@@ -141,7 +141,10 @@ async function task(op,target){
  const tab=active,d=data(tab)
  busy=true;status(t('Working…','جاري العمل…'))
  try{
-  const r=await call(op,{...d,target})
+  const release=target==='apkRelease'||target==='aab'
+  if(target==='apkRelease')target='apk'
+  const android=release?{release,id:$('appId').value.trim()||undefined,versionCode:$('versionCode').value,versionName:$('versionName').value}:{}
+  const r=await call(op,{...d,target,...android})
   if(!r)return status(t('Cancelled','أُلغي'))
   if(op==='build'){
    $('buildDialog').close()
@@ -164,12 +167,14 @@ async function task(op,target){
 const descriptions={
  exe:['Windows EXE','Standalone x64 console program with TOHI VM. No browser graphics.','ملف كونسول مستقل مع آلة اللغة. بدون رسوم المتصفح.'],
  html:['HTML','Standalone Web VM page.','صفحة ويب مستقلة.'],linux:['Linux ELF','Native x86-64 subset.','ملف مستقل لينكس للجزء المدعوم.'],
- apk:['Android APK','Local debug signature. Requires ANDROID_HOME, SDK 35, Build Tools 35.0.0 and JDK 17+.','توقيع تجريبي محلي. يحتاج ANDROID_HOME وأدوات 35.0.0 وJDK 17+.'],
+ apkRelease:['Android APK · Release','Use your upload key. Set up signing in TOHI CMD before export.','يستخدم مفتاح الرفع. جهّز التوقيع أولًا من TOHI CMD.'],
+ aab:['Android App Bundle · Release','Requires your upload key, Android SDK 35 and bundletool.','يحتاج مفتاح الرفع وحزمة Android SDK 35 وأداة bundletool.'],
+ apk:['Android APK · Debug','Local debug signature. Requires ANDROID_HOME, SDK 35, Build Tools 35.0.0 and JDK 17+.','توقيع تجريبي محلي. يحتاج ANDROID_HOME وأدوات 35.0.0 وJDK 17+.'],
  android:['Android Studio','Gradle project folder.','مجلد مشروع Gradle.'],ios:['iOS · XcodeGen','Swift project. Generate and sign in Xcode on macOS.','مشروع Swift. البناء والتوقيع في Xcode على ماك.'],
  wasm:['WebAssembly','Pure i32 functions.','دوال صحيحة ٣٢ بت.'],s:['x86-64 Assembly','GNU assembly, System V ABI.','أسمبلي GNU بواجهة System V.'],kernel:['Kernel · Multiboot','Experimental 32-bit ELF. Use QEMU only.','نواة تجريبية ٣٢ بت للمحاكي QEMU.'],
  source:['TOHI# bundle','Single source with imports.','ملف واحد مع المكتبات.'],asm:['VM disassembly','Text listing of VM instructions.','قائمة تعليمات الآلة.'],pwa:['Web app','Folder with offline cache for HTTPS.','مجلد تطبيق ويب مع تخزين محلي عبر HTTPS.'],vm:['Bytecode JSON','Inspect the compiled VM data.','بيانات الآلة الافتراضية للفحص.']
 }
-function hint(){put('hint',descriptions[$('target').value][ar?2:1]+' '+t('Fast check tests compilation only.','الفحص السريع يختبر الترجمة فقط.'))}
+function hint(){$('androidOptions').hidden=!['apkRelease','aab'].includes($('target').value);put('hint',descriptions[$('target').value][ar?2:1]+' '+t('Fast check tests compilation only.','الفحص السريع يختبر الترجمة فقط.'))}
 function chat(msg,cls=''){
  const n=document.createElement('pre');n.dir='auto';n.textContent=msg;n.className=cls;$('history').append(n);n.scrollIntoView({block:'nearest'})
 }

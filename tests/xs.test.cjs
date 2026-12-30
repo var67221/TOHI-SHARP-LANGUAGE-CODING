@@ -107,3 +107,32 @@ test('Cloudflare models match the CLI and return only the final assistant text',
  }
  await assert.rejects(assist({model:'unknown',prompt:'Hi'}),/Unknown Cloudflare/)
 })
+test('Grouped, Arabic, hexadecimal and binary literals preserve values and strings',()=>{
+ const {compile}=require('../compiler/service.cjs')
+ const {lexExpr}=require('../compiler/index.cjs')
+ assert.deepEqual(lexExpr('1_000 0xFF 0b10_01 1.25e+2 "1_0"').map(t=>t.v).slice(0,5),[1000,255,9,125,'1_0'])
+ for(const bad of ['0x','0b102','0x_1','1__2','12_','1_000_','1٬23','1.2.3','1e_2'])assert.throws(()=>compile('ASSERT '+bad+' == 0'),bad)
+ const output=spawnSync(process.execPath,['cli/tohi.cjs','run','examples/checkout.tohi'],{encoding:'utf8'})
+ assert.equal(output.stdout.trim(),'45000')
+ const wasm=system('TEACH mask() = 0xF0 + 0b11',{},'wasm')
+ assert.equal(new WebAssembly.Instance(new WebAssembly.Module(wasm)).exports.mask(),243)
+})
+test('Android release mode cannot silently fall back to debug',()=>{
+ const folder=tmp()
+ try{
+  function run(...args){
+   return spawnSync(process.execPath,['cli/tohi.cjs','build','examples/tigris.tohi','--json',...args],{encoding:'utf8',env:{...process.env,TOHI_KEYSTORE:path.join(folder,'absent.p12')}})
+  }
+  for(const args of [['-t','aab'],['-t','linux','--release'],['-t','apk','--release','--version-code','0'],['-t','aab','--release','--version-name','invalid"']]){
+   assert.equal(run(...args).status,1)
+  }
+  for(const t of ['apk','aab']){
+   const dest=path.join(folder,'out.'+t)
+   const r=run('-t',t,'--release','-o',dest)
+   assert.equal(r.status,1)
+   assert.match(r.stdout,/Missing release keystore/)
+   assert.equal(fs.existsSync(dest),false)
+   assert.equal(JSON.parse(run('-t',t,'--release','--fast').stdout).stage,'compile')
+  }
+ }finally{fs.rmSync(folder,{recursive:true,force:true})}
+})

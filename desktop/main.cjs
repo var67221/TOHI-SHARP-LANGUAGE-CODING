@@ -85,7 +85,10 @@ const handler=async(op,a)=>{
   for(const [id,src] of a.buffers||[])if(opened.has(id)&&typeof src==='string')data.buffers.push([paths.get(id),src])
   if(op==='build'){
    if(!Object.hasOwn(suffix,a.target))throw Error('Unknown target')
-   const r=await dialog.showSaveDialog(win,{title:'TOHI Build · '+a.target,defaultPath:path.parse(name).name+'.'+suffix[a.target]})
+   if(a.release===true&&['apk','aab'].includes(a.target)){
+    Object.assign(data,{release:true,id:a.id,versionCode:a.versionCode,versionName:a.versionName})
+   }
+   const r=await dialog.showSaveDialog(win,{title:'TOHI Build · '+a.target,defaultPath:path.parse(name).name+(data.release?'-release':'')+'.'+suffix[a.target]})
    if(r.canceled)return null
    data.dest=r.filePath
    data.runner=app.isPackaged?path.join(path.dirname(process.execPath),'tohi.exe'):path.resolve(__dirname,'../../tohi.exe')

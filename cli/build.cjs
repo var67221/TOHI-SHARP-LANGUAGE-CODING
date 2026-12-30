@@ -4,7 +4,7 @@ const {bundleSource,loadProgram,disassemble}=require('../compiler/index.cjs')
 const {project}=require('../compiler/project.cjs')
 const {system}=require('../native/system.cjs')
 const native=require('../native/cli.cjs')
-const suffix={linux:'run',exe:'exe',html:'html',vm:'tohib',asm:'asm.txt',source:'bundle.tohi',s:'s',kernel:'elf',wasm:'wasm',android:'android',apk:'apk',ios:'ios',ipa:'ipa',pwa:'web'}
+const suffix={linux:'run',exe:'exe',html:'html',vm:'tohib',asm:'asm.txt',source:'bundle.tohi',s:'s',kernel:'elf',wasm:'wasm',android:'android',apk:'apk',aab:'aab',ios:'ios',ipa:'ipa',pwa:'web'}
 const aliases={web:'html',win:'exe',windows:'exe',elf:'linux',assembly:'s',bytecode:'vm',bundle:'source'}
 function validate(src,options,target){
  if(target==='linux')return {bytes:native(src,options).out.length}
@@ -28,7 +28,7 @@ function windows(bundle,runner){
  const len=Buffer.alloc(4);len.writeUInt32LE(data.length)
  return Buffer.concat([base,data,len,Buffer.from('TOHI-VM-APP!')])
 }
-function product(src,opts,target,name,id,runner){
+function product(src,opts,target,name,id,runner,android){
  if(target==='linux')return Buffer.from(native(src,opts).out)
  if(['kernel','s','wasm'].includes(target))return system(src,opts,target)
  if(target==='source')return bundleSource(loadProgram(src,opts).units)
@@ -43,7 +43,7 @@ function product(src,opts,target,name,id,runner){
   'manifest.webmanifest':JSON.stringify({name,short_name:name.slice(0,12),display:'standalone',start_url:'./index.html',icons:[{src:'icon.svg',type:'image/svg+xml',sizes:'any'}]}),
   'icon.svg':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="36" fill="#593897"/><text x="14" y="86" fill="white" font-family="sans-serif" font-size="64">T#</text></svg>',
   'sw.js':`const key=self.registration.scope;self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon.svg'])));self.onfetch=e=>{if(e.request.method==='GET'&&e.request.url.startsWith(key))e.respondWith(fetch(e.request).catch(()=>caches.open(key).then(c=>c.match(e.request))))}`}
- return require('./mobile.cjs').mobile(target,html,name,id)
+ return require('./mobile.cjs').mobile(target,html,name,id,android)
 }
 function save(dest,data,mode){
  if(Buffer.isBuffer(data)||typeof data==='string')return fs.writeFileSync(dest,data,{flag:'wx',mode})
@@ -53,31 +53,41 @@ function save(dest,data,mode){
   fs.mkdirSync(path.dirname(fn),{recursive:true});fs.writeFileSync(fn,v,{flag:'wx'})
  }
 }
-function make({file,src,options,target,dest,id,runner,fast=false}){
+function make({file,src,options,target,dest,id,runner,fast=false,release=false,versionCode,versionName}){
  const begin=performance.now()
  target=Object.hasOwn(aliases,target)?aliases[target]:target
  if(!Object.hasOwn(suffix,target))throw Error('Supported targets: '+Object.keys(suffix).join(', '))
+ if(release&&!['apk','aab'].includes(target))throw Error('--release requires -t apk or -t aab')
+ if(target==='aab'&&!release)throw Error('AAB requires --release')
+ if(versionCode!==undefined||versionName!==undefined){
+  if(!['apk','aab','android'].includes(target))throw Error('Version flags require an Android target')
+  if(versionCode!==undefined&&(!/^[1-9][0-9]{0,9}$/.test(versionCode)||Number(versionCode)>2100000000))throw Error('Invalid --version-code')
+  if(versionName!==undefined&&!/^[0-9A-Za-z][0-9A-Za-z._+-]{0,63}$/.test(versionName))throw Error('Invalid --version-name')
+ }
  if(fast)return {ok:true,target,stage:'compile',...validate(src,options,target),ms:Math.round(performance.now()-begin)}
  const name=path.parse(file).name
- dest=path.resolve(dest||path.join(path.dirname(file),name+'.'+suffix[target]))
+ dest=path.resolve(dest||path.join(path.dirname(file),name+(release?'-release':'')+'.'+suffix[target]))
  if(fs.existsSync(dest))throw Error('Output exists: '+dest)
- const productData=product(src,options,target,name,id,runner)
+ const productData=product(src,options,target,name,id,runner,{release,versionCode,versionName})
  if(target==='ipa')require('./mobile.cjs').ipa(productData,dest)
  else save(dest,productData,target==='linux'?0o755:0o644)
- return {ok:true,target,output:dest,ms:Math.round(performance.now()-begin),...(target==='apk'?{signing:'debug'}:{})}
+ return {ok:true,target,output:dest,ms:Math.round(performance.now()-begin),...(release?{signing:'release'}:target==='apk'?{signing:'debug'}:{})}
 }
 function build(args){
  const json=args.includes('--json'),report=obj=>console.log(json?JSON.stringify(obj):obj.output||'OK '+obj.target+' · '+obj.ms+' ms')
  try{
-  let file,target,dest,id,fast=false
+  let file,target,dest,id,fast=false,release=false,versionCode,versionName
   for(let i=0;i<args.length;i++){
    const a=args[i]
    if(a==='--json')continue
+   if(a==='--release'){release=true;continue}
    if(a==='--fast'){fast=true;continue}
-   if(['-o','--target','-t','--id'].includes(a)){
+   if(['-o','--target','-t','--id','--version-code','--version-name'].includes(a)){
     const v=args[++i];if(!v||v.startsWith('-'))throw Error('Missing value for '+a)
     if(a==='-o')dest=v
     else if(a==='--id')id=v
+    else if(a==='--version-code')versionCode=v
+    else if(a==='--version-name')versionName=v
     else target=v.toLowerCase()
    }else if(!file&&(a==='-'||!a.startsWith('-')))file=a
    else throw Error('Unexpected argument '+a)
@@ -86,7 +96,7 @@ function build(args){
   if(fast&&dest)throw Error('--fast checks the compiler without writing files')
   target??=dest&&Object.hasOwn(suffix,path.extname(dest).slice(1).toLowerCase())?path.extname(dest).slice(1).toLowerCase():fast?'vm':'linux'
   if(file==='-'&&!fast)throw Error('stdin is allowed only for --fast')
-  const result=make({file,src:fs.readFileSync(file==='-'&&fast?0:file,'utf8'),options:file==='-'?{}:project(file),target,dest,id,fast})
+  const result=make({file,src:fs.readFileSync(file==='-'&&fast?0:file,'utf8'),options:file==='-'?{}:project(file),target,dest,id,fast,release,versionCode,versionName})
   report(result)
  }catch(e){
   if(!json)throw e
