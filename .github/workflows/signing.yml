@@ -1,0 +1,32 @@
+name: Windows signing regression
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  signing:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - shell: pwsh
+        run: |
+          $env:TOHI_STORE_PASS = [guid]::NewGuid().ToString()
+          node cli/tohi.cjs signing init
+          if ($LASTEXITCODE) { throw 'init' }
+          $log = node cli/tohi.cjs signing remember 2>&1
+          if ($LASTEXITCODE) {
+            foreach ($line in $log) {
+              $message = "$line".Replace($env:TOHI_STORE_PASS, '***')
+              if ($message.Length -lt 260) { Write-Host "::error::$message" }
+            }
+            exit 1
+          }
+          node -e "const s=require('./cli/signing.cjs');const pass=process.env.TOHI_STORE_PASS;delete process.env.TOHI_STORE_PASS;if(s.credentials().env.TOHI_STORE_PASS!==pass)throw Error('Vault mismatch')"
+          if ($LASTEXITCODE) { Write-Host '::error::Cannot read vault'; exit 1 }
+          node cli/tohi.cjs signing forget

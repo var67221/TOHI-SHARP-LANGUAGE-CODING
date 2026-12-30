@@ -11,8 +11,8 @@ function settings(){
  return {key,alias}
 }
 function powershell(script,interactive=false){
- const exe=path.join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe')
- return execFileSync(exe,['-NoProfile','-Command',"$ErrorActionPreference='Stop';"+script],{encoding:'utf8',stdio:interactive?'inherit':'pipe',windowsHide:!interactive,env:{...process.env,TOHI_VAULT:vault,TOHI_KS:settings().key,TOHI_ALIAS:settings().alias}})
+ const exe=path.join(process.env.SystemRoot||process.env.SYSTEMROOT,'System32','WindowsPowerShell','v1.0','powershell.exe')
+ return execFileSync(exe,['-NoProfile','-EncodedCommand',Buffer.from("$ErrorActionPreference='Stop';"+script,'utf16le').toString('base64')],{encoding:'utf8',stdio:interactive?'inherit':'pipe',windowsHide:!interactive,env:{...process.env,TOHI_VAULT:vault,TOHI_KS:settings().key,TOHI_ALIAS:settings().alias}})
 }
 function credentials(){
  const {key,alias}=settings()
@@ -35,7 +35,7 @@ function command(args){
   if(!win||process.env.TOHI_KEYSTORE||!fs.existsSync(key))throw Error('Requires Windows and the default upload.p12 keystore')
   powershell(`$s=if($env:TOHI_STORE_PASS){ConvertTo-SecureString $env:TOHI_STORE_PASS -AsPlainText -Force}else{Read-Host 'Keystore password' -AsSecureString}
    $env:TOHI_STORE_PASS=[Net.NetworkCredential]::new("",$s).Password
-   & keytool -list -keystore $env:TOHI_KS -alias $env:TOHI_ALIAS -storepass:env TOHI_STORE_PASS | Out-Null
+   & keytool '-list' '-keystore' $env:TOHI_KS '-alias' $env:TOHI_ALIAS '-storepass:env' TOHI_STORE_PASS | Out-Null
    if($LASTEXITCODE -ne 0){exit 1}
    [IO.File]::WriteAllText($env:TOHI_VAULT,(ConvertFrom-SecureString $s),[Text.Encoding]::ASCII)`,true)
   return console.log('Password protected for this Windows account. Use tohi signing forget to remove it.')
