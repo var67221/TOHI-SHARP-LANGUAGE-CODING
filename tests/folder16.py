@@ -1,6 +1,6 @@
 """Verify asset-backed projects on both localized Studio interfaces."""
 from pathlib import Path
-import shutil
+import shutil, base64, os
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
@@ -11,7 +11,24 @@ with sync_playwright() as pw:
         tab.goto('https://studio.test/?lang='+lang)
         assert tab.locator('.badge').first.is_visible()
         for folder in ['cafe','relay']:
-            tab.locator('#folder16').set_input_files(str(Path('examples',folder).resolve()))
+            root=Path('examples',folder)
+            picker=tab.locator('#folder16')
+            if os.getenv('CI'):
+                # Headless runners may block the native directory chooser.
+                files=[(f.relative_to(root.parent).as_posix(),base64.b64encode(f.read_bytes()).decode())
+                       for f in root.rglob('*') if f.is_file()]
+                picker.evaluate("""(el, files)=>{
+                    const data=new DataTransfer()
+                    for(const [path,b64] of files){
+                        const file=new File([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],path.split('/').pop())
+                        Object.defineProperty(file,'webkitRelativePath',{value:path})
+                        data.items.add(file)
+                    }
+                    el.files=data.files
+                    el.dispatchEvent(new Event('change',{bubbles:true}))
+                }""",files)
+            else:
+                picker.set_input_files(str(root.resolve()))
             tab.wait_for_function("name=>workspace.names.includes(name)",arg='logic/'+('flight' if folder=='relay' else 'prices')+'.tohi')
             assert tab.evaluate("!!compileOnly()")
             tab.locator('#run').click()
