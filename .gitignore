@@ -17,3 +17,4 @@ out/
 *.dpapi
 *.aab
 *.apk
+.tohi-tests.json

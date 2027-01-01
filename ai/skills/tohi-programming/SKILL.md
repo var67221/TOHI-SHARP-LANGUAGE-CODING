@@ -19,8 +19,8 @@ Try [a small bilingual test](examples/total.test.tohi). In Arabic, explain the r
 
 ## Install the CLI
 
-If `tohi` is missing, install version 17.0.0 (needs Node.js 20 or newer), then confirm with `tohi --version`:
+If `tohi` is missing, install version 17.1.0 (needs Node.js 20 or newer), then confirm with `tohi --version`:
 
 ```bash
-npm install -g https://tohi-xs-code.pages.dev/files/tohi-lang-17.0.0.tgz
+npm install -g https://tohi-xs-code.pages.dev/files/tohi-lang-17.1.0.tgz
 ```

@@ -1,6 +1,6 @@
 # TOHI#
 
-[TOHI XS CODE](https://tohi-xs-code.pages.dev/) · [Programming in Iraqi Arabic](https://tohi-xs-code.pages.dev/iraqi-arabic/) · [لغة برمجة باللهجة العراقية](https://tohi-xs-code.pages.dev/ar/iraqi-arabic/)
+[TOHI#](https://tohi-xs-code.pages.dev/) · [Programming in Iraqi Arabic](https://tohi-xs-code.pages.dev/iraqi-arabic/) · [لغة برمجة باللهجة العراقية](https://tohi-xs-code.pages.dev/ar/iraqi-arabic/)
 
 **TOHI# is an open-source programming language for terminal tools, numerical work, Android apps and creative coding.** Write English, Arabic and Iraqi Arabic in the same `.tohi` file. Use a terminal, an editor or a browser. The compiler targets the TOHI# bytecode VM and, for a supported subset, standalone Linux x86-64 machine code.
 
@@ -8,9 +8,9 @@
 
 [Try TOHI#](https://tohi-xs-code.pages.dev/playground/) · [جرّب بالعربي](https://tohi-xs-code.pages.dev/ar/playground/) · [Reference](https://tohi-xs-code.pages.dev/reference/) · [الدليل العراقي والعربي](docs/README.ar.md) · [Downloads](https://tohi-xs-code.pages.dev/downloads/) · [MIT](LICENSE)
 
-## TOHI# 16 · Build a project
+## TOHI# 17.1 · Build a project
 
-[Windows installer](https://github.com/var67221/tohi-lang/releases/download/v16.0.0/TOHI-XS-CODE-Setup-x64.exe) · [Portable editor, CMD and VSIX](https://github.com/var67221/tohi-lang/releases/tag/v16.0.0) · [Project and asset guide](desktop/README.md#projects--المشاريع)
+[Windows language installer](https://github.com/var67221/tohi-lang/releases/download/v17.1.0/TOHI-17.1-Windows-x64.exe) · [Integration guide / التكامل](INTEGRATION.md) · [Web Studio](https://tohi-xs-code.pages.dev/studio/)
 
 ![Lunar Relay running from a standalone TOHI web export](docs/relay.png)
 
@@ -27,7 +27,7 @@ tohi build cafe -t pwa
 tohi build screen -t kernel
 ```
 
-Open `relay/main.html` offline. In the desktop editor, open the project folder and select main.tohi. Use F5 to play or Ctrl+B to export. These graphics run on the web VM. The experimental kernel backend uses a smaller integer language and runs in QEMU. The Windows EXE program target supports console programs.
+Open `relay/main.html` offline. Import the project folder in Web Studio or edit its files in VS Code. These graphics run on the web VM. The experimental kernel backend uses a smaller integer language and runs in QEMU. The Windows EXE program target supports console programs.
 
 بالإصدار ١٦ تگدر تبدي من لعبة أو تطبيق أو مثال نواة. ملفات الدوال تبقى داخل مجلدات المشروع. الصور والأصوات والبيانات تُدمج بنسخة الويب وقت البناء. اضغط على اللوحة للبدء، وبعدها حرّك المركبة باللمس أو الأسهم حتى تجمع ثمان كرات طاقة.
 
@@ -55,20 +55,18 @@ The shared lexer also accepts binary and hexadecimal literals such as `0b1010_01
 
 ## Android release builds · توقيع تطبيقات أندرويد
 
-[Set up signing once · إعداد التوقيع](docs/android-release.md). Build an installable APK or a Play upload bundle. Both package the TOHI Web VM in an offline Android WebView. Use the CLI from this checkout or XS CODE 16.
+[Set up signing once · إعداد التوقيع](docs/android-release.md). Build an installable APK or a Play upload bundle. Both package the TOHI Web VM in an offline Android WebView. Use the CLI from this checkout or TOHI CMD.
 
 ```sh
 tohi build main.tohi -t apk --release
 tohi build main.tohi -t aab --release
 ```
 
-## TOHI XS CODE and TOHI Build
+## Standalone development
 
-[Desktop and terminal guide](desktop/README.md) · [Windows build workflow](.github/workflows/windows.yml) · [Systems examples](examples/systems)
+Use [TOHI CMD, VS Code, LSP or GitHub Actions](INTEGRATION.md). Run `tohi test --changed` for affected tests, `tohi probe examples/verify/square.tohi squareOK` for sampled integer properties, and `GUARD month IN 1..12` for runtime range checks. Studio is web-only.
 
-Build from the terminal or the bilingual Windows editor. Export console EXEs, web apps, signed Android packages and iOS projects for Xcode. The systems targets support a limited integer subset. For agents, try `tohi build main.tohi --fast --json` or connect to `tohi mcp`. These commands require this source revision or the XS CODE bundle.
-
-[دليل المحرر والطرفية](desktop/README.md) يشرح التصدير من ويندوز ومتطلبات أندرويد وقيود آيفون وفحص الكود من الوكلاء. تگدر تشتغل محليًا بدون حساب، ومساعد TOHI Intelligence اختياري ويحتاج اتصال.
+استخدم [دليل التكامل](INTEGRATION.md) للبرمجة من أي محرر أو من الطرفية. الاستوديو متاح على الويب ويمكنك تصدير ملفات مشروعك ووسائطه بصيغة ZIP.
 
 ## Your first program
 
@@ -94,12 +92,12 @@ ENOUGH</pre></td>
 
 ## Install and run
 
-[Download the versioned CLI archive](https://tohi-xs-code.pages.dev/files/tohi-lang-17.0.0.tgz) if you prefer to install offline.
+[Download the versioned CLI archive](https://tohi-xs-code.pages.dev/files/tohi-lang-17.1.0.tgz) if you prefer to install offline.
 
 Install [Node.js](https://nodejs.org/) 20 or newer and npm. The versioned CLI archive includes the compiler, both backends, built-in libraries, language server and AI tools. It has no external runtime packages.
 
 ```sh
-npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-17.0.0.tgz
+npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-17.1.0.tgz
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi

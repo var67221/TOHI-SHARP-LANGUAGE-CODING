@@ -28,7 +28,7 @@ def home(ar,examples):
 <div class="hero-copy">
 <a class="version" href="{path('changelog',ar)}"><span class="live"></span><bdi dir="ltr">v{VERSION}</bdi> <span class="divider"></span>{t('What’s new','شنو الجديد')}{arrow}</a>
 <h1 dir="ltr">TOHI<span>#</span></h1>
-<p>{lang}</p><div class="row">{link(path('playground',ar),icon('play_arrow')+t('Try online','جرّب الآن'),'btn large')}{link(path('downloads',ar),t('XS CODE 16 for Windows','تحميل XS CODE 16 لويندوز')+arrow,'btn large alt')}</div>
+<p>{lang}</p><div class="row">{link(path('playground',ar),icon('play_arrow')+t('Try online','جرّب الآن'),'btn large')}{link(path('downloads',ar),t('TOHI# 17.1 for Windows','تحميل TOHI# 17.1 لويندوز')+arrow,'btn large alt')}</div>
 </div>
 <div class="art">
 <img id="artwork" width="760" height="570" alt="{name}" src="/tigris.svg" fetchpriority="high">
@@ -71,7 +71,7 @@ def extra(ar,examples):
     guide+=h('Mix dialects and English in one program','اخلط العراقي والفصحى والإنكليزية بملف واحد')
     guide+=code('خلي عدد = ٧\nSAY عدد × ٣\nاطبع عدد + ١\nگول عدد')+p('The output is 21, 8 and 7. SAY, اطبع and گول call the same output instruction.','الناتج ٢١ ثم ٨ ثم ٧. الكلمات الثلاث تنفّذ نفس أمر الطباعة.')
     guide+=h('Run the same file outside the browser','شغّل نفس الملف من الطرفية')
-    guide+=link('/examples/budget.tohi',t('Download budget.tohi','تنزيل budget.tohi'),'text-link')+code('npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-17.0.0.tgz\ntohi run budget.tohi\ntohi check --native budget.tohi\ntohi build budget.tohi\n./budget.run')
+    guide+=link('/examples/budget.tohi',t('Download budget.tohi','تنزيل budget.tohi'),'text-link')+code('npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-17.1.0.tgz\ntohi run budget.tohi\ntohi check --native budget.tohi\ntohi build budget.tohi\n./budget.run')
     guide+=p('Use Node.js 20+ and npm for the CLI. Run the final command on Linux x86-64. This numerical example compiles to a standalone program. The VM also supports dynamic lists, Unicode and closures. Use the browser for events and animation.','للطرفية تحتاج Node.js 20 أو أحدث وnpm. شغّل الأمر الأخير على لينكس x86-64. هذا المثال الحسابي يتحول لبرنامج مستقل. تدعم الآلة الافتراضية القوائم الديناميكية ونصوص Unicode والدوال التي تتذكر المتغيّرات. للأحداث والحركة استخدم المتصفح.')
     guide+=h('Next steps','جرّب مشاريع أكبر')+'<div class="row">'+''.join(link(path(k,ar),routes[k][ar],'btn alt') for k in ['libraries','tools','native','reference'])+'</div>'
     render('iraqi-arabic',ar,t('Learn TOHI#, an open-source programming language with human-readable Iraqi Arabic commands. Write a function, check a calculation and compile it for Linux.','تعلّم TOHI#، لغة برمجة باللهجة العراقية بأوامر قريبة من لغة البشر. اكتب دالة لحساب الميزانية واختبرها وشغّلها بملف مستقل على لينكس.'),guide)

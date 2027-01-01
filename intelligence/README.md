@@ -1,6 +1,6 @@
 # TOHI Intelligence
 
-The desktop and CLI share this optional Cloudflare Worker. For user configuration see the [desktop guide](../desktop/README.md#intelligence). No private key belongs in a client build.
+The CLI can use this optional Cloudflare Worker. For user configuration see the [desktop guide](../desktop/README.md#intelligence). No private key belongs in a client build.
 
 To host a separate copy, deploy worker.mjs as an ES module with a recent Workers compatibility date and enable workers.dev or a custom hostname. Bind Workers AI as AI, the local Durable Object Budget as BUDGET with an initial SQLite class migration, and a rate limiter LIMIT with a unique namespace, limit 4 and period 60 seconds. Review account quotas before exposing the URL. Change the built-in URL in cli/intelligence.cjs for your build. The custom provider field expects the OpenAI chat format.
 

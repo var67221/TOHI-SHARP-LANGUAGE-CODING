@@ -1,6 +1,12 @@
 # TOHI# changelog
 
 
+## 17.1.0
+
+- Added range guards, seeded integer property checks and dependency-aware test selection.
+- Replaced the desktop editor distribution with Windows CLI and Explorer integration.
+- Web Studio now exports project ZIPs and omits the AI link. CLI agent tools remain optional.
+
 ## 17.0.0
 
 - The language server no longer goes silent on Windows for a file URI without a drive letter.

@@ -186,6 +186,6 @@ const workspace=(()=>{
     tab('code')
     toast(label('Formatted · ','تم التنسيق · ')+active,'s')
   }
-  return {start,persist,remember,options,source,open,importFiles,importFolder,create,restore,single,changeEntry,remove,bundle,format,
+  return {snapshot,start,persist,remember,options,source,open,importFiles,importFolder,create,restore,single,changeEntry,remove,bundle,format,
     get active(){return active},get entry(){return entry},get names(){return [...docs.keys()]}}
 })()

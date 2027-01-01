@@ -9,6 +9,8 @@ const native = require('../native/cli.cjs')
 const version = require('../package.json').version
 const help = `TOHI# Programming Language ${version}
 Usage: tohi <command> file.tohi
+  probe file.tohi predicate [count] [seed]  Test a unary property and shrink failures
+  test --changed [dir]   Run affected trusted tests using project input hashes
   run              Run trusted terminal code on the TOHI bytecode VM
   check            Parse, optimize and compile without execution
   check --native   Compile for Linux x86-64 in memory without writing or running a file
@@ -70,6 +72,9 @@ async function run(bundle) {
 
 async function main(args) {
   const [action,...rest]=args
+  if(action==='folder'||action==='inspect')return require('./explorer.cjs')(action,rest,main)
+  if(action==='probe')return require('./verify.cjs').probe(rest,run)
+  if(action==='test'&&rest.includes('--changed')){const a=rest.filter(x=>x!=='--changed');if(a.length>1)throw Error(help);return require('./verify.cjs').changed(path.resolve(a[0]||'.'),run)}
   if(!action||['help','--help','-h'].includes(action))return console.log(help)
   if(['version','--version','-v'].includes(action))return console.log('TOHI# '+version)
   if(['build','biuld'].includes(action.toLowerCase()))return require('./build.cjs').build(rest)

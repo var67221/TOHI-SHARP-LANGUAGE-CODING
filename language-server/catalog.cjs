@@ -32,6 +32,7 @@ entry('SUM|AVG|LENGTH|COUNT|FIRST|LAST','Numeric list operation · دالة قا
 entry('RAD|DEG|SIN|COS|ABS|SQRT|MIN|MAX|DIST|LERP|CLAMP|MAP|WRAP','Math function · دالة رياضية','')
 entry('TIME|DT|WIDTH|HEIGHT|MOUSE','Web environment value · قيمة من بيئة الويب','')
 entry('USE|استخدم|استعمل|جيب','Import a bundled library or a relative .tohi file · استيراد مكتبة','USE "geometry"')
+entry('GUARD|احصر|خلي بحدود','Require a value inside inclusive bounds · تحقق من نطاق شامل','GUARD month IN 1..12')
 entry('ASSERT|تحقق|تأكد|تاكد','Require a condition, with an optional message · تحقق من شرط','ASSERT amount >= 0, "Negative amount"')
 entry('دع','Declare a variable · تعريف متغير','دع س = ٤')
 entry('ثابت','Declare a constant · تعريف ثابت','ثابت حد = ١٠')

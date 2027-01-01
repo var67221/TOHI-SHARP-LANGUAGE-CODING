@@ -4,7 +4,6 @@ const action=(id,fn)=>$(id).onclick=()=>{
   try{fn()}catch(e){toast(diagnostic(e),'e')}
 }
 $('home').href='https://tohi-82x.pages.dev/'+(EN?'':'ar/')
-$('ai-help').href=$('home').href+'ai/'
 action('mobile-bench',runBenchmark)
 action('format',workspace.format)
 action('bundle',()=>saveFile(new Blob([workspace.bundle()],{type:'text/plain'}),'project.bundle.tohi'))
@@ -213,4 +212,31 @@ document.addEventListener('pointerdown',e=>{if(!choices.contains(e.target)&&e.ta
 document.addEventListener('tohi-appearance',e=>{
   $('h').value=Math.round(e.detail.hue)
   if(e.target===document&&document.activeElement!==$('theme'))$('theme').value='material'
+})
+
+// ZIP store mode preserves module paths and binary media without a web service.
+action('zip-project',()=>{
+  const {files,assets}=workspace.snapshot(),enc=new TextEncoder()
+  const parts=[],directory=[]
+  let offset=0,size=0
+  const u16=n=>[n&255,n>>>8&255],u32=n=>[...u16(n),...u16(n>>>16)]
+  const entries=[...files,...assets]
+  for(const [path,value] of entries){
+    if(/[\\:\x00-\x1f]/.test(path)||path.split('/').some(p=>!p||p.startsWith('.')))throw Error('Invalid project path')
+    const name=enc.encode(path)
+    const data=/\.(png|jpe?g|webp|wav|mp3|ogg)$/i.test(path)
+      ?Uint8Array.from(atob(value.split(',')[1]),c=>c.charCodeAt(0)):enc.encode(value)
+    let crc=-1
+    for(const byte of data){
+      crc^=byte
+      for(let i=0;i<8;i++)crc=crc&1?(crc>>>1)^0xedb88320:crc>>>1
+    }
+    const fields=[...u16(20),...u16(2048),0,0,0,0,33,0,...u32(~crc),...u32(data.length),...u32(data.length),...u16(name.length),0,0]
+    parts.push(new Uint8Array([80,75,3,4,...fields]),name,data)
+    directory.push(new Uint8Array([80,75,1,2,20,0,...fields,...Array(10).fill(0),...u32(offset)]),name)
+    offset+=30+name.length+data.length;size+=46+name.length
+  }
+  const count=u16(entries.length)
+  const end=new Uint8Array([80,75,5,6,0,0,0,0,...count,...count,...u32(size),...u32(offset),0,0])
+  saveFile(new Blob([...parts,...directory,end],{type:'application/zip'}),'tohi-project.zip')
 })

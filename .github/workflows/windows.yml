@@ -1,140 +1,40 @@
-name: TOHI XS CODE Windows
-on:
-  workflow_dispatch:
-    inputs:
-      publish:
-        type: boolean
-        default: false
-        description: Publish v17.0.0 after verification
+name: Windows language integration
+on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
-  package:
-    runs-on: ubuntu-latest
+  windows:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
-          node-version: 24
-      - run: |
-          npm test
-          npm run test:native
-          npm ci --prefix design
-          npm ci --prefix desktop
-          npm install --prefix "$RUNNER_TEMP/sdk" --force --ignore-scripts node-linux-x64@26.15.1 node-win-x64@26.15.1
-          sdk="$RUNNER_TEMP/sdk/node_modules"
-          "$sdk/node-linux-x64/bin/node" scripts/sea.cjs dist/tohi.exe "$sdk/node-win-x64/bin/node.exe"
-          npm run build --prefix desktop
-          curl -fsSL --retry 3 https://github.com/electron/electron/releases/download/v45.8.3/electron-v45.8.3-win32-x64.zip -o electron.zip
-          echo 'ecd177071a451c969516cc945187ea1c9dcd5c95804c852081e8d36a994c7600  electron.zip' | sha256sum -c
-          unzip -q electron.zip -d win
-          curl -fsSL --retry 3 https://raw.githubusercontent.com/nodejs/node/v26.15.1/LICENSE -o NODE-LICENSE
-          node desktop/package-win.cjs win NODE-LICENSE
-          node desktop/manifest.cjs
-          sudo apt-get update -qq
-          sudo apt-get install -y nsis
-          makensis -V2 desktop/setup.nsi
-          npm pack --pack-destination dist
-          npm ci --prefix editors/vscode
-          npm run package --prefix editors/vscode
-          cd dist
-          zip -q -1 -r TOHI-XS-CODE-17-Windows-x64.zip 'TOHI XS CODE'
-          cd 'TOHI XS CODE'
-          zip -q -1 -r ../TOHI-CMD-17-x64.zip tohi.exe 'TOHI CMD.cmd' *LICENSE.txt START.md examples
-          cd ..
-          sha256sum tohi.vsix tohi-lang-17.0.0.tgz TOHI-*.zip TOHI-XS-CODE-Setup-x64.exe > SHA256SUMS.txt
-      - uses: actions/upload-artifact@v6
-        with:
-          name: Windows-x64
-          path: |
-            dist/TOHI-XS-CODE-Setup-x64.exe
-            dist/TOHI-*.zip
-            dist/SHA256SUMS.txt
-            dist/tohi.vsix
-            dist/tohi-lang-17.0.0.tgz
-          compression-level: 0
-  smoke:
-    needs: package
-    runs-on: windows-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/download-artifact@v7
-        with:
-          name: Windows-x64
+          node-version: 26.15.1
       - shell: pwsh
         run: |
-          $setup = Start-Process .\TOHI-XS-CODE-Setup-x64.exe -ArgumentList '/S' -Wait -PassThru
-          if ($setup.ExitCode) { throw 'Install failed' }
-          $root = "$env:LOCALAPPDATA\Programs\TOHI XS CODE"
-          $cli = "$root\tohi.exe"
-          & $cli version
-          $check = 'SAY 42' | & $cli build - --fast --json | ConvertFrom-Json
-          if (!$check.ok) { throw 'Compile failed' }
-          & $cli build "$root\examples\budget.tohi" -t exe -o budget.exe
-          if ((.\budget.exe) -ne '26000') { throw 'EXE output' }
-          & $cli build "$root\examples\systems\core.tohi" -t wasm -o core.wasm
-          if (!(Test-Path core.wasm)) { throw 'WASM failed' }
-          $editor = Start-Process "$root\TOHI XS CODE.exe" -PassThru
-          Start-Sleep 8
-          if ($editor.HasExited) { throw 'Editor exited' }
-          Stop-Process -Id $editor.Id
-      - uses: actions/setup-java@v5
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm ci --prefix design
+          node scripts/sea.cjs dist/tohi.exe
+          Invoke-WebRequest https://raw.githubusercontent.com/nodejs/node/v26.15.1/LICENSE -OutFile dist/NODE-LICENSE
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 windows\setup.nsi
+          $p = Start-Process dist\TOHI-17.1-Windows-x64.exe -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode) { throw 'setup failed' }
+          $dir = "$env:LOCALAPPDATA\Programs\TOHI Language"
+          $reg = 'HKCU:\Software\Classes\.tohi\ShellNew'
+          if (!(Test-Path $reg) -or 'NullFile' -notin (Get-Item $reg).GetValueNames()) { throw 'Missing New command' }
+          & .\windows\Review-Downloads.ps1
+          & "$dir\tohi.exe" version
+          & "$dir\tohi.exe" init demo
+          & "$dir\tohi.exe" test --changed demo
+          & "$dir\tohi.exe" run demo
+          & "$dir\tohi.exe" probe examples/verify/square.tohi squareOK 12
+          & "$dir\tohi.exe" folder demo
+          if (!(Test-Path demo\desktop.ini)) { throw 'No folder icon' }
+          Start-Process "$dir\Uninstall.exe" -ArgumentList '/S',"_?=$dir" -Wait
+          if (Test-Path "$dir\tohi.exe") { throw 'uninstall failed' }
+      - uses: actions/upload-artifact@v6
         with:
-          distribution: temurin
-          java-version: 21
-      - name: Check Android releases using a disposable upload key and Windows DPAPI
-        shell: pwsh
-        run: |
-          $root = "$env:LOCALAPPDATA\Programs\TOHI XS CODE"
-          $cli = "$root\tohi.exe"
-          if (!(Test-Path "$env:ANDROID_HOME\build-tools\35.0.0\aapt2.exe") -or !(Test-Path "$env:ANDROID_HOME\platforms\android-35\android.jar")) {
-            & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" 'build-tools;35.0.0' 'platforms;android-35'
-          }
-          $env:TOHI_BUNDLETOOL = "$env:RUNNER_TEMP\bundletool.jar"
-          curl.exe -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o $env:TOHI_BUNDLETOOL
-          if ((Get-FileHash $env:TOHI_BUNDLETOOL).Hash -ne 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29') { throw 'Bundletool checksum' }
-          echo "TOHI_BUNDLETOOL=$env:TOHI_BUNDLETOOL" >> $env:GITHUB_ENV
-      - name: Initialize key and remember password
-        shell: pwsh
-        run: |
-          $root = "$env:LOCALAPPDATA\Programs\TOHI XS CODE"
-          $cli = "$root\tohi.exe"
-          $env:TOHI_STORE_PASS = [guid]::NewGuid().ToString()
-          & $cli signing init
-          if ($LASTEXITCODE) { Write-Host '::error::Key creation failed'; exit 1 }
-          & $cli signing remember
-          if ($LASTEXITCODE) { Write-Host '::error::DPAPI failed'; exit 1 }
-          Remove-Item Env:TOHI_STORE_PASS
-      - name: Verify release builds
-        shell: pwsh
-        run: |
-          $root = "$env:LOCALAPPDATA\Programs\TOHI XS CODE"
-          $cli = "$root\tohi.exe"
-          & $cli init relay --game
-          if ($LASTEXITCODE) { throw 'Game scaffold failed' }
-          & $cli test relay
-          if ($LASTEXITCODE) { throw 'Game tests failed' }
-          Set-Location relay
-          foreach ($format in 'apk','aab') {
-            $result = & $cli build main.tohi -t $format --release --json
-            if ($LASTEXITCODE) { Write-Host "::error::$result" }
-            if ($LASTEXITCODE -or !(Test-Path "main-release.$format")) { throw "No $format" }
-          }
-          & $cli signing forget
-
-  publish:
-    if: inputs.publish && github.ref == 'refs/heads/main'
-    needs: smoke
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v7
-        with:
-          name: Windows-x64
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          sha256sum -c SHA256SUMS.txt
-          gh release create v17.0.0 --target "$GITHUB_SHA" --title "TOHI# 17 · TOHI XS CODE and TOHI Build" --notes "Windows x64 installer, portable editor and terminal tools. Includes local project assets, signed Android exports and the experimental x86 kernel target. Unsigned Windows binaries. See README for setup and limitations." TOHI-XS-CODE-Setup-x64.exe TOHI-*.zip tohi.vsix tohi-lang-17.0.0.tgz SHA256SUMS.txt
+          name: TOHI-Windows
+          path: dist/TOHI-17.1-Windows-x64.exe

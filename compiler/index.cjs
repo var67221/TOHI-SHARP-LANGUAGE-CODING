@@ -555,6 +555,14 @@ function parseUnit(src){
     if(l==='KEEP MARCHING') return {type:'Continue',line};
     if(m=l.match(/^GIVE ME BACK (.+)$/)) return {type:'Return',value:parseSmartValue(m[1],line),line};
     if(m=l.match(/^EXPLODE (.+)$/)) return {type:'Throw',value:parseSmartValue(m[1],line),line};
+    // A closed interval over a binding. Reading an identifier twice has no side effects.
+    if(m=l.match(/^(?:GUARD|احصر|خلي بحدود) ([\p{L}_][\p{L}\p{N}_]*) (?:IN|بين) (-?\d+)\s*\.\.\s*(-?\d+)$/u)){
+      const [,name,lo,hi]=m
+      if(!Number.isSafeInteger(+lo)||!Number.isSafeInteger(+hi)||+lo>+hi)
+        throw tohiError('001','Invalid range · نطاق غير صالح',line)
+      return {type:'Assert',test:parseExpr(name+' >= '+lo+' && '+name+' <= '+hi,line),
+        message:{type:'Lit',val:name+' outside '+lo+'..'+hi+' · خارج النطاق',line},line}
+    }
     if(m=l.match(/^ASSERT (.+)$/)){
       const a=splitArgs(m[1])
       if(!a.length || a.length>2)throw tohiError('001','ASSERT condition, "message"',line)

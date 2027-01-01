@@ -1,6 +1,6 @@
 # TOHI#
 
-[TOHI XS CODE](https://tohi-xs-code.pages.dev/) · [Programming in Iraqi Arabic](https://tohi-xs-code.pages.dev/iraqi-arabic/) · [لغة برمجة باللهجة العراقية](https://tohi-xs-code.pages.dev/ar/iraqi-arabic/)
+[TOHI#](https://tohi-xs-code.pages.dev/) · [Programming in Iraqi Arabic](https://tohi-xs-code.pages.dev/iraqi-arabic/) · [لغة برمجة باللهجة العراقية](https://tohi-xs-code.pages.dev/ar/iraqi-arabic/)
 
 **TOHI# لغة برمجة مفتوحة المصدر** تقدر تكتب بيها بالإنجليزية والعربية واللهجة العراقية بنفس الملف. تستخدمها للحسابات والرسم والبرامج التفاعلية. [جرّبها من المتصفح](https://tohi-xs-code.pages.dev/ar/playground/) أو اشتغل من الطرفية ومحررك المفضل. [TOHI Studio](https://tohi-xs-code.pages.dev/studio/?lang=ar) بيئة التطوير الرسمية للغة.
 
@@ -21,12 +21,12 @@
 
 ## تثبيت الأدوات
 
-[تحميل حزمة الطرفية للتثبيت بدون إنترنت](https://tohi-xs-code.pages.dev/files/tohi-lang-17.0.0.tgz)
+[تحميل حزمة الطرفية للتثبيت بدون إنترنت](https://tohi-xs-code.pages.dev/files/tohi-lang-17.1.0.tgz)
 
 ثبّت Node.js 20 أو أحدث مع npm، ثم نفّذ الأوامر من مجلد الملف.
 
 ```sh
-npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-17.0.0.tgz
+npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-17.1.0.tgz
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi

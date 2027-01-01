@@ -73,7 +73,6 @@
 ملف جديد|New file
 اجعل الملف نقطة البداية|Set as entry file
 إزالة الملف من المشروع|Remove file from project
-مهارات الذكاء الاصطناعي|AI skills and MCP
 اسم الملف|File name
 إلغاء|Cancel
 إنشاء|Create
@@ -81,3 +80,4 @@
 إكمال الكود|Completions
 تلميحات أثناء الكتابة|Suggestions as you type
 فتح مجلد مشروع|Open project folder
+تنزيل المشروع ZIP|Download project ZIP

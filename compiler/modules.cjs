@@ -6,7 +6,7 @@ const { tohiError } = require('./bytecode.cjs')
 function moduleId(spec, parent, line) {
   if (Object.hasOwn(libraries,spec)) return spec
   const fail=()=>{throw tohiError('import','Unknown library or invalid relative path · مكتبة أو مسار غير صالح '+spec,line)}
-  if (!/^\.{1,2}\//.test(spec) || !spec.endsWith('.tohi') ||
+  if (!/^\.{1,2}\//.test(spec) || !spec.toLowerCase().endsWith('.tohi') ||
       /[\\:\x00-\x1f?#%]/.test(spec) || spec.length>512) fail()
   const parts=parent.split('/').slice(0,-1)
   for (const part of spec.split('/')) {

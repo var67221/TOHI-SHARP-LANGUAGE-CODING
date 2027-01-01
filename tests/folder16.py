@@ -1,3 +1,4 @@
+import zipfile
 """Verify asset-backed projects on both localized Studio interfaces."""
 from pathlib import Path
 import shutil, base64, os
@@ -31,6 +32,13 @@ with sync_playwright() as pw:
                 picker.set_input_files(str(root.resolve()))
             tab.wait_for_function("name=>workspace.names.includes(name)",arg='logic/'+('flight' if folder=='relay' else 'prices')+'.tohi')
             assert tab.evaluate("!!compileOnly()")
+            assert not tab.locator('#ai-help').count()
+            with tab.expect_download() as download:
+                tab.locator('#zip-project').evaluate('(b)=>b.click()')
+            with zipfile.ZipFile(download.value.path()) as z:
+                for f in root.rglob('*'):
+                    if f.suffix in ['.tohi','.png','.wav','.json']:
+                        assert z.read(f.relative_to(root).as_posix())==f.read_bytes()
             tab.locator('#run').click()
             view=tab.frame_locator('#view')
             if folder=='cafe':

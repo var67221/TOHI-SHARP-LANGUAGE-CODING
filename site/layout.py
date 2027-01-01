@@ -38,7 +38,7 @@ def write(file,body):
 def icon(name,extra=''):
     return f'<svg class="mi {extra}" viewBox="0 0 960 960" aria-hidden="true"><use href="/symbols.svg#i-{name}"></use></svg>'
 arrow=icon('arrow_forward','flow')
-brand='<a dir="ltr" class="brand" href="{}"><img alt="" width="40" height="40" src="/tohi.webp"><span>TOHI <small>XS CODE</small></span></a>'
+brand='<a dir="ltr" class="brand" href="{}"><img alt="" width="40" height="40" src="/tohi.webp"><span>TOHI#</span></a>'
 sprite=(root/'design/symbols.svg').read_text()
 def symbols(page):
     ids=set(re.findall(r'#i-([\w-]+)',page))|{'check','routine','light_mode','dark_mode','close','content_copy'}
@@ -53,7 +53,7 @@ def render(key,ar,description,body):
         item=link(path(k,ar),(icon(icons[k]) if visual else '')+(label or routes[k][ar]))
         return item.replace('<a ','<a aria-current="page" ',1) if k==key else item
     title=(routes[key][ar]+' · ' if key else '')+t('TOHI# Programming Language','لغة البرمجة TOHI# | TOHI# Programming Language')
-    title+=" · TOHI XS CODE"
+    title+=" · TOHI#" if "TOHI#" not in title else ""
     url=BASE+path(key,ar)
     schema={'@context':'https://schema.org','@type':'WebPage','name':title,'url':url,'inLanguage':lang,'description':description,
         'about':{'@type':'ComputerLanguage','name':'TOHI#','alternateName':['TOHI# Programming Language','توهي'],'url':BASE+'/','sameAs':GH}}
@@ -61,7 +61,7 @@ def render(key,ar,description,body):
         schema['mainEntity']={'@type':'SoftwareSourceCode','name':'TOHI# Programming Language','codeRepository':GH,
             'license':'https://spdx.org/licenses/MIT.html','programmingLanguage':['JavaScript','Assembly','TOHI#'],
             'description':description,'version':VERSION,'runtimePlatform':['Web browser','Node.js 20+','Linux x86-64 (native subset)']}
-        schema['isPartOf']={'@type':'WebSite','name':'TOHI XS CODE','url':BASE+'/','inLanguage':['en','ar']}
+        schema['isPartOf']={'@type':'WebSite','name':'TOHI#','url':BASE+'/','inLanguage':['en','ar']}
     schema['about']['description']='A programming language with English, Arabic and Iraqi Arabic syntax for computation, tests, interactive projects and creative coding.'
     schema['about']['alternateName'].append('توهي شارب')
     schema['about']['image']=BASE+'/tohi.webp'
@@ -80,7 +80,7 @@ def render(key,ar,description,body):
 <title>{title}</title><meta name="description" content="{esc(description)}">
 <meta name="theme-color" content="#f7fbf8"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="en" href="{BASE+path(key,False)}"><link rel="alternate" hreflang="ar" href="{BASE+path(key,True)}"><link rel="alternate" hreflang="x-default" href="{BASE+path(key,False)}">
-<meta property="og:site_name" content="TOHI XS CODE"><meta property="og:type" content="website">
+<meta property="og:site_name" content="TOHI#"><meta property="og:type" content="website">
 <meta property="og:title" content="{title}"><meta property="og:url" content="{url}"><meta property="og:locale" content="{t('en_US','ar_IQ')}">
 <meta property="og:description" content="{esc(description)}"><meta property="og:image" content="{image}"><meta name="twitter:card" content="summary_large_image">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="TOHI# Programming Language · English · العربية · عراقي">

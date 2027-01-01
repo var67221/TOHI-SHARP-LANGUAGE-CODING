@@ -2,6 +2,5 @@
 setlocal
 set "PATH=%~dp0;%PATH%"
 cd /d "%USERPROFILE%"
-title TOHI CMD
-"%~dp0tohi.exe" help
+"%~dp0tohi.exe" version
 "%SystemRoot%\System32\cmd.exe" /d /k

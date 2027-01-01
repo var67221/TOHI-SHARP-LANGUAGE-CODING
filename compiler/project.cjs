@@ -16,7 +16,7 @@ function project(filename,buffers=new Map()) {
       const dir=fs.realpathSync(root)
       const actual=fs.realpathSync(target)
       if (path.relative(dir,actual).split(path.sep)[0]==='..' ||
-          path.isAbsolute(path.relative(dir,actual)) || path.extname(actual)!=='.tohi') return
+          path.isAbsolute(path.relative(dir,actual)) || path.extname(actual).toLowerCase()!=='.tohi') return
       const info=fs.statSync(actual)
       if (!info.isFile() || info.size>2*1024*1024) return
       return fs.readFileSync(actual,'utf8')
