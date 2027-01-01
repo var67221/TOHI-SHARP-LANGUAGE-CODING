@@ -35,6 +35,7 @@ jobs:
           python native/build.py
           git diff --exit-code -- design studio/index.html native/runtime.json
       - run: python tests/studio.py && python tests/workspace.py && python tests/folder16.py
+      - run: python tests/design18.py
       - run: npm ci --prefix editors/vscode
       - run: npm run package --prefix editors/vscode
       - run: python scripts/editor-pack.py && node editors/vscode/test/textmate.cjs

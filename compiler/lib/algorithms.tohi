@@ -1,0 +1,61 @@
+NOTE TOHI ALGORITHMS 1.0.0
+TEACH lowerBound(items, key)
+  LET low BE 0
+  LET high BE LENGTH(items)
+  WHILE low < high
+    LET mid BE FLOOR((low + high) / 2)
+    IF items[mid] < key
+      NOW low IS mid + 1
+    ELSE
+      NOW high IS mid
+    ENOUGH
+  ENOUGH
+  GIVE ME BACK low
+ENOUGH
+TEACH binarySearch(items, key)
+  LET pos BE lowerBound(items, key)
+  IF pos < LENGTH(items)
+    IF items[pos] == key
+      GIVE ME BACK pos
+    ENOUGH
+  ENOUGH
+  GIVE ME BACK -1
+ENOUGH
+NOTE Adjacency matrix with -1 for missing edges. Distances use -1 for unreachable nodes.
+TEACH shortestPaths(edges, start)
+  LET n BE LENGTH(edges)
+  ASSERT start >= 0 AND start < n AND start == FLOOR(start)
+  LET costs BE []
+  LET seen BE []
+  MARCH i FROM 0 TO n - 1
+    ASSERT LENGTH(edges[i]) == n
+    RECRUIT -1 INTO costs
+    RECRUIT 0 INTO seen
+  ENOUGH
+  NOW costs[start] IS 0
+  MARCH step FROM 0 TO n - 1
+    LET best BE -1
+    MARCH j FROM 0 TO n - 1
+      IF seen[j] == 0 AND costs[j] >= 0
+        IF best == -1 OR costs[j] < costs[best]
+          NOW best IS j
+        ENOUGH
+      ENOUGH
+    ENOUGH
+    IF best == -1
+      GIVE ME BACK costs
+    ENOUGH
+    NOW seen[best] IS 1
+    MARCH k FROM 0 TO n - 1
+      LET weight BE edges[best][k]
+      ASSERT weight == -1 OR weight >= 0
+      IF weight >= 0
+        LET alt BE costs[best] + weight
+        IF costs[k] == -1 OR costs[k] > alt
+          NOW costs[k] IS alt
+        ENOUGH
+      ENOUGH
+    ENOUGH
+  ENOUGH
+  GIVE ME BACK costs
+ENOUGH

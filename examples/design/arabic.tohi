@@ -1,0 +1,59 @@
+USE "design"
+USE "device"
+LET mode BE "dark"
+LET power BE true
+LET level BE 72
+LET settings BE device()
+TEACH updateLevel(n)
+  NOW level IS n
+ENOUGH
+TEACH invert()
+  NOW power IS NOT power
+ENOUGH
+TEACH theme()
+  NOW mode IS mode == "dark" ? "light" : "dark"
+  render()
+ENOUGH
+TEACH reset()
+  NOW level IS 50
+  NOW power IS true
+  render()
+ENOUGH
+TEACH render()
+  design("المنزل", "#c5f584", "rtl", mode)
+  row()
+    chip("●  المنزل")
+    caption("واجهة تجريبية تفاعلية")
+  closePanel()
+  title("غرفة المعيشة")
+  decorate("margin-bottom:12px")
+  grid()
+    hero()
+      heading("المناخ")
+      metric("23°")
+      caption("معتدل  ·  الرطوبة ٤٦٪")
+      meter("الرطوبة", 46)
+    closePanel()
+    card()
+      heading("الإضاءة")
+      toggle("ضوء السقف", power, invert)
+      slider("السطوع", level, updateLevel)
+    closePanel()
+    card()
+      heading("التحكم")
+      caption(settings.compact ? "عرض مدمج" : "عرض متجاوب")
+      action("استعادة الإعدادات", reset)
+      action("تغيير المظهر", theme)
+      decorate("background:var(--tint);color:var(--ink)")
+    closePanel()
+  closePanel()
+  card()
+    row()
+      heading("استهلاك الطاقة")
+      chip("اليوم  /  ك.و.س")
+    closePanel()
+    chart("الطاقة بالساعة", [4,3,2,3,4,6,11,15,8,7,9,7,9,12,17,14,9,13,20,19,15,11,9,6])
+    caption("00:00    ·    06:00    ·    12:00    ·    18:00    ·    24:00")
+  closePanel()
+ENOUGH
+render()

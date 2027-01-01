@@ -1,0 +1,3 @@
+NOTE TOHI DEVICE 1.0.0
+TEACH device() = __DEVICE()
+TEACH جهاز() = device()

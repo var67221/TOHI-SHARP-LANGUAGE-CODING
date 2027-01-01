@@ -28,6 +28,10 @@ Usage: tohi <command> file.tohi
     --file in.tohi  -o new.tohi  --steps 1..8  --test  --chat  --model ID
   ask [--model ID] "question"    TOHI Intelligence via Cloudflare or a custom provider
   bundle [-o file] Inline libraries in a portable .tohi program
+  lib list | add | update | verify  Manage individual project libraries
+  serve folder [port]  Preview a trusted HTML, CSS, JS or PWA directory on localhost
+  init name --design   Create a responsive TOHI DESIGN dashboard
+  build file.tohi -t site   Export HTML, a CSS sheet and the VM host script
   libraries [name] List bundled modules or print their TOHI# source
   init [directory] [--game|--app|--kernel]  Create a project with sources
   test [directory] Run trusted *.test.tohi files on the VM
@@ -72,6 +76,9 @@ async function run(bundle) {
 
 async function main(args) {
   const [action,...rest]=args
+  if(action==='--install-path'||action==='--remove-path')return require('./path.cjs')(action==='--install-path'?'add':'remove')
+  if(action==='lib')return require('./lib.cjs')(rest)
+  if(action==='serve')return require('./serve.cjs')(rest)
   if(action==='folder'||action==='inspect')return require('./explorer.cjs')(action,rest,main)
   if(action==='probe')return require('./verify.cjs').probe(rest,run)
   if(action==='test'&&rest.includes('--changed')){const a=rest.filter(x=>x!=='--changed');if(a.length>1)throw Error(help);return require('./verify.cjs').changed(path.resolve(a[0]||'.'),run)}
@@ -90,7 +97,7 @@ async function main(args) {
   }
   if(action==='init'||action==='test'){
     if(action==='init'&&rest.length===2){
-      const templates={'--app':['cafe','main.tohi','logic/prices.tohi','assets/menu.json','prices.test.tohi'],
+      const templates={'--design':['design','main.tohi','arabic.tohi'],'--app':['cafe','main.tohi','logic/prices.tohi','assets/menu.json','prices.test.tohi'],
        '--game':['relay','main.tohi','logic/flight.tohi','assets/level.json','assets/ship.png','assets/ping.wav','flight.test.tohi'],
        '--kernel':['systems','screen.tohi']}
       if(!Object.hasOwn(templates,rest[1]))throw Error(help)

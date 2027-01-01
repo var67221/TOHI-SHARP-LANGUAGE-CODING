@@ -19,12 +19,20 @@ jobs:
           Invoke-WebRequest https://raw.githubusercontent.com/nodejs/node/v26.15.1/LICENSE -OutFile dist/NODE-LICENSE
           if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
           & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 windows\setup.nsi
-          $p = Start-Process dist\TOHI-17.1-Windows-x64.exe -ArgumentList '/S' -Wait -PassThru
+          $p = Start-Process dist\TOHI-18-Windows-x64.exe -ArgumentList '/S' -Wait -PassThru
           if ($p.ExitCode) { throw 'setup failed' }
           $dir = "$env:LOCALAPPDATA\Programs\TOHI Language"
           $reg = 'HKCU:\Software\Classes\.tohi\ShellNew'
           if (!(Test-Path $reg) -or 'NullFile' -notin (Get-Item $reg).GetValueNames()) { throw 'Missing New command' }
-          & .\windows\Review-Downloads.ps1
+          $userPath = [Environment]::GetEnvironmentVariable('Path','User')
+          if ($userPath.Split(';') -notcontains $dir) { throw 'Missing PATH' }
+          $env:Path = "$userPath;$env:Path"
+          if ((tohi version) -ne 'TOHI# 18.0.0') { throw 'PowerShell lookup failed' }
+          if ((cmd /d /c tohi version) -ne 'TOHI# 18.0.0') { throw 'CMD lookup failed' }
+          tohi init panel --design
+          tohi build panel -t site
+          tohi lib add design
+          tohi lib verify
           & "$dir\tohi.exe" version
           & "$dir\tohi.exe" init demo
           & "$dir\tohi.exe" test --changed demo
@@ -33,8 +41,9 @@ jobs:
           & "$dir\tohi.exe" folder demo
           if (!(Test-Path demo\desktop.ini)) { throw 'No folder icon' }
           Start-Process "$dir\Uninstall.exe" -ArgumentList '/S',"_?=$dir" -Wait
+          if ([Environment]::GetEnvironmentVariable('Path','User').Split(';') -contains $dir) { throw 'PATH not restored' }
           if (Test-Path "$dir\tohi.exe") { throw 'uninstall failed' }
       - uses: actions/upload-artifact@v6
         with:
           name: TOHI-Windows
-          path: dist/TOHI-17.1-Windows-x64.exe
+          path: dist/TOHI-18-Windows-x64.exe

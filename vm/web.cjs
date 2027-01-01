@@ -22,7 +22,7 @@ function __size(w,h){
  parent.postMessage({resolution:[c.width,c.height]},'*')
 }
 function __ctx(){if(!__canvasEl)__size(360,240);return __g}
-function __clearUI(){document.body.replaceChildren();__canvasEl=__g=null;parent.postMessage({cleared:true},'*')}
+function __clearUI(){__stack=[];document.body.replaceChildren();__canvasEl=__g=null;parent.postMessage({cleared:true},'*')}
 function __gradient(g,colors){
  if(colors.length<2)throw Error('التدرج يحتاج لونين على الأقل');
  colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g
@@ -61,7 +61,89 @@ async function __preload(){
   __images.set(value,img)
  }
 }
+let __stack=[],__renderedStyle
+function __element(tag,cls,text){
+ const node=document.createElement(tag)
+ node.className=cls
+ if(text!=null)node.textContent=String(text)
+ ;(__stack.at(-1)||document.body).append(node)
+ return node
+}
+function __control(kind,label,value,fn){
+ const node=__element('button','td-'+kind,label)
+ node.type='button'
+ if(kind==='switch'){
+  node.role='switch'
+  node.setAttribute('aria-checked',String(!!value))
+ }
+ node.onclick=()=>{
+  if(kind==='switch')node.setAttribute('aria-checked',String(node.getAttribute('aria-checked')!=='true'))
+  __vmRef.runFiber(fn,[]).catch(__fail)
+ }
+}
+function __capabilities(){
+ const media=q=>matchMedia(q).matches
+ return {width:innerWidth,height:innerHeight,ratio:devicePixelRatio,
+   compact:innerWidth<600,touch:navigator.maxTouchPoints>0,coarse:media('(pointer: coarse)'),
+   dark:media('(prefers-color-scheme: dark)'),reducedMotion:media('(prefers-reduced-motion: reduce)'),
+   online:navigator.onLine,fullscreen:!!document.fullscreenEnabled,offlineCache:'serviceWorker' in navigator,
+   gamepad:typeof navigator.getGamepads==='function',standalone:media('(display-mode: standalone)')}
+}
 const __natives = {
+  __CHART:(label,values)=>{
+    if(!Array.isArray(values)||!values.length||values.length>512||!values.every(Number.isFinite))throw Error('Expected 1–512 numbers')
+    const plot=__element('div','td-chart')
+    plot.setAttribute('role','img');plot.setAttribute('aria-label',label+': '+values.join(', '))
+    const high=Math.max(...values,1),low=Math.min(...values,0)
+    for(const value of values){
+      const bar=document.createElement('span')
+      bar.style.height=(3+97*Math.abs(value)/(high-low))+'%'
+      bar.style.bottom=((Math.min(value,0)-low)*97/(high-low))+'%'
+      bar.title=String(value)
+      plot.append(bar)
+    }
+  },
+  __DEVICE:()=>__capabilities(),
+  __ROOT:(title,accent,dir,mode,css)=>{
+    __clearUI()
+    document.title=String(title)
+    document.documentElement.dir=dir==='rtl'?'rtl':'ltr'
+    document.documentElement.lang=dir==='rtl'?'ar':'en'
+    if(!__renderedStyle){__renderedStyle=document.createElement('style');document.head.append(__renderedStyle)}
+    __renderedStyle.textContent=String(css)
+    document.body.className='td '+(mode==='auto'?(__capabilities().dark?'dark':'light'):mode==='dark'?'dark':'light')
+    document.body.style.setProperty('--accent',CSS.supports('color',String(accent))?accent:'#7556de')
+    __stack=[__element('main','td-main')]
+  },
+  __OPEN:(kind)=>{__stack.push(__element('div','td-'+kind))},
+  __CLOSE:()=>{if(__stack.length<=1)throw Error('No open panel');__stack.pop()},
+  __TDTEXT:(kind,text)=>{__element(kind==='title'?'h1':kind==='heading'?'h2':'p','td-'+kind,text)},
+  __ACTION:(label,fn)=>__control('button',label,false,fn),
+  __SWITCH:(label,state,fn)=>__control('switch',label,state,fn),
+  __RANGE:(label,value,fn)=>{
+    const wrap=__element('label','td-range',label)
+    const out=document.createElement('output'),bar=document.createElement('input')
+    bar.type='range';bar.min=0;bar.max=100;bar.value=value
+    bar.setAttribute('aria-label',String(label))
+    const sync=()=>{out.value=bar.value+'%';bar.style.setProperty('--fill',out.value)}
+    bar.oninput=sync;sync()
+    bar.onchange=()=>__vmRef.runFiber(fn,[Number(bar.value)]).catch(__fail)
+    wrap.append(out,bar)
+  },
+  __METER:(label,n)=>{
+    const bar=__element('progress','td-meter')
+    bar.setAttribute('aria-label',String(label));bar.max=100;bar.value=n
+  },
+  __FIELD:(label,initial,fn)=>{
+    const wrap=__element('label','td-field',label),input=document.createElement('input')
+    input.type='text';input.value=initial;wrap.append(input)
+    input.onchange=()=>__vmRef.runFiber(fn,[input.value]).catch(__fail)
+  },
+  __DECORATE:(rules)=>{
+    const el=__stack.at(-1)?.lastElementChild
+    if(el)el.style.cssText=String(rules)
+  },
+
   __IMAGE:(src,x,y,w,h,...clip)=>{
     const img=__images.get(src)
     if(!img)throw Error('Missing embedded image')

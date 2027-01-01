@@ -4,7 +4,7 @@ const {bundleSource,loadProgram,disassemble}=require('../compiler/index.cjs')
 const {project}=require('../compiler/project.cjs')
 const {system}=require('../native/system.cjs')
 const native=require('../native/cli.cjs')
-const suffix={linux:'run',exe:'exe',html:'html',vm:'tohib',asm:'asm.txt',source:'bundle.tohi',s:'s',kernel:'elf',wasm:'wasm',android:'android',apk:'apk',aab:'aab',ios:'ios',ipa:'ipa',pwa:'web'}
+const suffix={linux:'run',exe:'exe',html:'html',vm:'tohib',asm:'asm.txt',source:'bundle.tohi',s:'s',kernel:'elf',wasm:'wasm',android:'android',apk:'apk',aab:'aab',ios:'ios',ipa:'ipa',site:'site',pwa:'web'}
 const aliases={web:'html',win:'exe',windows:'exe',elf:'linux',assembly:'s',bytecode:'vm',bundle:'source'}
 function validate(src,options,target){
  if(target==='linux')return {bytes:native(src,options).out.length}
@@ -38,6 +38,13 @@ function product(src,opts,target,name,id,runner,android){
  if(target==='vm')return JSON.stringify({format:'tohi-bytecode-1',bundle})
  const html=require('./tohi.cjs').web(bundle)
  if(target==='html')return html
+ if(target==='site'){
+  const match=html.match(/<style>([\s\S]*?)<\/style>\s*<body>\s*<script>([\s\S]*)<\/script>/)
+  if(!match)throw Error('Unexpected Web VM template')
+  return {'index.html':html.replace(match[0],'<link rel="stylesheet" href="./style.css"><body><script src="./app.js"></script>'),
+    'style.css':match[1]+'\n/* Override TOHI DESIGN here */\n',
+    'app.js':match[2]}
+ }
  if(target==='pwa')return {
   'index.html':html.replace('<style>','<link rel="manifest" href="./manifest.webmanifest"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js")</script><style>'),
   'manifest.webmanifest':JSON.stringify({name,short_name:name.slice(0,12),display:'standalone',start_url:'./index.html',icons:[{src:'icon.svg',type:'image/svg+xml',sizes:'any'}]}),

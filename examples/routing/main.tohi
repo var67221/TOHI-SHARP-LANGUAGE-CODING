@@ -1,0 +1,4 @@
+USE "algorithms"
+LET graph BE [[0,7,2,-1],[-1,0,-1,1],[-1,2,0,9],[-1,-1,-1,0]]
+SAY shortestPaths(graph, 0)
+SAY binarySearch([2,5,5,8],5)

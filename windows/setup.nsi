@@ -1,7 +1,7 @@
 Unicode true
 !include "MUI2.nsh"
-Name "TOHI# 17.1"
-OutFile "..\dist\TOHI-17.1-Windows-x64.exe"
+Name "TOHI# 18"
+OutFile "..\dist\TOHI-18-Windows-x64.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\TOHI Language"
 SetCompressor zlib
@@ -16,6 +16,13 @@ SetCompressor zlib
 !define APP "Software\Microsoft\Windows\CurrentVersion\Uninstall\TOHI Language"
 !define EXT "Software\Classes\.tohi"
 !define PROG "Software\Classes\TOHI.Source"
+!macro updatePath action
+ nsExec::ExecToLog '"$INSTDIR\tohi.exe" --${action}-path'
+ Pop $0
+ StrCmp $0 "0" +2
+ MessageBox MB_OK|MB_ICONEXCLAMATION "Could not update user PATH. Check the TOHI Language directory in Environment Variables." /SD IDOK
+ SendMessage ${HWND_BROADCAST} ${WM_SETTINGCHANGE} 0 "STR:Environment" /TIMEOUT=3000
+!macroend
 Section
  SetOutPath "$INSTDIR"
  File "..\dist\tohi.exe"
@@ -23,10 +30,11 @@ Section
  File "TOHI CMD.cmd"
  File "..\LICENSE"
  File "..\dist\NODE-LICENSE"
+ !insertmacro updatePath install
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  CreateShortCut "$SMPROGRAMS\TOHI CMD.lnk" "$INSTDIR\TOHI CMD.cmd" "" "$INSTDIR\tohi.ico"
  WriteRegStr HKCU "${APP}" "DisplayName" "TOHI# Language Tools"
- WriteRegStr HKCU "${APP}" "DisplayVersion" "17.1.0"
+ WriteRegStr HKCU "${APP}" "DisplayVersion" "18.0.0"
  WriteRegStr HKCU "${APP}" "DisplayIcon" "$INSTDIR\tohi.ico"
  WriteRegStr HKCU "${APP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  ReadRegStr $0 HKCU "${EXT}" ""
@@ -61,6 +69,7 @@ Section "Uninstall"
  DeleteRegKey HKCU "${APP}"
  Delete "$SMPROGRAMS\TOHI CMD.lnk"
  Delete "$INSTDIR\tohi.ico"
+ !insertmacro updatePath remove
  Delete "$INSTDIR\tohi.exe"
  Delete "$INSTDIR\TOHI CMD.cmd"
  Delete "$INSTDIR\NODE-LICENSE"

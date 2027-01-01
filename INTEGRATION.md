@@ -1,6 +1,6 @@
-# TOHI# 17.1 · Integration / التكامل
+# TOHI# 18 · Integration / التكامل
 
-Install [Windows x64 tools](https://github.com/var67221/tohi-lang/releases/download/v17.1.0/TOHI-17.1-Windows-x64.exe) and start **TOHI CMD**. The unsigned per-user installer includes Node in the executable. It adds the tools to that terminal session only. To use another shell, add `%LOCALAPPDATA%\Programs\TOHI Language` to your user PATH. The installer does not uninstall old XS CODE versions.
+Install [Windows x64 tools](https://github.com/var67221/tohi-lang/releases/download/v18.0.0/TOHI-18-Windows-x64.exe) and start **TOHI CMD**. The unsigned per-user installer includes Node in the executable. It registers the install directory on your user PATH. Reopen CMD or PowerShell after installation. Try `tohi version` and [TOHI DESIGN](docs/design.md).
 
 On Windows, use **New → TOHI# Source File**. Double-click uses Notepad unless another app owns the extension. **Check with TOHI#** compiles without running. Select a project folder → Show more options → **TOHI# project icon**. This creates a hidden desktop.ini only when absent and marks the folder read-only for Explorer. To undo, remove only the generated desktop.ini and restore the original folder attributes. Refresh Explorer after changes. Windows default-app choices and existing folder customization take priority.
 
@@ -21,7 +21,7 @@ tohi build main.tohi --fast --json
 tohi lsp
 ```
 
-Install [VS Code support](https://github.com/var67221/tohi-lang/releases/download/v17.1.0/tohi.vsix) via Install from VSIX. Other clients can run `tohi lsp` over stdio with language ID `tohi`. See [editors](editors/README.md) and [MCP](ai/README.md). For GitHub Actions use [the example workflow](examples/tohi-ci.yml) in a trusted TOHI project. Review third-party code before running tests.
+Install [VS Code support](https://github.com/var67221/tohi-lang/releases/download/v18.0.0/tohi.vsix) via Install from VSIX. Other clients can run `tohi lsp` over stdio with language ID `tohi`. See [editors](editors/README.md) and [MCP](ai/README.md). For GitHub Actions use [the example workflow](examples/tohi-ci.yml) in a trusted TOHI project. Review third-party code before running tests.
 
 ## Guard and verify
 

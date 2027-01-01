@@ -1,6 +1,13 @@
 # TOHI# changelog
 
 
+## 18.0.0
+
+- TOHI DESIGN, device capability detection and algorithms libraries.
+- Project library installation, independent updates and hash verification.
+- Static site export, loopback preview server and bilingual dashboard templates.
+- Windows per-user PATH setup and removal with CMD and PowerShell tests.
+
 ## 17.1.0
 
 - Added range guards, seeded integer property checks and dependency-aware test selection.

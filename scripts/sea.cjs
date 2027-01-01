@@ -6,7 +6,7 @@ function include(f){
  if(fs.statSync(f).isDirectory())for(const name of fs.readdirSync(f))include(f+'/'+name)
  else assets[f]=path.resolve(f)
 }
-for(const f of ['cli','compiler','vm','language-server','ai','examples/cafe','examples/relay','examples/systems','native/system.cjs','native/emit.js','native/cli.cjs','native/runtime.json','package.json','LICENSE'])include(f)
+for(const f of ['cli','compiler','vm','language-server','ai','examples/design','examples/cafe','examples/relay','examples/systems','native/system.cjs','native/emit.js','native/cli.cjs','native/runtime.json','package.json','LICENSE'])include(f)
 fs.mkdirSync(path.dirname(output),{recursive:true})
 const worker=output+'.worker.cjs'
 const esbuild=require('../design/node_modules/esbuild')
