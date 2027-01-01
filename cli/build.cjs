@@ -4,11 +4,11 @@ const {bundleSource,loadProgram,disassemble}=require('../compiler/index.cjs')
 const {project}=require('../compiler/project.cjs')
 const {system}=require('../native/system.cjs')
 const native=require('../native/cli.cjs')
-const suffix={linux:'run',exe:'exe',html:'html',vm:'tohib',asm:'asm.txt',source:'bundle.tohi',s:'s',kernel:'elf',wasm:'wasm',android:'android',apk:'apk',aab:'aab',ios:'ios',ipa:'ipa',site:'site',pwa:'web'}
+const suffix={linux:'run',exe:'exe',html:'html',vm:'tohib',asm:'asm.txt',source:'bundle.tohi',s:'s',arm64:'arm64.s',kernel:'elf',wasm:'wasm',android:'android',apk:'apk',aab:'aab',ios:'ios',ipa:'ipa',site:'site',pwa:'web'}
 const aliases={web:'html',win:'exe',windows:'exe',elf:'linux',assembly:'s',bytecode:'vm',bundle:'source'}
 function validate(src,options,target){
  if(target==='linux')return {bytes:native(src,options).out.length}
- if(['s','kernel','wasm'].includes(target)){
+ if(['s','arm64','kernel','wasm'].includes(target)){
   const bytes=system(src,options,target)
   if(target==='wasm'&&!WebAssembly.validate(bytes))throw Error('Invalid WASM output')
   return {bytes:bytes.length}
@@ -30,7 +30,7 @@ function windows(bundle,runner){
 }
 function product(src,opts,target,name,id,runner,android){
  if(target==='linux')return Buffer.from(native(src,opts).out)
- if(['kernel','s','wasm'].includes(target))return system(src,opts,target)
+ if(['kernel','s','arm64','wasm'].includes(target))return system(src,opts,target)
  if(target==='source')return bundleSource(loadProgram(src,opts).units)
  const bundle=compile(src,opts)
  if(target==='exe')return windows(bundle,runner)

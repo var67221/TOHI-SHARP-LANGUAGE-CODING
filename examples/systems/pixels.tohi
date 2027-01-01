@@ -1,0 +1,4 @@
+NOTE Pack RGB565 channels and unpack the green channel.
+TEACH rgb565(r,g,b) = BIT_OR(SHL(SHR(r,3),11),BIT_OR(SHL(SHR(g,2),5),SHR(b,3)))
+TEACH green(p) = BIT_AND(USHR(p,5),63)
+TEACH sample() = green(rgb565(64,200,255))

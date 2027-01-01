@@ -361,6 +361,79 @@ function nativeELF(ast){
     }
     finish(c,k==='__LINE'?a[5]||thick:k==='__RING'?a[3]||lit(3):k==='__ELLIPSE'?a[6]:null)
   }
+  // Register-resident, fixed-count updates. Adjacent independent sets of
+  // identical updates may share two SSE2 lanes. Do not reassociate expressions.
+  function registerLoop(s){
+    if(s.type!=='Repeat'||s.count.type!=='Lit'||!Number.isInteger(s.count.val)||
+       s.count.val<=0||s.count.val>0x7fffffff||!s.body.length||s.body.length>16)return false
+    const math={'+':0x58,'-':0x5c,'*':0x59,'/':0x5e}
+    function plan(body){
+      const vars=new Map(),constants=new Map(),ops=[]
+      function source(expr){
+        if(expr.type==='Lit'&&Number.isFinite(expr.val)){
+          const key=Object.is(expr.val,-0)?'-0':String(expr.val)
+          if(!constants.has(key))constants.set(key,constants.size)
+          return -1-constants.get(key)
+        }
+        if(expr.type!=='Id'||['PI','TAU','WIDTH','HEIGHT'].includes(expr.name))return null
+        if(!vars.has(expr.name))vars.set(expr.name,vars.size+1)
+        return vars.get(expr.name)
+      }
+      for(const st of body){
+        if(st.type!=='AssignStmt'||st.target.type!=='Id'||st.op!=='=')return
+        const v=st.value
+        if(v.type!=='Bin'||!math[v.op]||v.left.type!=='Id'||v.left.name!==st.target.name)return
+        const dst=source(st.target),rhs=v.right
+        if(dst===null||slot(st.target.name).fixed)return
+        const pair=rhs.type==='Bin'
+        if(pair&&!math[rhs.op])return
+        const a=source(pair?rhs.left:rhs),b=pair?source(rhs.right):0
+        if(a===null||b===null)return
+        ops.push([dst,math[v.op],a,pair?math[rhs.op]:0,b])
+      }
+      if(vars.size+constants.size>7)return
+      return {names:[...vars.keys()],values:[...constants.keys()],ops}
+    }
+    let left,right
+    if(s.body.length%2===0){
+      const mid=s.body.length/2,a=plan(s.body.slice(0,mid)),b=plan(s.body.slice(mid))
+      if(a&&b&&a.names.length===b.names.length&&!a.names.some(x=>b.names.includes(x))&&
+         JSON.stringify([a.values,a.ops])===JSON.stringify([b.values,b.ops])){left=a;right=b}
+    }
+    if(!left)left=plan(s.body)
+    if(!left)return false
+    const {names,values,ops}=left,reg=i=>i<0?names.length-i:i
+    function transfer(name,r,high,store){
+      const v=slot(name)
+      emit(high?0x66:0xf2)
+      if(v.global)emit(0x41)
+      emit(0x0f,(high?0x16:0x10)+Number(store),0x80+r*8+(v.global?6:5));int(v.off)
+    }
+    names.forEach((name,j)=>{
+      transfer(name,j+1,false,false)
+      if(right)transfer(right.names[j],j+1,true,false)
+    })
+    values.forEach((v,j)=>{
+      const r=names.length+j+1
+      emit(0xf2,0x0f,0x10,5+r*8);refs.push([code.length,dbl(Number(v))]);int(0)
+      if(right)emit(0x66,0x0f,0x14,0xc0+r*9)
+    })
+    emit(0xb9);int(s.count.val)
+    const loop=Symbol();mark(loop)
+    for(const [dst,op,a,inner,b] of ops){
+      if(inner){
+        emit(0x66,0x0f,0x28,0xc0+reg(a))
+        emit(right?0x66:0xf2,0x0f,inner,0xc0+reg(b))
+      }
+      emit(right?0x66:0xf2,0x0f,op,0xc0+dst*8+(inner?0:reg(a)))
+    }
+    hex('ffc9');ref('0f85',loop)
+    for(const dst of new Set(ops.map(o=>o[0]))){
+      transfer(names[dst-1],dst,false,true)
+      if(right)transfer(right.names[dst-1],dst,true,true)
+    }
+    return true
+  }
   // Keep a simple ascending numeric reduction in XMM registers, preserving
   // the source order of all floating-point operations and final loop index.
   function reduction(s,i,step,limit){
@@ -379,8 +452,27 @@ function nativeELF(ast){
     hex('f20f'+inst+'c1f20f58ca');jump(next)
     mark(end);put(acc);hex('660f28c1');put(i);return true
   }
+  // Collapse a pure, uniform translation only if every intermediate step
+  // is exactly representable on one binary grid, including both endpoints.
+  function exactTranslation(prev,s){
+    if(prev?.type!=='Var'||prev.isConst||prev.init.type!=='Lit'||s.type!=='Repeat'||
+       s.body.length!==1||s.count.type!=='Lit'||!Number.isSafeInteger(s.count.val)||s.count.val<1)return false
+    const a=s.body[0],v=a.value
+    if(a.type!=='AssignStmt'||a.op!=='='||a.target.type!=='Id'||a.target.name!==prev.name||slot(prev.name).fixed||
+       v.type!=='Bin'||!['+','-'].includes(v.op)||v.left.type!=='Id'||v.left.name!==prev.name||
+       ['PI','TAU','WIDTH','HEIGHT'].includes(prev.name)||v.right.type!=='Lit')return false
+    const x=prev.init.val,d=v.right.val
+    if(!Number.isFinite(x)||!Number.isFinite(d)||d===0)return false
+    for(let scale=1;scale<=2**40;scale*=2){
+      const base=x*scale,step=(v.op==='+'?d:-d)*scale,delta=step*s.count.val
+      if([base,step,delta,base+delta].every(Number.isSafeInteger)){
+        load((base+delta)/scale);put(slot(prev.name));return true
+      }
+    }
+    return false
+  }
   function block(body){
-    for(const s of body){
+    for(const [pos,s] of body.entries()){
       line=s.line
       switch(s.type){
         case 'Assert':{
@@ -447,6 +539,7 @@ function nativeELF(ast){
             {type:'March',name:s.c,from:lit(0),to:bin(id(col),'-',lit(1)),step:lit(1),line,body:s.body}]}]);break
         }
         case 'Repeat':case 'While':case 'March':{
+          if(exactTranslation(body[pos-1],s)||registerLoop(s))break
           const start=Symbol(),end=Symbol(),next=Symbol(),rep=s.type==='Repeat'
           let i,step,limit
           if(s.type==='While'){mark(start);expr(s.test);test();ref('0f84',end)}

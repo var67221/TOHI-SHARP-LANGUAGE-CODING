@@ -1,0 +1,11 @@
+LET x BE 1
+LET v BE 0
+LET y BE 1.25
+LET w BE 0.5
+REPEAT 30000000 TIMES
+  NOW v IS v - x * 0.01
+  NOW x IS x + v * 0.01
+  NOW w IS w - y * 0.01
+  NOW y IS y + w * 0.01
+ENOUGH
+SAY x + y

@@ -1,0 +1,16 @@
+namespace pair
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let x: f64 = 1.0
+    let y: f64 = 1.25
+    let w: f64 = 0.5
+    let v: f64 = 0.0
+    let i: u64 = 0
+    while i < 30000000 {
+        w = w - y * 0.01
+        y = y + w * 0.01
+        v = v - x * 0.01
+        x = x + v * 0.01
+        i = i + 1
+    }
+    std.sys.Stdio.write_out("${x + y}\n")?
+}

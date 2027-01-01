@@ -154,7 +154,106 @@ function __controlMotion(name,mode,value){
  if(mode==='cancel')__tracks.delete(name)
  return true
 }
+const __scenes=new WeakMap()
+function __glass(){
+ const el=__stack.at(-1)
+ if(!el)throw Error('Open a TOHI DESIGN container first')
+ el.classList.add('td-glass')
+ el.onpointermove=e=>{
+  const r=el.getBoundingClientRect()
+  el.style.setProperty('--gx',(e.clientX-r.left)+'px')
+  el.style.setProperty('--gy',(e.clientY-r.top)+'px')
+ }
+ el.onpointerleave=()=>{el.style.removeProperty('--gx');el.style.removeProperty('--gy')}
+}
+function __stage(id,theme,help){
+ const w=__vmRef.physics.get(id)
+ const canvas=__element('canvas','td-arena')
+ canvas.width=Math.round(1440);canvas.height=Math.max(1,Math.min(1600,Math.round(canvas.width*w.height/w.width)))
+ canvas.setAttribute('aria-label',String(help))
+ const g=canvas.getContext('2d'),W=canvas.width,H=canvas.height,k=W/w.width
+ const backdrop=document.createElement('canvas');backdrop.width=W;backdrop.height=H
+ const bg=backdrop.getContext('2d'),warm=theme==='sunset'
+ const grad=bg.createLinearGradient(0,0,W,H)
+ ;(warm?['#230d29','#621d4e','#ff754a']:['#050920','#13134b','#134678']).forEach((color,i)=>grad.addColorStop(i/2,color))
+ bg.fillStyle=grad;bg.fillRect(0,0,W,H)
+ function glow(ctx,x,y,r,c){
+  const l=ctx.createRadialGradient(x,y,0,x,y,r)
+  l.addColorStop(0,c);l.addColorStop(1,c.slice(0,7)+'00')
+  ctx.fillStyle=l;ctx.fillRect(x-r,y-r,2*r,2*r)
+ }
+ glow(bg,W*.23,H*.72,W*.47,warm?'#ff974caa':'#8644ffa0')
+ glow(bg,W*.76,H*.64,W*.31,warm?'#ff5c9577':'#00d6d999')
+ for(let i=0;i<45;i++){
+  bg.strokeStyle='rgba(220,232,255,'+(.03+.12*i/45)+')'
+  bg.beginPath()
+  bg.moveTo(-5,H*(.56+i*.009))
+  bg.bezierCurveTo(W*.34,H*(.89+i*.008),W*.6,H*(.12+i*.021),W+4,H*(.52+i*.006))
+  bg.stroke()
+ }
+ for(let i=0;i<220;i++){
+  const x=(i*397.13)%W,y=(i*i*12.7)%H
+  bg.fillStyle=i%6?'#ffffff45':'#ffffff99';bg.fillRect(x,y,i%6?1.2:2.5,i%6?1.2:2.5)
+ }
+ const position=e=>{
+  const box=canvas.getBoundingClientRect()
+  return {x:(e.clientX-box.left)*w.width/box.width,y:(e.clientY-box.top)*w.height/box.height}
+ }
+ canvas.onpointerdown=e=>{
+  const pos=position(e)
+  let best,dist=Infinity
+  for(const p of w.bodies)if(p.im){
+   const d=Math.hypot(p.x-pos.x,p.y-pos.y)
+   if(d<dist){dist=d;best=p}
+  }
+  if(best&&dist<Math.max(best.r*2,w.width*.06)){
+   canvas.setPointerCapture(e.pointerId)
+   w.drag={body:best,...pos,pointer:e.pointerId}
+  }
+ }
+ canvas.onpointermove=e=>{if(w.drag?.pointer===e.pointerId)Object.assign(w.drag,position(e))}
+ canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointerup=e=>{if(w.drag?.pointer===e.pointerId)w.drag=null}
+ const colors=warm?['#ffb143','#fb4876','#ae85ff','#ffd4a0','#72ffde']:['#75e7ff','#ac8aff','#ff71ad','#ffbc62','#4ef6c1']
+ const trails=new Map()
+ function draw(){
+  g.drawImage(backdrop,0,0)
+  g.save();g.scale(k,H/w.height)
+  g.lineWidth=1.7/k;g.strokeStyle='#e7edff97'
+  for(const {p,q} of w.links){
+   g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke()
+  }
+  w.bodies.forEach((p,i)=>{
+   const {x,y,r}=p,c=colors[i%colors.length]
+   if(!p.im){g.fillStyle='white';g.beginPath();g.arc(x,y,r,0,7);g.fill();return}
+   let trail=trails.get(p)
+   if(!trail){trail=[];trails.set(p,trail)}
+   if(!__reduce.matches&&trail.at(-1)?.t!==w.time)trail.push({x,y,t:w.time})
+   if(trail.length>36)trail.shift()
+   if(!__reduce.matches){
+    g.strokeStyle=c+'55';g.lineWidth=3/k;g.beginPath()
+    for(const pt of trail)g.lineTo(pt.x,pt.y)
+    g.stroke()
+   }
+   glow(g,x,y,r*2.8,c+'66')
+   const fill=g.createRadialGradient(x-.32*r,y-.42*r,r*.04,x,y,r)
+   ;['#ffffff',c,'#352257',c].forEach((color,j)=>fill.addColorStop([0,.42,.92,1][j],color))
+   g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,7);g.fill()
+   g.lineWidth=1/k;g.strokeStyle='#ffffff96';g.stroke()
+  })
+  g.restore()
+ }
+ __scenes.set(w,draw);draw()
+}
 const __natives = {
+  __GLASS_STYLE:css=>{
+    let style=document.getElementById('td-glass-styles')
+    if(!style){style=document.createElement('style');style.id='td-glass-styles';document.head.append(style)}
+    style.textContent=css
+  },
+  __GLASS:__glass,
+  __ARENA:__stage,
+  __REDRAW:id=>{const draw=__scenes.get(__vmRef.physics.get(id));if(draw)draw()},
+
   __ANIMATE:__animate,
   __MOTION_CONTROL:__controlMotion,
 

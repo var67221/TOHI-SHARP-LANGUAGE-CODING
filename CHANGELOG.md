@@ -1,6 +1,12 @@
 # TOHI# changelog
 
 
+## 19.0.0
+
+- TOHI PHYSICS, Liquid Glass controls, two bilingual interactive labs.
+- Standalone Linux x64 distribution, AArch64 assembly and signed i32 bit operations.
+- SSE2 register loops, packed independent updates and exact binary-grid translation folding. See benchmarks/ for reproducible results.
+
 ## 18.0.1
 
 - Correct the TOHI ANIMATION library name and keep existing 18.0.0 imports working.

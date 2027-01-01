@@ -21,12 +21,12 @@
 
 ## تثبيت الأدوات
 
-[تحميل حزمة الطرفية للتثبيت بدون إنترنت](https://tohi-xs-code.pages.dev/files/tohi-lang-18.0.1.tgz)
+[تحميل حزمة الطرفية للتثبيت بدون إنترنت](https://tohi-xs-code.pages.dev/files/tohi-lang-19.0.0.tgz)
 
 ثبّت Node.js 20 أو أحدث مع npm، ثم نفّذ الأوامر من مجلد الملف.
 
 ```sh
-npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-18.0.1.tgz
+npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-19.0.0.tgz
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi

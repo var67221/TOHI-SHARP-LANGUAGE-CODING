@@ -1,0 +1,7 @@
+USE "physics"
+LET w BE world(10,10,9.81,0.8)
+LET p BE disc(w,5,1,0.25,1,0,0)
+REPEAT 4 TIMES
+  advance(w,0.25)
+ENOUGH
+SAY particle(w,p)

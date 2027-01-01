@@ -11,10 +11,15 @@ function system(src,options,target){
   names.set(f.name,f.params.length)
  }
  for(const [,id,n] of src.matchAll(/^\s*#\s*extern\s+(\w+)\/(\d+)\s*$/gm)){
-  if(target!=='s'||!sym.test(id)||names.has(id)||+n>6)reject('Invalid external symbol '+id)
+  if(!['s','arm64'].includes(target)||!sym.test(id)||names.has(id)||+n>6)reject('Invalid external symbol '+id)
   names.set(id,+n);extern.set(id,+n)
  }
  const ops={'+':['addl',0x6a,[0x01,0xc8]],'-':['subl',0x6b,[0x29,0xc8]],'*':['imull',0x6c,[0x0f,0xaf,0xc1]]}
+ const bits={
+  BIT_AND:['andl %ecx,%eax',0x71,[0x21,0xc8]],BIT_OR:['orl %ecx,%eax',0x72,[0x09,0xc8]],BIT_XOR:['xorl %ecx,%eax',0x73,[0x31,0xc8]],
+  SHL:['shll %cl,%eax',0x74,[0xd3,0xe0]],SHR:['sarl %cl,%eax',0x75,[0xd3,0xf8]],USHR:['shrl %cl,%eax',0x76,[0xd3,0xe8]]
+ }
+ Object.assign(ops,bits)
  // Signed i32 comparisons produce a canonical 0 or 1 on every systems target.
  for(const [op,cc,wasm,code] of [['==','e',70,148],['!=','ne',71,149],['<','l',72,156],['>','g',74,159],['<=','le',76,158],['>=','ge',78,157]]){
   ops[op]=['cmpl %ecx,%eax\nset'+cc+' %al\nmovzbl %al,%eax',wasm,[0x39,0xc8,0x0f,code,0xc0,0x0f,0xb6,0xc0]]
@@ -29,11 +34,40 @@ function system(src,options,target){
    else if(x.type==='Call'&&x.callee.type==='Id'&&names.get(x.callee.name)===x.args.length){
     for(const arg of x.args)expr(arg,d+1)
     out.push(['call',x.callee.name])
+   }else if(x.type==='Call'&&x.callee.type==='Id'&&!names.has(x.callee.name)&&Object.hasOwn(bits,x.callee.name)&&x.args.length===2){
+    expr(x.args[0],d+1);expr(x.args[1],d+1);out.push(['op',x.callee.name])
    }else reject('Unsupported value at line '+(x.line||1)+'. Use integer literals, parameters, + - *, comparisons and declared calls')
   }
   expr(f.body[0].value)
   return {...f,out}
  })
+ if(target==='arm64'){
+  // AAPCS64 leaf and nested functions. Every temporary keeps SP aligned.
+  const inst={'+':'add','-':'sub','*':'mul',BIT_AND:'and',BIT_OR:'orr',BIT_XOR:'eor',SHL:'lslv',SHR:'asrv',USHR:'lsrv'}
+  const cond={'==':'eq','!=':'ne','<':'lt','>':'gt','<=':'le','>=':'ge'}
+  const lines=['.text',...Array.from(extern.keys(),n=>'.extern '+n)]
+  for(const f of funcs){
+   lines.push('.p2align 2','.globl '+f.name,'.type '+f.name+',%function',f.name+':',
+     'stp x29, x30, [sp, #-48]!','mov x29, sp')
+   f.params.forEach((_,i)=>lines.push('str w'+i+', [x29, #'+(16+4*i)+']'))
+   for(const [k,v] of f.out){
+    if(k==='const')lines.push('movz w0, #'+(v&65535),'movk w0, #'+(v>>>16)+', lsl #16')
+    if(k==='arg')lines.push('ldr w0, [x29, #'+(16+4*v)+']')
+    if(k==='op'){
+     lines.push('ldr w1, [sp], #16','ldr w0, [sp], #16')
+     if(inst[v])lines.push(inst[v]+' w0, w0, w1')
+     else lines.push('cmp w0, w1','cset w0, '+cond[v])
+    }
+    if(k==='call'){
+     for(let i=names.get(v)-1;i>=0;i--)lines.push('ldr w'+i+', [sp], #16')
+     lines.push('bl '+v)
+    }
+    lines.push('str w0, [sp, #-16]!')
+   }
+   lines.push('ldr w0, [sp], #16','ldp x29, x30, [sp], #48','ret','.size '+f.name+',.-'+f.name)
+  }
+  return Buffer.from(lines.join('\n')+'\n.section .note.GNU-stack,"",%progbits\n')
+ }
  if(target==='s'){
   const r=['%edi','%esi','%edx','%ecx','%r8d','%r9d']
   let lines=['.text',...Array.from(extern.keys(),n=>'.extern '+n)]

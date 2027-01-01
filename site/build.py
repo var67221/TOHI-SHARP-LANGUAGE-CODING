@@ -30,12 +30,14 @@ titles.update({'budget':('A weekly budget in Iraqi Arabic','ميزانية أس�
   'tigris':('Evening on the Tigris','أمسية على دجلة'),
   'bloom':('Polar bloom','وردة قطبية')})
 titles['checkout']=('Checkout in Iraqi Arabic','فاتورة باللهجة العراقية')
-for key,source,title in [('orbit','design/motion',('TOHI ANIMATION · Orbit','حركة المدار بالإنكليزية')),('orbit-ar','design/orbit-ar',('Orbit · Arabic','توهي أنيميشن · حركة المدار')),('design','design/main',('TOHI DESIGN · Home','توهي ديزاين · المنزل بالإنكليزية')),('design-ar','design/arabic',('TOHI DESIGN · Arabic','توهي ديزاين · المنزل')),('routing','routing/main',('Shortest paths','أقصر المسارات'))]:
+for key,source,title in [('resonance','physics/resonance',('Resonance · Spring pendulums','الرنين بالإنكليزية')),('flux','physics/flux',('Flux · Elastic collisions','التصادم بالإنكليزية')),('resonance-ar','physics/resonance-ar',('Resonance · Arabic','الرنين · تسعة نوابض')),('flux-ar','physics/flux-ar',('Flux · Arabic','غرفة التصادم')),('orbit','design/motion',('TOHI ANIMATION · Orbit','حركة المدار بالإنكليزية')),('orbit-ar','design/orbit-ar',('Orbit · Arabic','توهي أنيميشن · حركة المدار')),('design','design/main',('TOHI DESIGN · Home','توهي ديزاين · المنزل بالإنكليزية')),('design-ar','design/arabic',('TOHI DESIGN · Arabic','توهي ديزاين · المنزل')),('routing','routing/main',('Shortest paths','أقصر المسارات'))]:
     examples[key]=(root/'examples'/(source+'.tohi')).read_text()
     titles[key]=title
     write('examples/'+key+'.tohi',examples[key])
 for lib in (root/'compiler/lib').glob('*.tohi'):
     write('libraries/'+lib.name,lib.read_text())
+for pic in ['flux','resonance']:
+    shutil.copy(root/'docs'/(pic+'.png'),out/(pic+'.png'))
 assert set(titles)==set(examples)
 def reference(ar):
     raw=studio.split('const REF=EN?',1)[1].split('`;\n',1)[0]
@@ -91,10 +93,11 @@ def pages(ar):
       p('The CLI provides terminal I/O. The browser host adds Canvas, input events, UI and audio. The separate native backend emits machine code and includes an assembly output routine. The CLI compiler requires Node.js. The emitted ELF does not.','تقدم الطرفية الإدخال والإخراج النصي. يضيف المتصفح الرسم والأحداث والواجهات والصوت. يولّد المسار المستقل كود الآلة ويضمّن روتين إخراج مكتوبًا بالتجميع. أداة البناء تحتاج Node.js، بينما ملف ELF الناتج يعمل دونه.')+
       ' · '.join(link(GH+'/tree/main/'+d,d) for d in ['compiler','vm','native','language-server']))
     samples=''
-    preferred=['hello','budget','library','functions','tigris','bloom','dunes','stars','orbit','scores','iraqi','en','ar','iq']
+    preferred=[t('resonance','resonance-ar'),t('flux','flux-ar'),'hello','budget','library','functions','tigris','bloom','dunes','stars','orbit','scores','iraqi','en','ar','iq']
     catalog=list(dict.fromkeys(preferred+list(examples)))
     for k in catalog:
         picture=f'<img loading="lazy" class="sample-art" alt="{titles[k][ar]}" src="/{k}.svg">' if k in ('dunes','tigris','bloom') else ''
+        if k in ['resonance','flux']:picture=f'<img loading="lazy" class="sample-art" alt="{titles[k][ar]}" src="/{k}.png">'
         samples+=f'<section id="{k}"><h2>'+titles[k][ar]+'</h2>'+picture+code(examples[k])+'<div class="row">'+link(path('playground',ar)+'?example='+k,t('Run and edit','شغّل وعدّل'),'btn')+link('/examples/'+k+'.tohi',k+'.tohi','btn alt')+'</div></section>'
     page('examples','Runnable TOHI# examples, from a greeting and Iraqi Arabic functions to creative coding with Bézier curves.','أمثلة قابلة للتشغيل من الطباعة والدوال بالعراقية إلى الرسم الإبداعي بمنحنيات بيزيه.',samples)
     play=t('Edit a TOHI# program and run the web VM here. Save a copy before leaving this page.','عدّل الكود وشغّله بمحرك الويب هنا. احفظ نسخة قبل مغادرة الصفحة.')
@@ -110,19 +113,20 @@ def pages(ar):
       ('tohi-lang-'+VERSION+'.tgz','CLI + LSP + MCP','Node.js 20+ · npm install -g ./tohi-lang-'+VERSION+'.tgz'),
       ('tohi-skills.zip',t('AI skills','مهارات الذكاء الاصطناعي'),t('Three SKILL.md packages, tested examples, client configs and a local Claude Code plugin.','ثلاث مهارات وأمثلة مختبرة وملفات إعداد المساعدين وإضافة محلية لـ Claude Code.')),
       ('tohi.vsix','TOHI# Language Support',t('VS Code desktop 1.90+ · Install from VSIX','VS Code 1.90 أو أحدث · اختر Install from VSIX')),
-      ('tohi-studio.zip','TOHI Studio 18',t('Offline browser IDE · unzip and open index.html','بيئة المتصفح · فك الضغط وافتح index.html')),
+      ('tohi-studio.zip','TOHI Studio 19',t('Offline browser IDE · unzip and open index.html','بيئة المتصفح · فك الضغط وافتح index.html')),
       ('tohi-vim.zip','Vim + Neovim',t('Vim plugin and Neovim 0.11 LSP configuration','إضافة Vim وإعداد LSP لمحرر Neovim 0.11')),
       ('tohi-zed.zip','Zed',t('Development extension source. Requires Rust, Git and tohi-lsp.','مصدر إضافة تطويرية. تحتاج إلى Rust وGit وtohi-lsp.')),
       ('tohi-sublime.zip','Sublime Text',t('Syntax, completions and a build system.','تلوين وإكمال الأوامر وتشغيل أداة البناء.')),
       ('tohi-emacs.zip','Emacs',t('Major mode, commands and Eglot registration.','نمط تحرير وأوامر ودعم Eglot.')),
       ('tohi-textmate.zip','TextMate',t('Highlighting bundle for compatible editors, including JetBrains with TextMate Bundles','حزمة تمييز للمحررات المتوافقة ومنها JetBrains بإضافة TextMate Bundles'))]
     release=GH+'/releases/download/v'+VERSION+'/'
-    files=h('TOHI# 18 · Windows x64','توهي ١٨ · ويندوز ٦٤ بت')+p('Unsigned installer with TOHI CMD, New → TOHI# Source File and optional folder icons.','مثبّت غير موقّع يضيف الطرفية وملف توهي في قائمة جديد وأيقونة اختيارية للمجلدات.')+link(release+'TOHI-18-Windows-x64.exe',t('Windows installer','مثبّت ويندوز'),'btn')+link(GH+'/blob/main/INTEGRATION.md',t('Integration guide','دليل التكامل'),'btn alt')
-    files+=h('TOHI Studio 18','استوديو توهي ١٨')+p('Choose More → Open project folder to load main.tohi, submodules and local media. Up to 64 files and 2 MB.','من قائمة المزيد اختر فتح مجلد مشروع لتحميل main.tohi وملفات الدوال والوسائط المحلية. الحد ٦٤ ملفًا بمجموع ٢ ميغابايت.')+link('/studio/?lang='+t('en','ar'),t('Open Studio 18','افتح الاستوديو ١٨'),'btn alt')
+    files=h('TOHI# 19 · Windows x64','توهي ١٩ · ويندوز ٦٤ بت')+p('Unsigned installer with TOHI CMD, New → TOHI# Source File and optional folder icons.','مثبّت غير موقّع يضيف الطرفية وملف توهي في قائمة جديد وأيقونة اختيارية للمجلدات.')+link(release+'TOHI-19-Windows-x64.exe',t('Windows installer','مثبّت ويندوز'),'btn')+link(GH+'/blob/main/INTEGRATION.md',t('Integration guide','دليل التكامل'),'btn alt')
+    files+=h('Linux x86-64','لينكس x86-64')+p('Standalone CLI with embedded Node runtime. Extract and run ./tohi version.','طرفية مستقلة تتضمن محرك Node. فك الضغط وشغّل ./tohi version.')+link(release+'TOHI-19-Linux-x64.tar.gz','Linux x64 · tar.gz','btn alt')
+    files+=h('TOHI Studio 19','استوديو توهي ١٩')+p('Choose More → Open project folder to load main.tohi, submodules and local media. Up to 64 files and 2 MB.','من قائمة المزيد اختر فتح مجلد مشروع لتحميل main.tohi وملفات الدوال والوسائط المحلية. الحد ٦٤ ملفًا بمجموع ٢ ميغابايت.')+link('/studio/?lang='+t('en','ar'),t('Open Studio 19','افتح الاستوديو ١٩'),'btn alt')
     for fname,name,detail in packages:
         size=(dist/fname).stat().st_size
         files+=f'<section class="package"><div><h2>{name}</h2><p>{detail}</p></div>'+link('/files/'+fname,icon('download')+f'<bdi dir="ltr">{fname} · {size/1024:.0f} KB</bdi>','btn alt')+'</section>'
-    page('downloads','Download TOHI# 18 tools directly from the project. The VSIX is a manual installation package.','نزّل أدوات TOHI# 18 من المشروع مباشرة. حزمة VSIX للتثبيت اليدوي.',
+    page('downloads','Download TOHI# 19 tools directly from the project. The VSIX is a manual installation package.','نزّل أدوات TOHI# 19 من المشروع مباشرة. حزمة VSIX للتثبيت اليدوي.',
       code(install)+files+h('Verify packages','التحقق من الحزم')+link('/files/SHA256SUMS','SHA256SUMS')+' · '+link(GH+'/releases','GitHub Releases')+code('sha256sum -c SHA256SUMS --ignore-missing'))
     page('tools','Use TOHI# from your terminal or editor. TOHI Studio is the official web IDE.','استخدم TOHI# من الطرفية أو محررك المفضل. TOHI Studio هي بيئة التطوير الرسمية على الويب.',
       h('TOHI DESIGN','توهي ديزاين')+p('Compose cards, sliders, switches and charts. Preview the complete bilingual example.','صمّم بطاقات ومنزلقات ومفاتيح ومخططات وجرّب المثال باللغتين.')+code('tohi init home --design\ntohi build home -t pwa\ntohi serve home/main.web')+link(GH+'/blob/main/docs/design.md',t('Design guide','دليل التصميم'),'btn alt')+code('tohi lib list\ntohi lib add design\ntohi lib verify')+' · '.join(link('/libraries/'+f.name,f.stem) for f in sorted((root/'compiler/lib').glob('*.tohi')))+
@@ -135,6 +139,7 @@ def pages(ar):
       h('Language Server','خادم اللغة')+p('Start tohi-lsp over stdio. Language ID tohi, UTF-16 positions, full-document sync. Completion, hover, diagnostics, formatting and folding share the compiler. See the editor guide for Vim, Neovim and TextMate. Find definitions and references across imported files, inspect function signatures and browse document symbols.','شغّل tohi-lsp عبر stdio بمعرّف tohi ومواقع UTF-16 ومزامنة كاملة للملف. تعتمد التلميحات والإكمال والتشخيص والتنسيق والطي على أدوات مشتركة. راجع دليل المحررات لدعم Vim وNeovim وTextMate. افتح تعريف الدالة ومراجعها عبر الملفات المستوردة واعرض المعاملات ورموز الملف.')+link(GH+'/tree/main/editors',t('Editor setup','إعداد المحررات'))+
       h('TOHI Studio','استوديو TOHI')+p('Explore examples, inspect bytecode and export graphics from the official IDE.','استكشف الأمثلة وافحص التعليمات وصدّر الرسومات من البيئة الرسمية.')+link('/studio/?lang='+t('en','ar'),'TOHI Studio ↗','btn'))
     page('changelog','Changes to the language toolchain, editor integrations and documentation.','تغييرات أدوات اللغة وتكامل المحررات والتوثيق.',
+      h('19 · TOHI PHYSICS and Liquid Glass','١٩ · الفيزياء والواجهات الزجاجية')+p('Simulate discs and springs, export AArch64 assembly and try register-optimized loops on Linux x86-64.','جرّب التصادم والنوابض وصدّر تجميع ARM64 واستعمل تحسينات الحلقات على لينكس.')+link(GH+'/tree/main/benchmarks',t('Measured results','نتائج القياسات'),'text-link')+
       h('18 · TOHI DESIGN','١٨ · توهي ديزاين')+p('Build adaptive interfaces, manage project libraries and serve web apps locally.','أنشئ واجهات متجاوبة وحدّث مكتبات المشروع واعرض مواقعك محلياً.')+
       h('17.1 · Range checks and testing','١٧٫١ · فحص النطاق والاختبارات')+p('Check bounds with GUARD, sample integer predicates with tohi probe and rerun affected tests with tohi test --changed. Web Studio exports ZIP projects.','افحص الحدود بأمر احصر واختبر الدوال بأمر tohi probe وأعد الاختبارات المتأثرة بتعديل الملفات. يدعم الاستوديو تنزيل المشروع ZIP.')+
       h('17.0 · Agent loop and safer parsing','١٧٫٠ · حلقة المساعد وفحص أدق')+p('tohi agent now drafts, checks and repairs in a loop. Unterminated strings and unbalanced expressions are errors, and check warns about silent mistakes.','صار tohi agent يكتب ويفحص ويصلح بحلقة. النص غير المغلق والأقواس غير المتوازنة صارت أخطاء، وأمر الفحص يحذر من الأغلاط الصامتة.')+

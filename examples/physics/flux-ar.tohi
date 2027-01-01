@@ -1,0 +1,42 @@
+USE "design"
+USE "physics"
+USE "liquidglass"
+LET lab BE world(12,6,0,1)
+LET running BE true
+MARCH i FROM 0 TO 31
+  LET r BE 0.13 + 0.043 * (i % 5)
+  disc(lab, 1 + 1.42 * (i % 8), 1 + 1.27 * FLOOR(i / 8), r, 10 * r * r, 2.6 * COS(i * 1.37), 2.6 * SIN(i * 1.37))
+ENOUGH
+TEACH pause()
+  NOW running IS NOT running
+ENOUGH
+TEACH vortex()
+  MARCH j FROM 0 TO 31
+    LET p BE particle(lab,j)
+    impulse(lab, j, p.m * (3 - p.y), p.m * (p.x - 6))
+  ENOUGH
+ENOUGH
+TEACH adjust(n)
+  gravity(lab, (n - 50) / 5)
+ENOUGH
+design("Flux", "#ffcea3", "rtl", "dark")
+row()
+  chip("TOHI PHYSICS    /    02")
+  caption("تصادمات مرنة")
+closePanel()
+title("غرفة التصادم")
+caption("اسحب الكرات أو اعكس اتجاه الجاذبية. كتلة كل كرة تتناسب مع مساحتها.")
+card()
+  arena(lab, "sunset", "اثنتان وثلاثون كرة متصادمة")
+  glassBar()
+    action("دوّر المجال", vortex)
+    action("إيقاف أو تشغيل", pause)
+    slider("الجاذبية", 50, adjust)
+  endGlass()
+closePanel()
+EVERY FRAME
+  IF running
+    advance(lab, DT)
+    redraw(lab)
+  ENOUGH
+ENOUGH

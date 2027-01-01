@@ -90,7 +90,7 @@ SAY gcd(84, 30)
 - [motion](../compiler/lib/motion.tohi) covers easing, oscillation and interpolation.
 - [arabic](../compiler/lib/arabic.tohi) includes numbers and geometry plus Arabic function names.
 
-Local paths such as `"./orbits.tohi"` are relative to the importing file. They must stay inside the entry directory. The CLI checks real paths and skips symlinks outside the project. No package discovery or remote loading occurs. Limits include 32 levels of imports, 128 modules and 2 Mi UTF-16 units of imported source. Studio accepts project folders. The browser playground includes the eight built-in libraries. See [TOHI DESIGN](design.md) for project-specific versions. MCP callers can supply an in-memory file map.
+Local paths such as `"./orbits.tohi"` are relative to the importing file. They must stay inside the entry directory. The CLI checks real paths and skips symlinks outside the project. No package discovery or remote loading occurs. Limits include 32 levels of imports, 128 modules and 2 Mi UTF-16 units of imported source. Studio accepts project folders. The browser playground includes the ten built-in libraries. See [TOHI DESIGN](design.md) for project-specific versions. MCP callers can supply an in-memory file map.
 
 See [Observatory](../examples/observatory/) for an example. Use `tohi bundle main.tohi` to inline the libraries. The output keeps source comments identifying the units. Test files ending in `.test.tohi` run separately in filename order via `tohi test`. The runner visits the named directory only. ASSERT evaluates its message on failure and raises a VM error.
 

@@ -1,0 +1,7 @@
+LET x BE 1
+LET v BE 0
+REPEAT 30000000 TIMES
+  NOW v IS v - x * 0.01
+  NOW x IS x + v * 0.01
+ENOUGH
+SAY x

@@ -1,3 +1,4 @@
+const {createPhysics} = require('./physics.cjs')
 const { OP, OP_NAME, tohiError } = require('../compiler/bytecode.cjs')
 /* =====================================================================
    STAGE 5: TOHI VIRTUAL MACHINE (Stack VM + Cooperative Fibers + Memo)
@@ -21,7 +22,13 @@ function createTohiVM(bundle, env={}){
     segmenter??=new Intl.Segmenter(undefined,{granularity:'grapheme'});
     return Array.from(segmenter.segment(String(value)),part=>part.segment);
   }
+  const physics=createPhysics()
   const std = {
+    PH_WORLD:N(physics.create),PH_DISC:N(physics.disc),PH_SPRING:N(physics.spring),
+    PH_STEP:N(physics.advance),PH_BODY:N(physics.read),PH_IMPULSE:N(physics.impulse),
+    PH_GRAVITY:N(physics.gravity),PH_DROP:N(physics.drop),
+    BIT_AND:N((x,y)=>x&y),BIT_OR:N((x,y)=>x|y),BIT_XOR:N((x,y)=>x^y),
+    SHL:N((x,y)=>x<<y),SHR:N((x,y)=>x>>y),USHR:N((x,y)=>(x>>>y)|0),
     PI: Math.PI, TAU: 2*Math.PI,
     RAD:N(x=>x*Math.PI/180), DEG:N(x=>x*180/Math.PI),
     RGBA:N((r,g,b,a=1)=>'rgba('+[r,g,b,a].join(',')+')'),
@@ -478,7 +485,7 @@ function createTohiVM(bundle, env={}){
   }
 
   return {
-    globals,
+    globals,physics,
     run: () => runFiber(fnMap.get(bundle.entry)),
     runSync: () => callSync({ __tohiFn: true, fn: fnMap.get(bundle.entry) }, []),
     runFiber,

@@ -19,7 +19,7 @@ Usage: tohi <command> file.tohi
   web   [-o file]  Export a standalone web program (.html)
   build file.tohi [-t target] [-o file] [--id org.example.app] [--json]
     linux (default), exe (Windows console), vm, html, source, asm, s,
-    wasm, kernel, pwa, android, apk, aab, ios, ipa (signed on Mac)
+    arm64 (assembly), wasm, kernel, site, pwa, android, apk, aab, ios, ipa (signed on Mac)
   build file.tohi -t apk|aab --release [--version-code 1] [--version-name 1.0]
   signing init | remember | forget   Android upload key and Windows password storage
   build --fast --json file.tohi   Compile-only check for agents
@@ -30,6 +30,7 @@ Usage: tohi <command> file.tohi
   bundle [-o file] Inline libraries in a portable .tohi program
   lib list | add | update | verify  Manage individual project libraries
   serve folder [port]  Preview a trusted HTML, CSS, JS or PWA directory on localhost
+  init name --physics  Create a physics laboratory with two interactive scenes
   init name --design   Create a responsive TOHI DESIGN dashboard
   build file.tohi -t site   Export HTML, a CSS sheet and the VM host script
   libraries [name] List bundled modules or print their TOHI# source
@@ -45,7 +46,7 @@ function web(bundle) {
   const read = file => fs.readFileSync(require.resolve(file),'utf8')
     .split('\nmodule.exports =')[0].split('\n').filter(s=>!s.includes(' = require(')).join('\n')
   return require('../vm/web.cjs').makeWebPage(bundle,{},2,
-    read('../compiler/bytecode.cjs')+'\n'+read('../vm/index.cjs'))
+    read('../compiler/bytecode.cjs')+'\n'+read('../vm/physics.cjs')+'\n'+read('../vm/index.cjs'))
 }
 
 function checkTerminal(bundle,vm=createTohiVM(bundle,{})){
@@ -98,14 +99,14 @@ async function main(args) {
   }
   if(action==='init'||action==='test'){
     if(action==='init'&&rest.length===2){
-      const templates={'--design':['design','main.tohi','arabic.tohi','motion.tohi','orbit-ar.tohi'],'--app':['cafe','main.tohi','logic/prices.tohi','assets/menu.json','prices.test.tohi'],
+      const templates={'--physics':['physics','main.tohi','resonance.tohi','resonance-ar.tohi','flux.tohi','flux-ar.tohi'],'--design':['design','main.tohi','arabic.tohi','motion.tohi','orbit-ar.tohi'],'--app':['cafe','main.tohi','logic/prices.tohi','assets/menu.json','prices.test.tohi'],
        '--game':['relay','main.tohi','logic/flight.tohi','assets/level.json','assets/ship.png','assets/ping.wav','flight.test.tohi'],
        '--kernel':['systems','screen.tohi']}
       if(!Object.hasOwn(templates,rest[1]))throw Error(help)
       const [name,...files]=templates[rest[1]],dir=path.resolve(rest[0])
       const data=Object.fromEntries(files.map(f=>[name==='systems'?'main.tohi':f,fs.readFileSync(path.join(__dirname,'../examples',name,f))]))
       require('./build.cjs').save(dir,data)
-      return console.log('TOHI# · '+dir+' · tohi build . -t '+(name==='systems'?'kernel':'html'))
+      return console.log('TOHI# · '+dir+' · '+(name==='physics'?'tohi build resonance.tohi -t html':'tohi build . -t '+(name==='systems'?'kernel':'html')))
     }
     if(rest.length>1)throw Error(help)
     const dir=path.resolve(rest[0]||'.')

@@ -28,7 +28,7 @@ def browser(path):
     return '\n'.join(line for line in code.splitlines() if " = require(" not in line)
 
 shared = browser('compiler/bytecode.cjs')
-vm = browser('vm/index.cjs')
+vm = browser('vm/physics.cjs')+'\n'+browser('vm/index.cjs')
 libraries = {p.stem:p.read_text() for p in sorted((root/'compiler/lib').glob('*.tohi'))}
 core = '\n'.join([shared,'const libraries = '+json.dumps(libraries)+';',browser('compiler/modules.cjs'),
                   browser('compiler/index.cjs'), browser('compiler/service.cjs'),browser('language-server/catalog.cjs'),vm])
@@ -40,7 +40,7 @@ s = (src/'studio.html').read_text().replace('/*@tohi-engine*/',engine)
 s = s.replace('/*@web-host*/',browser('vm/web.cjs'))
 s = s.replace('const initialCode=', backend+'\n'+(n/'ui.js').read_text()+'\nconst initialCode=')
 s = s.replace('<button id="web">','<button id="exportNative">تصدير تنفيذي • Linux x64</button><button id="web">')
-s = s.replace('TOHI Studio 11 •','TOHI Studio 18 •').replace('>v11<','>v18<').replace('TOHI# 11','TOHI# 18')
+s = s.replace('TOHI Studio 11 •','TOHI Studio 19 •').replace('>v11<','>v19<').replace('TOHI# 11','TOHI# 19')
 s = s.replace('const REF=`','const REF=`'+(n/'guide.txt').read_text()+(n/'guide15.txt').read_text())
 s = s.replace('const EX={','const EX={...'+json.dumps({'تنفيذ مستقل • مجموع عشرة ملايين':(n/'sum.tohi').read_text()},ensure_ascii=False)+',')
 s = s.replace('/*@workspace*/',(src/'workspace.js').read_text()).replace('/*@assistant*/',(src/'assistant.js').read_text())

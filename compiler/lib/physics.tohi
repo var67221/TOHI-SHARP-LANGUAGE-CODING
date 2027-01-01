@@ -1,0 +1,12 @@
+NOTE TOHI PHYSICS 1.0.0
+TEACH world(width, height, gravity, bounce) = PH_WORLD(width, height, gravity, bounce)
+TEACH disc(w, x, y, radius, mass, vx, vy) = PH_DISC(w, x, y, radius, mass, vx, vy)
+TEACH anchor(w, x, y) = PH_DISC(w, x, y, 0.035, 0, 0, 0)
+TEACH linkSpring(w, a, b, rest, stiffness, damping) = PH_SPRING(w, a, b, rest, stiffness, damping)
+TEACH advance(w, seconds) = PH_STEP(w, seconds)
+TEACH particle(w, i) = PH_BODY(w, i)
+TEACH impulse(w, i, x, y) = PH_IMPULSE(w, i, x, y)
+TEACH gravity(w, g) = PH_GRAVITY(w, g)
+TEACH dropWorld(w) = PH_DROP(w)
+TEACH kinetic(m, vx, vy) = 0.5 * m * (vx * vx + vy * vy)
+TEACH سقوط(زمن، جاذبية) = 0.5 * جاذبية * زمن * زمن

@@ -3,6 +3,10 @@ const docs = new Map()
 function entry(labels,detail,example) {
   for(const label of labels.split('|')) docs.set(label,{label,detail,example})
 }
+entry('world','TOHI PHYSICS · metres, gravity and restitution · إنشاء عالم','world(12, 6, 9.81, 0.8)')
+entry('disc','Disc with mass and velocity · جسم دائري','disc(w, 5, 1, 0.3, 1, 0, 0)')
+entry('advance','Step the physics simulation · تقدّم المحاكاة','advance(w, DT)')
+entry('glassBar','Liquid Glass controls · شريط زجاجي','glassBar()')
 entry('spin|دوران','TOHI ANIMATION · rotate the last view · تدوير العنصر الأخير','spin("orbit", 6500)')
 entry('elastic','TOHI ANIMATION · damped entrance · حركة نابضية','elastic("intro", 30, 0, 1200)')
 entry('reveal|حرك','TOHI ANIMATION · reveal the last view · إظهار العنصر','reveal("intro", 600)')

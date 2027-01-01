@@ -8,7 +8,24 @@
 
 [Try TOHI#](https://tohi-xs-code.pages.dev/playground/) · [جرّب بالعربي](https://tohi-xs-code.pages.dev/ar/playground/) · [Reference](https://tohi-xs-code.pages.dev/reference/) · [الدليل العراقي والعربي](docs/README.ar.md) · [Downloads](https://tohi-xs-code.pages.dev/downloads/) · [MIT](LICENSE)
 
-## TOHI# 18 · Build a project
+## TOHI# 19 · TOHI PHYSICS & Liquid Glass
+
+Drag a pearl to excite nine springs, or inject momentum into a chamber of 32 colliding discs. Both scenes are editable TOHI# programs. جرّب السحب وتغيير الجاذبية من الشريط الزجاجي.
+
+| [Resonance](https://tohi-xs-code.pages.dev/playground/?example=resonance) · [الرنين](https://tohi-xs-code.pages.dev/ar/playground/?example=resonance-ar) | [Flux](https://tohi-xs-code.pages.dev/playground/?example=flux) · [غرفة التصادم](https://tohi-xs-code.pages.dev/ar/playground/?example=flux-ar) |
+| --- | --- |
+| [![Spring demo](docs/resonance.png)](examples/physics/resonance.tohi) | [![Collision demo](docs/flux.png)](examples/physics/flux.tohi) |
+
+```sh
+tohi init lab --physics
+tohi run lab
+tohi build lab/resonance.tohi -t pwa
+tohi serve lab/resonance.web
+```
+
+[Physics and ARM64 guide](docs/physics.md) · [Measured performance vs 18, Rust and Blood](benchmarks/README.md) · [Linux standalone CLI](https://github.com/var67221/tohi-lang/releases/download/v19.0.0/TOHI-19-Linux-x64.tar.gz)
+
+## Build a project
 
 [TOHI ANIMATION](https://tohi-xs-code.pages.dev/playground/?example=orbit) · [جرّب الحركة](https://tohi-xs-code.pages.dev/ar/playground/?example=orbit-ar) · [TOHI DESIGN](docs/design.md) · [Try the dashboard](https://tohi-xs-code.pages.dev/playground/?example=design) · [جرّب الواجهة بالعربي](https://tohi-xs-code.pages.dev/ar/playground/?example=design-ar)
 
@@ -20,7 +37,7 @@ tohi serve home/main.web
 
 Build responsive Web VM interfaces, manage individual .tohi libraries and test algorithms from your terminal. Windows setup registers tohi on your user PATH. Open a new CMD or PowerShell window after setup.
 
-[Windows language installer](https://github.com/var67221/tohi-lang/releases/download/v18.0.1/TOHI-18-Windows-x64.exe) · [Integration guide / التكامل](INTEGRATION.md) · [Web Studio](https://tohi-xs-code.pages.dev/studio/)
+[Windows language installer](https://github.com/var67221/tohi-lang/releases/download/v19.0.0/TOHI-19-Windows-x64.exe) · [Integration guide / التكامل](INTEGRATION.md) · [Web Studio](https://tohi-xs-code.pages.dev/studio/)
 
 ![Lunar Relay running from a standalone TOHI web export](docs/relay.png)
 
@@ -102,12 +119,12 @@ ENOUGH</pre></td>
 
 ## Install and run
 
-[Download the versioned CLI archive](https://tohi-xs-code.pages.dev/files/tohi-lang-18.0.1.tgz) if you prefer to install offline.
+[Download the versioned CLI archive](https://tohi-xs-code.pages.dev/files/tohi-lang-19.0.0.tgz) if you prefer to install offline.
 
 Install [Node.js](https://nodejs.org/) 20 or newer and npm. The versioned CLI archive includes the compiler, both backends, built-in libraries, language server and AI tools. It has no external runtime packages.
 
 ```sh
-npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-18.0.1.tgz
+npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-19.0.0.tgz
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi

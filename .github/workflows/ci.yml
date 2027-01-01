@@ -37,6 +37,7 @@ jobs:
       - run: python tests/studio.py && python tests/workspace.py && python tests/folder16.py
       - run: python tests/design18.py
       - run: python tests/motion18.py
+      - run: python tests/physics19.py
       - run: npm ci --prefix editors/vscode
       - run: npm run package --prefix editors/vscode
       - run: python scripts/editor-pack.py && node editors/vscode/test/textmate.cjs
@@ -73,3 +74,29 @@ jobs:
       - run: cargo build --manifest-path editors/zed/Cargo.toml --target wasm32-wasip2 --release --locked
       - name: Compile the pinned Tree-sitter grammar
         run: cc -std=c11 -Ieditors/tree-sitter-tohi/src -c editors/tree-sitter-tohi/src/parser.c -o "$RUNNER_TEMP/parser.o"
+
+  linux-standalone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26.15.1
+      - run: |
+          npm ci --prefix design
+          mkdir -p dist/linux
+          node scripts/sea.cjs dist/linux/tohi
+          chmod +x dist/linux/tohi
+          dist/linux/tohi version
+          dist/linux/tohi init lab --physics
+          dist/linux/tohi run lab
+          dist/linux/tohi build lab/flux.tohi -t html
+          dist/linux/tohi build examples/systems/pixels.tohi -t arm64 -o dist/pixels.s
+          clang --target=aarch64-linux-gnu -c dist/pixels.s -o dist/pixels.o
+          cp LICENSE dist/linux
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/nodejs/node/v26.15.1/LICENSE -o dist/linux/NODE-LICENSE
+          tar czf dist/TOHI-19-Linux-x64.tar.gz -C dist/linux tohi LICENSE NODE-LICENSE
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TOHI-Linux
+          path: dist/TOHI-19-Linux-x64.tar.gz
