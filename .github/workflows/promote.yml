@@ -1,0 +1,42 @@
+name: Promote verified TOHI 17.1 tools
+on: workflow_dispatch
+permissions:
+  actions: read
+  contents: write
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SHA: 42d739af51c552a11a2bd3c5a54c22d6c40377c2
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check CI results and staged release
+        run: |
+          set -eu
+          for run in 53187335789 53187335672; do
+            test "$(gh run view "$run" --json headSha,conclusion --jq '.headSha+" "+.conclusion')" = "$SHA success"
+          done
+          test "$(gh api repos/$GH_REPO/releases/506820762 --jq '.target_commitish+" "+.tag_name+" "+(.draft|tostring)')" = "$SHA v17.1.0 true"
+      - uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: 53187335789
+          name: TOHI-Windows
+          path: verified
+      - name: Attach the tested installer and checksum-verified files
+        run: |
+          set -euo pipefail
+          git show "$SHA:windows/Review-Downloads.ps1" > verified/Review-Downloads.ps1
+          cd verified
+          for f in tohi.vsix tohi-studio.zip tohi-lang-17.1.0.tgz; do
+            curl -fsSL --retry 3 "https://929f22be.tohi-xs-code.pages.dev/files/$f" -o "$f"
+          done
+          sha256sum -c ../releases/v17.1.0/SHA256SUMS
+          sha256sum TOHI-17.1-Windows-x64.exe Review-Downloads.ps1 tohi* > SHA256SUMS.txt
+          gh release upload v17.1.0 *
+          gh release edit v17.1.0 --draft=false --latest
