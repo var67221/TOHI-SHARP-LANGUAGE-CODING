@@ -10,7 +10,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      SHA: 2a8a5404018e724cc7dab484272fe04bf14fa6ab
+      SHA: baa9f738fdfd869676565b6f1935f9fbb08acae2
     steps:
       - uses: actions/checkout@v6
         with:
@@ -19,14 +19,14 @@ jobs:
       - name: Check CI results and staged release
         run: |
           set -eu
-          for run in 53194861461 53194861526; do
+          for run in 53196103103 53196103247; do
             test "$(gh run view "$run" --json headSha,conclusion --jq '.headSha+" "+.conclusion')" = "$SHA success"
           done
-          test "$(gh api repos/$GH_REPO/releases/506872479 --jq '.target_commitish+" "+.tag_name+" "+(.draft|tostring)')" = "$SHA v18.0.0 true"
+          test "$(gh api repos/$GH_REPO/releases/506880813 --jq '.target_commitish+" "+.tag_name+" "+(.draft|tostring)')" = "$SHA v18.0.1 true"
       - uses: actions/download-artifact@v7
         with:
           github-token: ${{ github.token }}
-          run-id: 53194861461
+          run-id: 53196103103
           name: TOHI-Windows
           path: verified
       - name: Attach the tested installer and checksum-verified files
@@ -34,10 +34,10 @@ jobs:
           set -euo pipefail
           git archive -o verified/TOHI-18-libraries.zip "$SHA" compiler/lib examples/design examples/routing docs/design.md
           cd verified
-          for f in tohi.vsix tohi-studio.zip tohi-lang-18.0.0.tgz; do
-            curl -fsSL --retry 3 "https://1174d994.tohi-xs-code.pages.dev/files/$f" -o "$f"
+          for f in tohi.vsix tohi-studio.zip tohi-lang-18.0.1.tgz; do
+            curl -fsSL --retry 3 "https://4eb89779.tohi-xs-code.pages.dev/files/$f" -o "$f"
           done
-          sha256sum -c ../releases/v18.0.0/SHA256SUMS
+          sha256sum -c ../releases/v18.0.1/SHA256SUMS
           sha256sum TOHI-18-Windows-x64.exe TOHI-18-libraries.zip tohi* > SHA256SUMS.txt
-          gh release upload v18.0.0 *
-          gh release edit v18.0.0 --draft=false --latest
+          gh release upload v18.0.1 *
+          gh release edit v18.0.1 --draft=false --latest
