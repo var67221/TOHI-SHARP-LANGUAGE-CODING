@@ -1,4 +1,4 @@
-# TOHI# 15 quick reference
+# TOHI# 17 quick reference
 
 English commands are uppercase. Names are case sensitive. Write a statement per line. Full-line comments start with NOTE, # or //. A line ending with an opening bracket or an in-bracket comma can continue on the next line. Quoted strings preserve punctuation and digits.
 

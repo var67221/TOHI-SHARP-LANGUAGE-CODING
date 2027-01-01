@@ -13,9 +13,17 @@ function visible(row){
 function range(line,start,end){return {start:{line,character:start},end:{line,character:end}}}
 function optionsFor(uri,files){
   if(!uri.startsWith('file:'))return {}
+  // Not every file: URI is a local path. Windows needs a drive letter, for example.
+  // Such a document is still checked, just without local imports.
+  const local=key=>{try{return fileURLToPath(key)}catch{return null}}
+  const entry=local(uri)
+  if(entry===null)return {}
   const buffers=new Map()
-  for(const [key,text] of files)if(key.startsWith('file:'))buffers.set(fileURLToPath(key),text)
-  return project(fileURLToPath(uri),buffers)
+  for(const [key,text] of files){
+    const name=key.startsWith('file:')?local(key):null
+    if(name!==null)buffers.set(name,text)
+  }
+  return project(entry,buffers)
 }
 function wordAt(row,pos){
   for(const match of visible(row).matchAll(id)){

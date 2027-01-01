@@ -1,6 +1,6 @@
 {
   "name": "tohi-lang",
-  "version": "16.0.0",
+  "version": "17.0.0",
   "description": "TOHI# Programming Language — English, Arabic and Iraqi Arabic. Compiler, VM, native Linux x86-64, CLI, LSP, AI skills and MCP.",
   "bin": {
     "tohi": "cli/tohi.cjs",

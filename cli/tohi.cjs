@@ -22,7 +22,9 @@ Usage: tohi <command> file.tohi
   signing init | remember | forget   Android upload key and Windows password storage
   build --fast --json file.tohi   Compile-only check for agents
   models          List built-in Cloudflare model IDs
-  agent [--model ID] "request"  Print a compiler-checked draft. Never runs it.\n  ask [--model ID] "question"    TOHI Intelligence via Cloudflare or a custom provider
+  agent [options] "request"   Draft, check and repair a program in a loop
+    --file in.tohi  -o new.tohi  --steps 1..8  --test  --chat  --model ID
+  ask [--model ID] "question"    TOHI Intelligence via Cloudflare or a custom provider
   bundle [-o file] Inline libraries in a portable .tohi program
   libraries [name] List bundled modules or print their TOHI# source
   init [directory] [--game|--app|--kernel]  Create a project with sources
@@ -148,7 +150,10 @@ async function main(args) {
     return console.log(dest)
   }
   const bundle=compile(text,options)
-  if(action==='check')return console.log('OK '+file+' · '+bundle.stats.optOps+' instructions')
+  if(action==='check'){
+    for(const w of require('../compiler/lint.cjs').lint(text,options))console.error('WARN '+file+':'+w.line+' '+w.message)
+    return console.log('OK '+file+' · '+bundle.stats.optOps+' instructions')
+  }
   if(action==='asm')return console.log(disassemble(bundle))
   await run(bundle)
 }

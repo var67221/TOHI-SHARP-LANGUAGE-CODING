@@ -15,3 +15,11 @@ Start from [the orbit example](examples/orbit.tohi). Ask for the output format o
 - For static Linux SVG ask tohi_native_check to verify the subset or compile with `tohi build art.tohi -o art.run`. Only run trusted binaries on Linux x86-64. Capture stdout in a new SVG file. Avoid SAY in SVG programs. Report which output you actually rendered.
 
 Guide at https://tohi-82x.pages.dev/reference/.
+
+## Install the CLI
+
+If `tohi` is missing, install version 17.0.0 (needs Node.js 20 or newer), then confirm with `tohi --version`:
+
+```bash
+npm install -g https://tohi-xs-code.pages.dev/files/tohi-lang-17.0.0.tgz
+```

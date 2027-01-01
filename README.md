@@ -94,12 +94,12 @@ ENOUGH</pre></td>
 
 ## Install and run
 
-[Download the versioned CLI archive](https://github.com/var67221/tohi-lang/releases/download/v16.0.0/tohi-lang-16.0.0.tgz) if you prefer to install offline.
+[Download the versioned CLI archive](https://tohi-xs-code.pages.dev/files/tohi-lang-17.0.0.tgz) if you prefer to install offline.
 
 Install [Node.js](https://nodejs.org/) 20 or newer and npm. The versioned CLI archive includes the compiler, both backends, built-in libraries, language server and AI tools. It has no external runtime packages.
 
 ```sh
-npm i -g var67221/tohi-lang#v16.0.0
+npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-17.0.0.tgz
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi

@@ -5,7 +5,7 @@ on:
       publish:
         type: boolean
         default: false
-        description: Publish v16.0.0 after verification
+        description: Publish v17.0.0 after verification
 permissions:
   contents: read
 jobs:
@@ -38,11 +38,11 @@ jobs:
           npm ci --prefix editors/vscode
           npm run package --prefix editors/vscode
           cd dist
-          zip -q -1 -r TOHI-XS-CODE-16-Windows-x64.zip 'TOHI XS CODE'
+          zip -q -1 -r TOHI-XS-CODE-17-Windows-x64.zip 'TOHI XS CODE'
           cd 'TOHI XS CODE'
-          zip -q -1 -r ../TOHI-CMD-16-x64.zip tohi.exe 'TOHI CMD.cmd' *LICENSE.txt START.md examples
+          zip -q -1 -r ../TOHI-CMD-17-x64.zip tohi.exe 'TOHI CMD.cmd' *LICENSE.txt START.md examples
           cd ..
-          sha256sum tohi.vsix tohi-lang-16.0.0.tgz TOHI-*.zip TOHI-XS-CODE-Setup-x64.exe > SHA256SUMS.txt
+          sha256sum tohi.vsix tohi-lang-17.0.0.tgz TOHI-*.zip TOHI-XS-CODE-Setup-x64.exe > SHA256SUMS.txt
       - uses: actions/upload-artifact@v6
         with:
           name: Windows-x64
@@ -51,7 +51,7 @@ jobs:
             dist/TOHI-*.zip
             dist/SHA256SUMS.txt
             dist/tohi.vsix
-            dist/tohi-lang-16.0.0.tgz
+            dist/tohi-lang-17.0.0.tgz
           compression-level: 0
   smoke:
     needs: package
@@ -137,4 +137,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           sha256sum -c SHA256SUMS.txt
-          gh release create v16.0.0 --target "$GITHUB_SHA" --title "TOHI# 16 · TOHI XS CODE and TOHI Build" --notes "Windows x64 installer, portable editor and terminal tools. Includes local project assets, signed Android exports and the experimental x86 kernel target. Unsigned Windows binaries. See README for setup and limitations." TOHI-XS-CODE-Setup-x64.exe TOHI-*.zip tohi.vsix tohi-lang-16.0.0.tgz SHA256SUMS.txt
+          gh release create v17.0.0 --target "$GITHUB_SHA" --title "TOHI# 17 · TOHI XS CODE and TOHI Build" --notes "Windows x64 installer, portable editor and terminal tools. Includes local project assets, signed Android exports and the experimental x86 kernel target. Unsigned Windows binaries. See README for setup and limitations." TOHI-XS-CODE-Setup-x64.exe TOHI-*.zip tohi.vsix tohi-lang-17.0.0.tgz SHA256SUMS.txt

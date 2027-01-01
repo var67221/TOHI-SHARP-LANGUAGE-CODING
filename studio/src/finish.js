@@ -1,7 +1,7 @@
 if(EN)translateExamples()
 translateControls(document.body)
 if(EN){
- document.title='TOHI Studio 16 · IDE for the TOHI# Programming Language'
+ document.title='TOHI Studio 17 · IDE for the TOHI# Programming Language'
  $('code').placeholder='Write TOHI# here or open an example'
  for(const opt of project.options)if(opt.value)opt.textContent=exampleName(opt.value)
  const descriptions=['List commands','Run code','Measure performance','Show bytecode','Show syntax tree','Optimization report','Stop','Check code','Copy standalone HTML','Copy reference','Expand preview','Cycle accent','theme 0-360','save name','open name','rm name','List files','Restore code','Clear terminal','Version']

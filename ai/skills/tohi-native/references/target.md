@@ -1,4 +1,4 @@
-# Linux x86-64 in version 15
+# Linux x86-64 in version 17
 
 Use finite numeric values, arithmetic, loops, top-level numeric functions, fixed numeric lists declared at program or function level, literal text output or supported static SVG shapes. Assertions require a fixed error string. In the ELF a failed assertion writes to stderr and exits with status 3. Out-of-range and fractional list indices fail with status 2. Use a nonzero step in MARCH.
 

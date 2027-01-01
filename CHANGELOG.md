@@ -1,5 +1,14 @@
 # TOHI# changelog
 
+
+## 17.0.0
+
+- The language server no longer goes silent on Windows for a file URI without a drive letter.
+
+- `tohi agent` is now a loop with session context, self-correction, `--file`, `-o`, `--steps`, `--test` and `--chat`.
+- Unterminated strings and unbalanced expressions are compile errors instead of printing as text.
+- `tohi check` warns about undefined names, unquoted text and extra arguments.
+- `والا` works without the hamza, and unknown commands from other languages suggest the TOHI# spelling.
 ## 15.0.0
 
 ### Language and compilers

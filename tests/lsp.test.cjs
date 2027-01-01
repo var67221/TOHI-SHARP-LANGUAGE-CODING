@@ -39,7 +39,11 @@ test('LSP stdio framing, diagnostics, folding, hover, completion and formatting'
  assert.equal(actions.result[0].edit.changes[textDocument.uri][0].newText,'\nبس')
  assert.equal((await send('textDocument/didClose',p)).params.diagnostics.length,0)
  assert.equal((await send('shutdown',{},6)).result,null)
+ // Wait for the server to leave on its own. Killing it while the last message is
+ // still being written raises a stray pipe error on Windows.
  send('exit',{})
+ const [code]=await require('node:events').once(child,'exit')
+ assert.equal(code,0)
 })
 
 test('UTF-16 definitions, references, outlines, Arabic signature help and unsaved modules',()=>{
@@ -64,4 +68,10 @@ test('UTF-16 definitions, references, outlines, Arabic signature help and unsave
  assert.equal(incomplete.signature().activeParameter,1)
  files.set(uri,'USE "ge')
  assert.ok(analyze(uri,files).at({line:0,character:7}).completion().some(x=>x.label==='geometry'))
+})
+
+test('a file URI with no local path is still checked instead of silencing the server',()=>{
+ const {optionsFor}=require('../language-server/features.cjs')
+ const uri='file://remote-host:bad/one.tohi'
+ assert.deepEqual(optionsFor(uri,new Map([[uri,'SAY 1']])),{})
 })

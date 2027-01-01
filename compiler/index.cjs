@@ -47,8 +47,8 @@ const IRAQI = [
 [/^دع (\S+) ?= ?(.+)$/,'REMEMBER $1 IS $2'],
 [/^ثابت (\S+) ?= ?(.+)$/,'SWEAR $1 IS $2'],
 [/^إذا (.+)$/,'IF YOU DARE $1'],
-[/^وإلا$/,'ELSE FINE'],
-[/^وإلا إذا (.+)$/,'ELSE IF YOU DARE $1'],
+[/^و[إا]لا$/,'ELSE FINE'],
+[/^و[إا]لا [إا]ذا (.+)$/,'ELSE IF YOU DARE $1'],
 [/^دالة (.+)$/,'TEACH $1'],
 [/^(?:أرجع|ارجع) (.+)$/,'GIVE ME BACK $1'],
 [/^(?:تحقق|تأكد|تاكد) (.+)$/,'ASSERT $1'],
@@ -362,13 +362,35 @@ function parseExpr(src, line=1){
   return ast;
 }
 
+// Habits carried over from other languages, answered with the TOHI# spelling.
+const COMMAND_HINTS={FOR:'MARCH i FROM 1 TO 5 ... ENOUGH',WHILE:'AS LONG AS condition ... ENOUGH',PRINT:'SAY value',PRNT:'SAY value',SAI:'SAY value',ECHO:'SAY value',DEF:'TEACH name(x) ... ENOUGH',FUNCTION:'TEACH name(x) ... ENOUGH',RETURN:'GIVE ME BACK value',END:'ENOUGH',VAR:'LET name BE value',CONST:'SWEAR name IS value'}
+function commandHint(text){
+  const word=text.split(/[\s(]/)[0].toUpperCase()
+  return Object.hasOwn(COMMAND_HINTS,word)?' · جرّب: '+COMMAND_HINTS[word]:''
+}
+
+function brokenExpression(text){
+  let quote='',depth=0
+  for(let i=0;i<text.length;i++){
+    const c=text[i]
+    if(quote){if(c==='\\')i++;else if(c===quote)quote=''}
+    else if(c==='"'||c==='`'||(c==="'"&&!/[\w\u0600-\u06FF]/.test(text[i-1]||'')))quote=c
+    else if('([{'.includes(c))depth++
+    else if(')]}'.includes(c))depth--
+  }
+  if(quote&&/^["'`]/.test(text))return true
+  return depth!==0&&(/^[([{]/.test(text)||/[\w\u0600-\u06FF][([]/.test(text))
+}
+
 function parseSmartValue(raw, line){
   const t=raw.trim();
   if(!t) return {type:'Lit',val:'',line};
   try{
     return parseExpr(t, line);
-  }catch(_){
-    return {type:'Lit',val:t,line};
+  }catch(error){
+    // Bare sentences stay valid text, but a half-written string or expression is a mistake.
+    if(brokenExpression(t)) throw error;
+    return {type:'Lit',val:t,line,bare:true};
   }
 }
 
@@ -812,7 +834,7 @@ function parseUnit(src){
       const expr=parseExpr(l,line)
       if(expr.type==='Call')return {type:'Expr',expr,line}
     }
-    throw tohiError('001','أمر غير معروف: '+l,line);
+    throw tohiError('001','أمر غير معروف: '+l+commandHint(l),line);
   }
 
   const body=[];
