@@ -10,7 +10,7 @@
 
 ## TOHI# 18 · Build a project
 
-[TOHI ANIMITION](https://tohi-xs-code.pages.dev/playground/?example=orbit) · [جرّب الحركة](https://tohi-xs-code.pages.dev/ar/playground/?example=orbit-ar) · [TOHI DESIGN](docs/design.md) · [Try the dashboard](https://tohi-xs-code.pages.dev/playground/?example=design) · [جرّب الواجهة بالعربي](https://tohi-xs-code.pages.dev/ar/playground/?example=design-ar)
+[TOHI ANIMATION](https://tohi-xs-code.pages.dev/playground/?example=orbit) · [جرّب الحركة](https://tohi-xs-code.pages.dev/ar/playground/?example=orbit-ar) · [TOHI DESIGN](docs/design.md) · [Try the dashboard](https://tohi-xs-code.pages.dev/playground/?example=design) · [جرّب الواجهة بالعربي](https://tohi-xs-code.pages.dev/ar/playground/?example=design-ar)
 
 ```sh
 tohi init home --design
@@ -20,7 +20,7 @@ tohi serve home/main.web
 
 Build responsive Web VM interfaces, manage individual .tohi libraries and test algorithms from your terminal. Windows setup registers tohi on your user PATH. Open a new CMD or PowerShell window after setup.
 
-[Windows language installer](https://github.com/var67221/tohi-lang/releases/download/v18.0.0/TOHI-18-Windows-x64.exe) · [Integration guide / التكامل](INTEGRATION.md) · [Web Studio](https://tohi-xs-code.pages.dev/studio/)
+[Windows language installer](https://github.com/var67221/tohi-lang/releases/download/v18.0.1/TOHI-18-Windows-x64.exe) · [Integration guide / التكامل](INTEGRATION.md) · [Web Studio](https://tohi-xs-code.pages.dev/studio/)
 
 ![Lunar Relay running from a standalone TOHI web export](docs/relay.png)
 
@@ -102,12 +102,12 @@ ENOUGH</pre></td>
 
 ## Install and run
 
-[Download the versioned CLI archive](https://tohi-xs-code.pages.dev/files/tohi-lang-18.0.0.tgz) if you prefer to install offline.
+[Download the versioned CLI archive](https://tohi-xs-code.pages.dev/files/tohi-lang-18.0.1.tgz) if you prefer to install offline.
 
 Install [Node.js](https://nodejs.org/) 20 or newer and npm. The versioned CLI archive includes the compiler, both backends, built-in libraries, language server and AI tools. It has no external runtime packages.
 
 ```sh
-npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-18.0.0.tgz
+npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-18.0.1.tgz
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi

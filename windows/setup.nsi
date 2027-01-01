@@ -34,7 +34,7 @@ Section
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  CreateShortCut "$SMPROGRAMS\TOHI CMD.lnk" "$INSTDIR\TOHI CMD.cmd" "" "$INSTDIR\tohi.ico"
  WriteRegStr HKCU "${APP}" "DisplayName" "TOHI# Language Tools"
- WriteRegStr HKCU "${APP}" "DisplayVersion" "18.0.0"
+ WriteRegStr HKCU "${APP}" "DisplayVersion" "18.0.1"
  WriteRegStr HKCU "${APP}" "DisplayIcon" "$INSTDIR\tohi.ico"
  WriteRegStr HKCU "${APP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  ReadRegStr $0 HKCU "${EXT}" ""

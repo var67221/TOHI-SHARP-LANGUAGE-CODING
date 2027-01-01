@@ -30,7 +30,7 @@ titles.update({'budget':('A weekly budget in Iraqi Arabic','ميزانية أس�
   'tigris':('Evening on the Tigris','أمسية على دجلة'),
   'bloom':('Polar bloom','وردة قطبية')})
 titles['checkout']=('Checkout in Iraqi Arabic','فاتورة باللهجة العراقية')
-for key,source,title in [('orbit','design/motion',('TOHI ANIMITION · Orbit','حركة المدار بالإنكليزية')),('orbit-ar','design/orbit-ar',('Orbit · Arabic','توهي أنيميشن · حركة المدار')),('design','design/main',('TOHI DESIGN · Home','توهي ديزاين · المنزل بالإنكليزية')),('design-ar','design/arabic',('TOHI DESIGN · Arabic','توهي ديزاين · المنزل')),('routing','routing/main',('Shortest paths','أقصر المسارات'))]:
+for key,source,title in [('orbit','design/motion',('TOHI ANIMATION · Orbit','حركة المدار بالإنكليزية')),('orbit-ar','design/orbit-ar',('Orbit · Arabic','توهي أنيميشن · حركة المدار')),('design','design/main',('TOHI DESIGN · Home','توهي ديزاين · المنزل بالإنكليزية')),('design-ar','design/arabic',('TOHI DESIGN · Arabic','توهي ديزاين · المنزل')),('routing','routing/main',('Shortest paths','أقصر المسارات'))]:
     examples[key]=(root/'examples'/(source+'.tohi')).read_text()
     titles[key]=title
     write('examples/'+key+'.tohi',examples[key])

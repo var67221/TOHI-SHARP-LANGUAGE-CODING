@@ -33,3 +33,12 @@ test('Dijkstra matches reference distances on deterministic directed graphs',asy
   assert.deepEqual(out,[d[0].map(x=>x===Infinity?-1:x),1,-1])
  }
 })
+test('TOHI ANIMATION is listed once and older projects resolve the same module',()=>{
+ const libs=require('../compiler/libraries.cjs')
+ assert.ok(libs.animation.startsWith('NOTE TOHI ANIMATION'))
+ assert.equal(Object.hasOwn(libs,'animition'),false)
+ const use=name=>'USE "'+name+'"\n'
+ const count=src=>compile(src).functions.length
+ assert.equal(count(use('animation')),count(use('animition')))
+ assert.equal(count(use('animation')),count(use('animation')+use('animition')))
+})

@@ -3,9 +3,9 @@ const docs = new Map()
 function entry(labels,detail,example) {
   for(const label of labels.split('|')) docs.set(label,{label,detail,example})
 }
-entry('spin|دوران','TOHI ANIMITION · rotate the last view · تدوير العنصر الأخير','spin("orbit", 6500)')
-entry('elastic','TOHI ANIMITION · damped entrance · حركة نابضية','elastic("intro", 30, 0, 1200)')
-entry('reveal|حرك','TOHI ANIMITION · reveal the last view · إظهار العنصر','reveal("intro", 600)')
+entry('spin|دوران','TOHI ANIMATION · rotate the last view · تدوير العنصر الأخير','spin("orbit", 6500)')
+entry('elastic','TOHI ANIMATION · damped entrance · حركة نابضية','elastic("intro", 30, 0, 1200)')
+entry('reveal|حرك','TOHI ANIMATION · reveal the last view · إظهار العنصر','reveal("intro", 600)')
 entry('design','TOHI DESIGN · initialize page, accent, direction and theme · تهيئة الواجهة','design("Home", "#c5f584", "rtl", "auto")')
 entry('grid|row|card|hero|بطاقة','TOHI DESIGN · open a layout container · افتح حاوية','card()')
 entry('closePanel|اغلق','TOHI DESIGN · close a layout container · أغلق الحاوية','closePanel()')

@@ -1,9 +1,13 @@
 # TOHI# changelog
 
 
+## 18.0.1
+
+- Correct the TOHI ANIMATION library name and keep existing 18.0.0 imports working.
+
 ## 18.0.0
 
-- TOHI ANIMITION tracks, keyframes, playback controls and reduced-motion support.
+- TOHI ANIMATION tracks, keyframes, playback controls and reduced-motion support.
 - TOHI DESIGN, device capability detection and algorithms libraries.
 - Project library installation, independent updates and hash verification.
 - Static site export, loopback preview server and bilingual dashboard templates.

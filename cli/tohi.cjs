@@ -91,6 +91,7 @@ async function main(args) {
   if(action==='skills')return require('../ai/install.cjs').skills(rest)
   if(action==='mcp')return require('../ai/server.cjs').serve()
   if(action==='libraries'){
+    if(rest[0]==='animition')rest[0]='animation'
     if(!rest.length)return console.log(Object.keys(libraries).join('\n'))
     if(rest.length!==1||!Object.hasOwn(libraries,rest[0]))throw Error('Unknown library')
     return process.stdout.write(libraries[rest[0]])

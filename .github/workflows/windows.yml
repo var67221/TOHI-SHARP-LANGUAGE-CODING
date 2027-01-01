@@ -27,8 +27,8 @@ jobs:
           $userPath = [Environment]::GetEnvironmentVariable('Path','User')
           if ($userPath.Split(';') -notcontains $dir) { throw 'Missing PATH' }
           $env:Path = "$userPath;$env:Path"
-          if ((tohi version) -ne 'TOHI# 18.0.0') { throw 'PowerShell lookup failed' }
-          if ((cmd /d /c tohi version) -ne 'TOHI# 18.0.0') { throw 'CMD lookup failed' }
+          if ((tohi version) -ne 'TOHI# 18.0.1') { throw 'PowerShell lookup failed' }
+          if ((cmd /d /c tohi version) -ne 'TOHI# 18.0.1') { throw 'CMD lookup failed' }
           tohi init panel --design
           tohi build panel -t site
           tohi lib add design

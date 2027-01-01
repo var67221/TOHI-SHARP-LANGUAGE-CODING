@@ -1,5 +1,5 @@
 USE "design"
-USE "animition"
+USE "animation"
 TEACH slower()
   speedMotion("orbit", 0.4)
 ENOUGH
@@ -20,7 +20,7 @@ TEACH scrub(n)
   seekMotion("orbit", n / 100)
 ENOUGH
 design("Orbit", "#d2baff", "ltr", "dark")
-chip("TOHI ANIMITION   /   01")
+chip("TOHI ANIMATION   /   01")
 title("Orbital motion")
 reveal("intro", 650)
 grid()

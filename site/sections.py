@@ -28,7 +28,7 @@ def home(ar,examples):
 <div class="hero-copy">
 <a class="version" href="{path('changelog',ar)}"><span class="live"></span><bdi dir="ltr">v{VERSION}</bdi> <span class="divider"></span>{t('What’s new','شنو الجديد')}{arrow}</a>
 <h1 dir="ltr">TOHI<span>#</span></h1>
-<p>{lang}</p><p>{link(path('playground',ar)+'?example='+t('design','design-ar'),t('Explore TOHI DESIGN →','جرّب واجهة توهي ديزاين ←'),'text-link')} · {link(path('playground',ar)+'?example='+t('orbit','orbit-ar'),t('TOHI ANIMITION','جرّب الحركة'),'text-link')}</p><div class="row">{link(path('playground',ar),icon('play_arrow')+t('Try online','جرّب الآن'),'btn large')}{link(path('downloads',ar),t('TOHI# 18 for Windows','تحميل TOHI# 18 لويندوز')+arrow,'btn large alt')}</div>
+<p>{lang}</p><p>{link(path('playground',ar)+'?example='+t('design','design-ar'),t('Explore TOHI DESIGN →','جرّب واجهة توهي ديزاين ←'),'text-link')} · {link(path('playground',ar)+'?example='+t('orbit','orbit-ar'),t('TOHI ANIMATION','جرّب الحركة'),'text-link')}</p><div class="row">{link(path('playground',ar),icon('play_arrow')+t('Try online','جرّب الآن'),'btn large')}{link(path('downloads',ar),t('TOHI# 18 for Windows','تحميل TOHI# 18 لويندوز')+arrow,'btn large alt')}</div>
 </div>
 <div class="art">
 <img id="artwork" width="760" height="570" alt="{name}" src="/tigris.svg" fetchpriority="high">
@@ -71,7 +71,7 @@ def extra(ar,examples):
     guide+=h('Mix dialects and English in one program','اخلط العراقي والفصحى والإنكليزية بملف واحد')
     guide+=code('خلي عدد = ٧\nSAY عدد × ٣\nاطبع عدد + ١\nگول عدد')+p('The output is 21, 8 and 7. SAY, اطبع and گول call the same output instruction.','الناتج ٢١ ثم ٨ ثم ٧. الكلمات الثلاث تنفّذ نفس أمر الطباعة.')
     guide+=h('Run the same file outside the browser','شغّل نفس الملف من الطرفية')
-    guide+=link('/examples/budget.tohi',t('Download budget.tohi','تنزيل budget.tohi'),'text-link')+code('npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-18.0.0.tgz\ntohi run budget.tohi\ntohi check --native budget.tohi\ntohi build budget.tohi\n./budget.run')
+    guide+=link('/examples/budget.tohi',t('Download budget.tohi','تنزيل budget.tohi'),'text-link')+code('npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-18.0.1.tgz\ntohi run budget.tohi\ntohi check --native budget.tohi\ntohi build budget.tohi\n./budget.run')
     guide+=p('Use Node.js 20+ and npm for the CLI. Run the final command on Linux x86-64. This numerical example compiles to a standalone program. The VM also supports dynamic lists, Unicode and closures. Use the browser for events and animation.','للطرفية تحتاج Node.js 20 أو أحدث وnpm. شغّل الأمر الأخير على لينكس x86-64. هذا المثال الحسابي يتحول لبرنامج مستقل. تدعم الآلة الافتراضية القوائم الديناميكية ونصوص Unicode والدوال التي تتذكر المتغيّرات. للأحداث والحركة استخدم المتصفح.')
     guide+=h('Next steps','جرّب مشاريع أكبر')+'<div class="row">'+''.join(link(path(k,ar),routes[k][ar],'btn alt') for k in ['libraries','tools','native','reference'])+'</div>'
     render('iraqi-arabic',ar,t('Learn TOHI#, an open-source programming language with human-readable Iraqi Arabic commands. Write a function, check a calculation and compile it for Linux.','تعلّم TOHI#، لغة برمجة باللهجة العراقية بأوامر قريبة من لغة البشر. اكتب دالة لحساب الميزانية واختبرها وشغّلها بملف مستقل على لينكس.'),guide)
@@ -79,7 +79,7 @@ def extra(ar,examples):
     modules+=p('The arabic module imports geometry and numbers. Its functions are written in TOHI# and run on both the VM and the Linux numerical backend.','تستورد المكتبة arabic مكتبتَي geometry وnumbers. دوالها مكتوبة بلغة TOHI# وتعمل على الآلة الافتراضية وفي البرامج العددية على لينكس.')
     modules+=code('tohi libraries\ntohi libraries numbers\ntohi init my-project\ncd my-project\ntohi test')
     modules+=h('TOHI DESIGN','توهي ديزاين')+p('Use the web VM for controls and responsive layouts. Try the dashboard or run shortest-path calculations in the terminal.','استخدم محرك الويب لعناصر التحكم والتخطيطات المتجاوبة. جرّب لوحة التحكم أو احسب أقصر المسارات في الطرفية.')+play('design-ar' if ar else 'design')+code(examples['routing'])+play('routing')
-    modules+=h('TOHI ANIMITION','TOHI ANIMITION')+p('Use keyframes, stagger and elastic motion with playback controls.','جرّب الإطارات المفتاحية والحركة المتتابعة والنابضية والتحكم بالسرعة.')+play('orbit-ar' if ar else 'orbit')
+    modules+=h('TOHI ANIMATION','TOHI ANIMATION')+p('Use keyframes, stagger and elastic motion with playback controls.','جرّب الإطارات المفتاحية والحركة المتتابعة والنابضية والتحكم بالسرعة.')+play('orbit-ar' if ar else 'orbit')
     modules+=h('Update one library','حدّث مكتبة واحدة')+code('tohi lib list\ntohi lib add design\ntohi lib verify\ntohi lib update ./downloads/design.tohi')+p('Import the local copy with USE "./lib/design.tohi". Keep tohi.lock.json with your sources. Updates reject local edits.','استورد النسخة المحلية بكتابة USE "./lib/design.tohi" واحتفظ بملف tohi.lock.json مع المشروع. يتوقف التحديث عند وجود تعديلات محلية.')
     for src in sorted((root/'compiler/lib').glob('*.tohi')):
         modules+='<details><summary dir="ltr">'+esc(src.name)+'</summary>'+code(src.read_text())+'</details>'

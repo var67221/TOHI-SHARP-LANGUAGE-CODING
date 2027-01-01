@@ -1,4 +1,4 @@
-NOTE TOHI ANIMITION 1.0.0
+NOTE TOHI ANIMATION 1.0.1
 TEACH keyframes(name, frames, ms, delay, curve) = __ANIMATE(name, frames, ms, delay, 0, curve, false)
 TEACH cycle(name, frames, ms) = __ANIMATE(name, frames, ms, 0, 0, "linear", true)
 TEACH reveal(name, ms) = keyframes(name, [[0,24,0.96,0,0],[0,0,1,0,1]], ms, 0, "smooth")

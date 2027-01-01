@@ -33,9 +33,10 @@ module.exports=([op='list',arg,...rest])=>{
   return console.log('OK '+Object.keys(lock).length+' libraries')
  }
  if(!arg)throw Error('Expected bundled name or local file')
- const bundled=Object.hasOwn(libs,arg),name=bundled?arg:path.basename(arg,'.tohi')
+ if(arg==='animition'&&op==='add')arg='animation'
+ const bundled=Object.hasOwn(libs,arg)||arg==='animition',name=bundled?arg:path.basename(arg,'.tohi')
  if(!/^[a-z]+$/.test(name)||(!bundled&&!arg.endsWith('.tohi')))throw Error('Invalid package name')
- const src=bundled?libs[name]:regular(arg)
+ const src=bundled?libs[name==='animition'?'animation':name]:regular(arg)
  if(!src)throw Error('No library source')
  const file=path.join(dir,name+'.tohi')
  if(op==='update')check(name)

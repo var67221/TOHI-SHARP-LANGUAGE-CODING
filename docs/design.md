@@ -69,13 +69,13 @@ Use `USE "./lib/design.tohi"` instead of `USE "design"` to use the project copy.
 
 `USE "algorithms"` provides lowerBound and binarySearch for ascending lists, plus shortestPaths(matrix, start) using Dijkstra on a nonnegative weighted adjacency matrix. Use -1 for missing edges and unreachable distances. See [routing](../examples/routing/main.tohi). These list-based routines target the VM.
 
-## TOHI ANIMITION
+## TOHI ANIMATION
 
-Import `USE "animition"` and call an effect immediately after the target element. Close a container before animating it. Animations use the Web Animations API. The system reduced-motion setting disables the tracks and leaves the base content visible. Open the [interactive orbit](https://tohi-xs-code.pages.dev/playground/?example=orbit).
+Import `USE "animation"` and call an effect immediately after the target element. Close a container before animating it. Animations use the Web Animations API. The system reduced-motion setting disables the tracks and leaves the base content visible. Open the [interactive orbit](https://tohi-xs-code.pages.dev/playground/?example=orbit).
 
 ```tohi
 USE "design"
-USE "animition"
+USE "animation"
 design("Motion", "#d2baff", "ltr", "dark")
 title("Launch")
 elastic("intro", 0, 65, 900)

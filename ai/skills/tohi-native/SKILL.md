@@ -26,8 +26,8 @@ Use `tohi build main.tohi -t <target> -o <new path>`.
 
 ## Install the CLI
 
-If `tohi` is missing, install version 18.0.0 (needs Node.js 20 or newer), then confirm with `tohi --version`:
+If `tohi` is missing, install version 18.0.1 (needs Node.js 20 or newer), then confirm with `tohi --version`:
 
 ```bash
-npm install -g https://tohi-xs-code.pages.dev/files/tohi-lang-18.0.0.tgz
+npm install -g https://tohi-xs-code.pages.dev/files/tohi-lang-18.0.1.tgz
 ```

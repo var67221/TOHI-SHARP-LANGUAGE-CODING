@@ -2,7 +2,7 @@
   "name": "tohi-language-support",
   "displayName": "TOHI# Language Support",
   "publisher": "var67221",
-  "version": "18.0.0",
+  "version": "18.0.1",
   "description": "TOHI# in English, Arabic and Iraqi Arabic. Live web preview, compiler, language server, Linux export, AI skills and optional MCP.",
   "license": "MIT",
   "repository": {
