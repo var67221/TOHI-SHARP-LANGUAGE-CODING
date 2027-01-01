@@ -1,6 +1,6 @@
 # TOHI DESIGN · توهي ديزاين
 
-TOHI# 18 ships seven source libraries. Only imported modules are linked. Design controls use the Web VM in the browser, Studio, HTML, site, PWA and WebView exports.
+TOHI# 18 ships eight source libraries. Only imported modules are linked. Design controls use the Web VM in the browser, Studio, HTML, site, PWA and WebView exports.
 
 ## Start / البداية
 
@@ -68,3 +68,27 @@ Use `USE "./lib/design.tohi"` instead of `USE "design"` to use the project copy.
 ## Algorithms
 
 `USE "algorithms"` provides lowerBound and binarySearch for ascending lists, plus shortestPaths(matrix, start) using Dijkstra on a nonnegative weighted adjacency matrix. Use -1 for missing edges and unreachable distances. See [routing](../examples/routing/main.tohi). These list-based routines target the VM.
+
+## TOHI ANIMITION
+
+Import `USE "animition"` and call an effect immediately after the target element. Close a container before animating it. Animations use the Web Animations API. The system reduced-motion setting disables the tracks and leaves the base content visible. Open the [interactive orbit](https://tohi-xs-code.pages.dev/playground/?example=orbit).
+
+```tohi
+USE "design"
+USE "animition"
+design("Motion", "#d2baff", "ltr", "dark")
+title("Launch")
+elastic("intro", 0, 65, 900)
+card()
+heading("Orbit")
+caption("Second element")
+closePanel()
+stagger("panels", 600, 120)
+```
+
+- reveal(name, ms), spring(name, dx, dy, ms), elastic(name, dx, dy, ms), spin(name, ms), pulse(name, ms). Elastic uses a sampled decaying cosine. Stagger targets direct children with a positive gap in milliseconds.
+- keyframes(name, frames, ms, delay, curve) accepts 2–240 frames. Supply [x pixels, y pixels, scale, degrees, opacity] per frame. Curves are linear, smooth or snap. cycle(name, frames, ms) loops.
+- pauseMotion, playMotion, reverseMotion and stopMotion take the track name. seekMotion(name, fraction) pauses at 0–1 of one iteration. speedMotion(name, factor) accepts 0.05–10.
+- Reusing a name replaces its track. Use one transform track per element. Redrawing the whole view clears tracks. Timing and frame rate depend on browser and device.
+
+استورد المكتبة واكتب أمر الحركة بعد العنصر المستهدف. استخدم دوران للحركة المستمرة أو حرك للظهور. للتحكم استخدم اوقف وشغل مع اسم الحركة. جرّب الملف orbit-ar.tohi داخل مشروع أنشأته بخيار --design.

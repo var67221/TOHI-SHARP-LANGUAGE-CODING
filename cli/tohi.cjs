@@ -97,7 +97,7 @@ async function main(args) {
   }
   if(action==='init'||action==='test'){
     if(action==='init'&&rest.length===2){
-      const templates={'--design':['design','main.tohi','arabic.tohi'],'--app':['cafe','main.tohi','logic/prices.tohi','assets/menu.json','prices.test.tohi'],
+      const templates={'--design':['design','main.tohi','arabic.tohi','motion.tohi','orbit-ar.tohi'],'--app':['cafe','main.tohi','logic/prices.tohi','assets/menu.json','prices.test.tohi'],
        '--game':['relay','main.tohi','logic/flight.tohi','assets/level.json','assets/ship.png','assets/ping.wav','flight.test.tohi'],
        '--kernel':['systems','screen.tohi']}
       if(!Object.hasOwn(templates,rest[1]))throw Error(help)

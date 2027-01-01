@@ -1,0 +1,28 @@
+NOTE TOHI ANIMITION 1.0.0
+TEACH keyframes(name, frames, ms, delay, curve) = __ANIMATE(name, frames, ms, delay, 0, curve, false)
+TEACH cycle(name, frames, ms) = __ANIMATE(name, frames, ms, 0, 0, "linear", true)
+TEACH reveal(name, ms) = keyframes(name, [[0,24,0.96,0,0],[0,0,1,0,1]], ms, 0, "smooth")
+TEACH spring(name, dx, dy, ms) = keyframes(name, [[dx,dy,0.85,0,0],[0,0,1,0,1]], ms, 0, "snap")
+TEACH stagger(name, ms, gap) = __ANIMATE(name, [[0,14,0.9,0,0],[0,0,1,0,1]], ms, 0, gap, "smooth", false)
+TEACH spin(name, ms) = cycle(name, [[0,0,1,0,1],[0,0,1,360,1]], ms)
+TEACH pulse(name, ms) = cycle(name, [[0,0,1,0,1],[0,0,0.85,0,0.65],[0,0,1,0,1]], ms)
+TEACH pauseMotion(name) = __MOTION_CONTROL(name, "pause", 0)
+TEACH playMotion(name) = __MOTION_CONTROL(name, "play", 0)
+TEACH reverseMotion(name) = __MOTION_CONTROL(name, "reverse", 0)
+TEACH seekMotion(name, fraction) = __MOTION_CONTROL(name, "seek", fraction)
+TEACH speedMotion(name, factor) = __MOTION_CONTROL(name, "speed", factor)
+TEACH stopMotion(name) = __MOTION_CONTROL(name, "cancel", 0)
+TEACH حرك(اسم، زمن) = reveal(اسم، زمن)
+TEACH دوران(اسم، زمن) = spin(اسم، زمن)
+TEACH اوقف(اسم) = pauseMotion(اسم)
+TEACH شغل(اسم) = playMotion(اسم)
+NOTE A damped step response sampled into 61 keyframes.
+TEACH elastic(name, dx, dy, ms)
+  LET frames BE []
+  MARCH i FROM 0 TO 60
+    LET t BE i / 60
+    LET wave BE i == 60 ? 0 : ((1 - t) ** 4) * COS(16 * t)
+    RECRUIT [dx * wave, dy * wave, 1 - wave * 0.12, 0, 1] INTO frames
+  ENOUGH
+  keyframes(name, frames, ms, 0, "linear")
+ENOUGH

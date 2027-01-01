@@ -10,7 +10,7 @@
 
 ## TOHI# 18 · Build a project
 
-[TOHI DESIGN](docs/design.md) · [Try the dashboard](https://tohi-xs-code.pages.dev/playground/?example=design) · [جرّب الواجهة بالعربي](https://tohi-xs-code.pages.dev/ar/playground/?example=design-ar)
+[TOHI ANIMITION](https://tohi-xs-code.pages.dev/playground/?example=orbit) · [جرّب الحركة](https://tohi-xs-code.pages.dev/ar/playground/?example=orbit-ar) · [TOHI DESIGN](docs/design.md) · [Try the dashboard](https://tohi-xs-code.pages.dev/playground/?example=design) · [جرّب الواجهة بالعربي](https://tohi-xs-code.pages.dev/ar/playground/?example=design-ar)
 
 ```sh
 tohi init home --design

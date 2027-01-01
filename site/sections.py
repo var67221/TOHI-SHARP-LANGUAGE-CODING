@@ -28,7 +28,7 @@ def home(ar,examples):
 <div class="hero-copy">
 <a class="version" href="{path('changelog',ar)}"><span class="live"></span><bdi dir="ltr">v{VERSION}</bdi> <span class="divider"></span>{t('What’s new','شنو الجديد')}{arrow}</a>
 <h1 dir="ltr">TOHI<span>#</span></h1>
-<p>{lang}</p><p>{link(path('playground',ar)+'?example='+t('design','design-ar'),t('Explore TOHI DESIGN →','جرّب واجهة توهي ديزاين ←'),'text-link')}</p><div class="row">{link(path('playground',ar),icon('play_arrow')+t('Try online','جرّب الآن'),'btn large')}{link(path('downloads',ar),t('TOHI# 18 for Windows','تحميل TOHI# 18 لويندوز')+arrow,'btn large alt')}</div>
+<p>{lang}</p><p>{link(path('playground',ar)+'?example='+t('design','design-ar'),t('Explore TOHI DESIGN →','جرّب واجهة توهي ديزاين ←'),'text-link')} · {link(path('playground',ar)+'?example='+t('orbit','orbit-ar'),t('TOHI ANIMITION','جرّب الحركة'),'text-link')}</p><div class="row">{link(path('playground',ar),icon('play_arrow')+t('Try online','جرّب الآن'),'btn large')}{link(path('downloads',ar),t('TOHI# 18 for Windows','تحميل TOHI# 18 لويندوز')+arrow,'btn large alt')}</div>
 </div>
 <div class="art">
 <img id="artwork" width="760" height="570" alt="{name}" src="/tigris.svg" fetchpriority="high">
@@ -78,6 +78,9 @@ def extra(ar,examples):
     modules=h('Start with a bundled module','ابدأ بمكتبة جاهزة')+code(examples['library'])+play('library')
     modules+=p('The arabic module imports geometry and numbers. Its functions are written in TOHI# and run on both the VM and the Linux numerical backend.','تستورد المكتبة arabic مكتبتَي geometry وnumbers. دوالها مكتوبة بلغة TOHI# وتعمل على الآلة الافتراضية وفي البرامج العددية على لينكس.')
     modules+=code('tohi libraries\ntohi libraries numbers\ntohi init my-project\ncd my-project\ntohi test')
+    modules+=h('TOHI DESIGN','توهي ديزاين')+p('Use the web VM for controls and responsive layouts. Try the dashboard or run shortest-path calculations in the terminal.','استخدم محرك الويب لعناصر التحكم والتخطيطات المتجاوبة. جرّب لوحة التحكم أو احسب أقصر المسارات في الطرفية.')+play('design-ar' if ar else 'design')+code(examples['routing'])+play('routing')
+    modules+=h('TOHI ANIMITION','TOHI ANIMITION')+p('Use keyframes, stagger and elastic motion with playback controls.','جرّب الإطارات المفتاحية والحركة المتتابعة والنابضية والتحكم بالسرعة.')+play('orbit-ar' if ar else 'orbit')
+    modules+=h('Update one library','حدّث مكتبة واحدة')+code('tohi lib list\ntohi lib add design\ntohi lib verify\ntohi lib update ./downloads/design.tohi')+p('Import the local copy with USE "./lib/design.tohi". Keep tohi.lock.json with your sources. Updates reject local edits.','استورد النسخة المحلية بكتابة USE "./lib/design.tohi" واحتفظ بملف tohi.lock.json مع المشروع. يتوقف التحديث عند وجود تعديلات محلية.')
     for src in sorted((root/'compiler/lib').glob('*.tohi')):
         modules+='<details><summary dir="ltr">'+esc(src.name)+'</summary>'+code(src.read_text())+'</details>'
     modules+=h('Write your own library','اكتب مكتبتك الخاصة')+p('Save these two files together. Import paths are relative to the importing file and must stay inside the entry folder. A library can contain USE and top-level TEACH functions. Names are shared and each library loads once. Cycles and duplicate exports produce a diagnostic.','احفظ الملفين في المجلد نفسه. يبدأ المسار من الملف المستورِد ويبقى داخل مجلد البرنامج الرئيسي. تقبل المكتبات أوامر USE وتعريفات الدوال TEACH في المستوى الأعلى. تُحمّل كل مكتبة مرة واحدة، ويكشف المترجم الدوران وتكرار الأسماء.')

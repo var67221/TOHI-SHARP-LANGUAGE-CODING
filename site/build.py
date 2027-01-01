@@ -30,7 +30,7 @@ titles.update({'budget':('A weekly budget in Iraqi Arabic','ميزانية أس�
   'tigris':('Evening on the Tigris','أمسية على دجلة'),
   'bloom':('Polar bloom','وردة قطبية')})
 titles['checkout']=('Checkout in Iraqi Arabic','فاتورة باللهجة العراقية')
-for key,source,title in [('design','design/main',('TOHI DESIGN · Home','توهي ديزاين · المنزل بالإنكليزية')),('design-ar','design/arabic',('TOHI DESIGN · Arabic','توهي ديزاين · المنزل')),('routing','routing/main',('Shortest paths','أقصر المسارات'))]:
+for key,source,title in [('orbit','design/motion',('TOHI ANIMITION · Orbit','حركة المدار بالإنكليزية')),('orbit-ar','design/orbit-ar',('Orbit · Arabic','توهي أنيميشن · حركة المدار')),('design','design/main',('TOHI DESIGN · Home','توهي ديزاين · المنزل بالإنكليزية')),('design-ar','design/arabic',('TOHI DESIGN · Arabic','توهي ديزاين · المنزل')),('routing','routing/main',('Shortest paths','أقصر المسارات'))]:
     examples[key]=(root/'examples'/(source+'.tohi')).read_text()
     titles[key]=title
     write('examples/'+key+'.tohi',examples[key])
@@ -122,7 +122,7 @@ def pages(ar):
     for fname,name,detail in packages:
         size=(dist/fname).stat().st_size
         files+=f'<section class="package"><div><h2>{name}</h2><p>{detail}</p></div>'+link('/files/'+fname,icon('download')+f'<bdi dir="ltr">{fname} · {size/1024:.0f} KB</bdi>','btn alt')+'</section>'
-    page('downloads','Download TOHI# 18 tools directly from the project. The VSIX is a manual installation package.','نزّل أدوات TOHI# 17 من المشروع مباشرة. حزمة VSIX للتثبيت اليدوي.',
+    page('downloads','Download TOHI# 18 tools directly from the project. The VSIX is a manual installation package.','نزّل أدوات TOHI# 18 من المشروع مباشرة. حزمة VSIX للتثبيت اليدوي.',
       code(install)+files+h('Verify packages','التحقق من الحزم')+link('/files/SHA256SUMS','SHA256SUMS')+' · '+link(GH+'/releases','GitHub Releases')+code('sha256sum -c SHA256SUMS --ignore-missing'))
     page('tools','Use TOHI# from your terminal or editor. TOHI Studio is the official web IDE.','استخدم TOHI# من الطرفية أو محررك المفضل. TOHI Studio هي بيئة التطوير الرسمية على الويب.',
       h('TOHI DESIGN','توهي ديزاين')+p('Compose cards, sliders, switches and charts. Preview the complete bilingual example.','صمّم بطاقات ومنزلقات ومفاتيح ومخططات وجرّب المثال باللغتين.')+code('tohi init home --design\ntohi build home -t pwa\ntohi serve home/main.web')+link(GH+'/blob/main/docs/design.md',t('Design guide','دليل التصميم'),'btn alt')+code('tohi lib list\ntohi lib add design\ntohi lib verify')+' · '.join(link('/libraries/'+f.name,f.stem) for f in sorted((root/'compiler/lib').glob('*.tohi')))+

@@ -22,7 +22,7 @@ function __size(w,h){
  parent.postMessage({resolution:[c.width,c.height]},'*')
 }
 function __ctx(){if(!__canvasEl)__size(360,240);return __g}
-function __clearUI(){__stack=[];document.body.replaceChildren();__canvasEl=__g=null;parent.postMessage({cleared:true},'*')}
+function __clearUI(){__releaseTracks();__stack=[];document.body.replaceChildren();__canvasEl=__g=null;parent.postMessage({cleared:true},'*')}
 function __gradient(g,colors){
  if(colors.length<2)throw Error('التدرج يحتاج لونين على الأقل');
  colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g
@@ -89,7 +89,75 @@ function __capabilities(){
    online:navigator.onLine,fullscreen:!!document.fullscreenEnabled,offlineCache:'serviceWorker' in navigator,
    gamepad:typeof navigator.getGamepads==='function',standalone:media('(display-mode: standalone)')}
 }
+// Named animation tracks scoped to the current Web VM view.
+const __tracks=new Map(), __reduce=matchMedia('(prefers-reduced-motion: reduce)')
+function __releaseTracks(){
+ for(const track of __tracks.values())for(const a of track)a.cancel()
+ __tracks.clear()
+}
+function __reduceTracks(){
+ if(__reduce.matches)__releaseTracks()
+}
+__reduce.addEventListener?.('change',__reduceTracks)
+function __motionTarget(){
+ const node=__stack.at(-1)?.lastElementChild||document.body.lastElementChild
+ if(!node||node.tagName==='SCRIPT')throw Error('Create a view before animating it')
+ return node
+}
+function __animate(name,frames,ms,delay,step,style,repeat){
+ if(typeof name!=='string'||!name.length||name.length>128)throw Error('Invalid animation name')
+ if(!Number.isFinite(ms)||ms<1||ms>600000||![delay,step].every(n=>Number.isFinite(n)&&n>=0&&n<=600000))throw Error('Invalid motion timing in milliseconds')
+ if(!Array.isArray(frames)||frames.length<2||frames.length>240)throw Error('Expected 2–240 motion frames')
+ const keys=frames.map(f=>{
+   if(!Array.isArray(f)||f.length!==5||!f.every(Number.isFinite)||f[2]<0||f[4]<0||f[4]>1)throw Error('Frame: [x, y, scale, degrees, opacity]')
+   return {transform:'translate3d('+f[0]+'px,'+f[1]+'px,0) scale('+f[2]+') rotate('+f[3]+'deg)',opacity:f[4]}
+ })
+ const target=__motionTarget(),nodes=step?[...target.children]:[target]
+ if(!nodes.length||nodes.length>512)throw Error('Expected 1–512 animation targets')
+ const easings={linear:'linear',smooth:'cubic-bezier(.2,0,0,1)',snap:'cubic-bezier(.2,1.45,.4,1)'}
+ if(!Object.hasOwn(easings,style))throw Error('Use smooth, linear or snap')
+ const previous=__tracks.get(name)||[]
+ if(!previous.length&&__tracks.size>=128)throw Error('Too many active animation names')
+ previous.forEach(a=>a.cancel())
+ __tracks.delete(name)
+ if(__reduce.matches||!target.animate)return
+ const track=[]
+ try{
+  for(const [i,node] of nodes.entries()){
+   const a=node.animate(keys,{duration:ms,delay:delay+i*step,easing:easings[style],iterations:repeat?Infinity:1,fill:'both'})
+   track.push(a)
+  }
+ }catch(error){track.forEach(a=>a.cancel());throw error}
+ __tracks.set(name,track)
+}
+function __controlMotion(name,mode,value){
+ const track=__tracks.get(name)
+ if(!track)return false
+ if(mode==='speed'&&(!Number.isFinite(value)||value<.05||value>10))throw Error('Speed must be 0.05–10')
+ if(mode==='seek'&&(!Number.isFinite(value)||value<0||value>1))throw Error('Position must be 0–1')
+ for(const a of track){
+  if(mode==='seek'){
+    const timing=a.effect.getTiming();a.pause();a.currentTime=timing.delay+value*timing.duration
+  }else if(mode==='speed')a.playbackRate=value
+  else if(mode==='reverse'){
+   const timing=a.effect.getTiming()
+   if(timing.iterations===Infinity){
+    const phase=(a.currentTime||0)%timing.duration
+    a.effect.updateTiming({direction:timing.direction==='reverse'?'normal':'reverse'})
+    a.currentTime=timing.duration-phase
+    a.play()
+   }else a.reverse()
+  }else if(mode==='pause')a.pause()
+  else if(mode==='play')a.play()
+  else if(mode==='cancel')a.cancel()
+ }
+ if(mode==='cancel')__tracks.delete(name)
+ return true
+}
 const __natives = {
+  __ANIMATE:__animate,
+  __MOTION_CONTROL:__controlMotion,
+
   __CHART:(label,values)=>{
     if(!Array.isArray(values)||!values.length||values.length>512||!values.every(Number.isFinite))throw Error('Expected 1–512 numbers')
     const plot=__element('div','td-chart')
