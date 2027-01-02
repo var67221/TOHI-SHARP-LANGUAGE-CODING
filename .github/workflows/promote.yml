@@ -1,4 +1,4 @@
-name: Promote verified TOHI 20 tools
+name: Promote verified TOHI 21 tools
 on: workflow_dispatch
 permissions:
   actions: read
@@ -10,7 +10,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      SHA: 3d1bc3f65923a67da731889eeffb5584d9dcafc5
+      SHA: 3b4bf86b835e829b0029b4375bf7f4277173958d
     steps:
       - uses: actions/checkout@v6
         with:
@@ -19,31 +19,31 @@ jobs:
       - name: Check CI results and staged release
         run: |
           set -eu
-          for run in 53236894171 53236894169; do
+          for run in 53291145595 53291145722; do
             test "$(gh run view "$run" --json headSha,conclusion --jq '.headSha+" "+.conclusion')" = "$SHA success"
           done
-          test "$(gh api repos/$GH_REPO/releases/507158830 --jq '.target_commitish+" "+.tag_name+" "+(.draft|tostring)')" = "$SHA v20.0.0 true"
+          test "$(gh api repos/$GH_REPO/releases/507542029 --jq '.target_commitish+" "+.tag_name+" "+(.draft|tostring)')" = "$SHA v21.0.0 true"
       - uses: actions/download-artifact@v7
         with:
           github-token: ${{ github.token }}
-          run-id: 53236894171
+          run-id: 53291145595
           name: TOHI-Windows
           path: verified
       - uses: actions/download-artifact@v7
         with:
           github-token: ${{ github.token }}
-          run-id: 53236894169
+          run-id: 53291145722
           name: TOHI-Linux
           path: verified
       - name: Attach the tested installer and checksum-verified files
         run: |
           set -euo pipefail
-          git archive -o verified/TOHI-20-libraries.zip "$SHA" compiler/lib examples/design examples/routing examples/physics examples/systems docs/design.md docs/physics.md
+          git archive -o verified/TOHI-21-libraries.zip "$SHA" compiler/lib examples/design examples/routing examples/physics examples/systems docs/design.md docs/physics.md docs/systems.md docs/monitor.png
           cd verified
-          for f in tohi.vsix tohi-studio.zip tohi-lang-20.0.0.tgz; do
-            curl -fsSL --retry 3 "https://ee8abcba.tohi-xs-code.pages.dev/files/$f" -o "$f"
+          for f in TOHI-21-Systems.zip tohi-skills.zip tohi.vsix tohi-studio.zip tohi-lang-21.0.0.tgz; do
+            curl -fsSL --retry 3 "https://b7a78667.tohi-xs-code.pages.dev/files/$f" -o "$f"
           done
-          sha256sum -c ../releases/v20.0.0/SHA256SUMS
-          sha256sum TOHI-20-Linux-x64.tar.gz TOHI-20-Windows-x64.exe TOHI-20-libraries.zip tohi* > SHA256SUMS.txt
-          gh release upload v20.0.0 *
-          gh release edit v20.0.0 --draft=false --latest
+          sha256sum -c ../releases/v21.0.0/SHA256SUMS
+          sha256sum TOHI-21-Linux-x64.tar.gz TOHI-21-Windows-x64.exe TOHI-21-libraries.zip TOHI-21-Systems.zip tohi* > SHA256SUMS.txt
+          gh release upload v21.0.0 *
+          gh release edit v21.0.0 --draft=false --latest
