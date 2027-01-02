@@ -356,3 +356,9 @@ dt.match{background:var(--mint);color:var(--md-onPrimaryContainer);border-radius
 .brand img{object-fit:contain}
 .budget{margin-block:clamp(32px,5vw,76px);background:var(--md-surfaceContainer)}
 .budget pre{font-size:clamp(14px,1.2vw,18px);line-height:1.75}
+
+.measures{max-width:100%;overflow:auto;border-radius:22px;background:var(--card)}
+.measures table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+.measures :is(td,th){padding:14px;text-align:end;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.measures th:first-child{text-align:start}
+.measures tr>:nth-child(4){font-weight:750;background:color-mix(in srgb,currentColor 9%,transparent)}

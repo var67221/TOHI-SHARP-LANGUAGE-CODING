@@ -556,9 +556,11 @@ function parseUnit(src){
     if(m=l.match(/^GIVE ME BACK (.+)$/)) return {type:'Return',value:parseSmartValue(m[1],line),line};
     if(m=l.match(/^EXPLODE (.+)$/)) return {type:'Throw',value:parseSmartValue(m[1],line),line};
     // A closed interval over a binding. Reading an identifier twice has no side effects.
-    if(m=l.match(/^(?:GUARD|احصر|خلي بحدود) ([\p{L}_][\p{L}\p{N}_]*) (?:IN|بين) (-?\d+)\s*\.\.\s*(-?\d+)$/u)){
+    if(m=l.match(/^(?:GUARD|احصر|خلي بحدود) ([\p{L}_][\p{L}\p{N}_]*) (?:IN|بين) (-?\d+(?:\.\d+)?|[\p{L}_][\p{L}\p{N}_]*)\s*\.\.\s*(-?\d+(?:\.\d+)?|[\p{L}_][\p{L}\p{N}_]*)$/u)){
       const [,name,lo,hi]=m
-      if(!Number.isSafeInteger(+lo)||!Number.isSafeInteger(+hi)||+lo>+hi)
+      const numeric=v=>/^-?\d/.test(v)
+      const invalid=v=>numeric(v)&&(!Number.isFinite(+v)||Math.abs(+v)>Number.MAX_SAFE_INTEGER)
+      if(invalid(lo)||invalid(hi)||(numeric(lo)&&numeric(hi)&&+lo>+hi))
         throw tohiError('001','Invalid range · نطاق غير صالح',line)
       return {type:'Assert',test:parseExpr(name+' >= '+lo+' && '+name+' <= '+hi,line),
         message:{type:'Lit',val:name+' outside '+lo+'..'+hi+' · خارج النطاق',line},line}

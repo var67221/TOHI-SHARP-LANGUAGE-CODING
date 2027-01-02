@@ -5,6 +5,7 @@ const { tohiError } = require('./bytecode.cjs')
 // node_modules, fetches a URL, or reads a file without an explicit host resolver.
 function moduleId(spec, parent, line) {
   if(spec==="animition")spec="animation" // v18.0.0 import alias
+  if(spec==="liquidglass")spec="design" // v19 import alias
   if (Object.hasOwn(libraries,spec)) return spec
   const fail=()=>{throw tohiError('import','Unknown library or invalid relative path · مكتبة أو مسار غير صالح '+spec,line)}
   if (!/^\.{1,2}\//.test(spec) || !spec.toLowerCase().endsWith('.tohi') ||

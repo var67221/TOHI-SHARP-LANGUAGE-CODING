@@ -11,6 +11,8 @@ const help = `TOHI# Programming Language ${version}
 Usage: tohi <command> file.tohi
   probe file.tohi predicate [count] [seed]  Test a unary property and shrink failures
   test --changed [dir]   Run affected trusted tests using project input hashes
+  run --bounded    Single file, built-ins only, 1M VM ops, 64 KiB output, 2.5 s
+  --locked         Verify imported lib/ sources on run, check, build, web, asm or bundle
   run              Run trusted terminal code on the TOHI bytecode VM
   check            Parse, optimize and compile without execution
   check --native   Compile for Linux x86-64 in memory without writing or running a file
@@ -77,6 +79,12 @@ async function run(bundle) {
 
 async function main(args) {
   const [action,...rest]=args
+  if(action==='--bounded-child')return require('./bounded.cjs').child(checkTerminal)
+  if(action==='run'&&rest.includes('--bounded')){
+    rest.splice(rest.indexOf('--bounded'),1)
+    if(rest.length!==1||rest[0].startsWith('-'))throw Error('tohi run --bounded file.tohi')
+    return require('./bounded.cjs').launch(rest[0])
+  }
   if(action==='--install-path'||action==='--remove-path')return require('./path.cjs')(action==='--install-path'?'add':'remove')
   if(action==='lib')return require('./lib.cjs')(rest)
   if(action==='serve')return require('./serve.cjs')(rest)
@@ -93,13 +101,14 @@ async function main(args) {
   if(action==='mcp')return require('../ai/server.cjs').serve()
   if(action==='libraries'){
     if(rest[0]==='animition')rest[0]='animation'
+    if(rest[0]==='liquidglass')rest[0]='design'
     if(!rest.length)return console.log(Object.keys(libraries).join('\n'))
     if(rest.length!==1||!Object.hasOwn(libraries,rest[0]))throw Error('Unknown library')
     return process.stdout.write(libraries[rest[0]])
   }
   if(action==='init'||action==='test'){
     if(action==='init'&&rest.length===2){
-      const templates={'--physics':['physics','main.tohi','resonance.tohi','resonance-ar.tohi','flux.tohi','flux-ar.tohi'],'--design':['design','main.tohi','arabic.tohi','motion.tohi','orbit-ar.tohi'],'--app':['cafe','main.tohi','logic/prices.tohi','assets/menu.json','prices.test.tohi'],
+      const templates={'--physics':['physics','main.tohi','resonance.tohi','resonance-ar.tohi','flux.tohi','flux-ar.tohi'],'--design':['design','main.tohi','arabic.tohi','motion.tohi','orbit-ar.tohi','prism.tohi','prism-ar.tohi'],'--app':['cafe','main.tohi','logic/prices.tohi','assets/menu.json','prices.test.tohi'],
        '--game':['relay','main.tohi','logic/flight.tohi','assets/level.json','assets/ship.png','assets/ping.wav','flight.test.tohi'],
        '--kernel':['systems','screen.tohi']}
       if(!Object.hasOwn(templates,rest[1]))throw Error(help)
@@ -136,6 +145,8 @@ async function main(args) {
   }
   if(action==='lsp')return require('../language-server/server.cjs').serve()
   if(!['run','check','fmt','asm','build','web','bundle'].includes(action))throw Error(help)
+  const locked=action!=='fmt'&&rest.includes('--locked')
+  if(locked)rest.splice(rest.indexOf('--locked'),1)
   const nativeCheck=action==='check' && rest.includes('--native')
   if(nativeCheck)rest.splice(rest.indexOf('--native'),1)
   const check=action==='fmt' && rest.includes('--check')
@@ -144,7 +155,7 @@ async function main(args) {
   if(!file || (rest.length!==1 && !(rest.length===3 && flag==='-o' && ['web','build','bundle'].includes(action))))throw Error(help)
   file=require('../compiler/project.cjs').entryFile(file)
   const text=fs.readFileSync(file,'utf8')
-  const options=project(file)
+  const options=project(file,undefined,{locked})
   if(nativeCheck){
     const {out,svg}=native(text,options)
     return console.log('OK '+file+' · Linux x86-64 ELF · '+(svg?'SVG':'text')+' · '+out.byteLength+' bytes')

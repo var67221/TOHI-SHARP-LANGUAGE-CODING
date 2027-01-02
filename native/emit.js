@@ -367,6 +367,8 @@ function nativeELF(ast){
     if(s.type!=='Repeat'||s.count.type!=='Lit'||!Number.isInteger(s.count.val)||
        s.count.val<=0||s.count.val>0x7fffffff||!s.body.length||s.body.length>16)return false
     const math={'+':0x58,'-':0x5c,'*':0x59,'/':0x5e}
+    // Reserve xmm1..7 for live bindings/constants and xmm0 and xmm8..14 for the
+    // expression stack. Only straight-line, side-effect-free double math.
     function plan(body){
       const vars=new Map(),constants=new Map(),ops=[]
       function source(expr){
@@ -379,17 +381,25 @@ function nativeELF(ast){
         if(!vars.has(expr.name))vars.set(expr.name,vars.size+1)
         return vars.get(expr.name)
       }
+      function tree(n,depth=0){
+        if(depth>7||ops.length>128)return false
+        if(n.type==='Bin'&&Object.hasOwn(math,n.op)){
+          if(!tree(n.left,depth))return false
+          const rhs=source(n.right)
+          if(rhs===null&&!tree(n.right,depth+1))return false
+          ops.push(['math',math[n.op],depth,rhs])
+        }else{
+          const value=source(n)
+          if(value===null)return false
+          ops.push(['load',value,depth])
+        }
+        return true
+      }
       for(const st of body){
         if(st.type!=='AssignStmt'||st.target.type!=='Id'||st.op!=='=')return
-        const v=st.value
-        if(v.type!=='Bin'||!math[v.op]||v.left.type!=='Id'||v.left.name!==st.target.name)return
-        const dst=source(st.target),rhs=v.right
-        if(dst===null||slot(st.target.name).fixed)return
-        const pair=rhs.type==='Bin'
-        if(pair&&!math[rhs.op])return
-        const a=source(pair?rhs.left:rhs),b=pair?source(rhs.right):0
-        if(a===null||b===null)return
-        ops.push([dst,math[v.op],a,pair?math[rhs.op]:0,b])
+        const dst=source(st.target)
+        if(dst===null||slot(st.target.name).fixed||!tree(st.value))return
+        ops.push(['store',dst])
       }
       if(vars.size+constants.size>7)return
       return {names:[...vars.keys()],values:[...constants.keys()],ops}
@@ -420,15 +430,34 @@ function nativeELF(ast){
     })
     emit(0xb9);int(s.count.val)
     const loop=Symbol();mark(loop)
-    for(const [dst,op,a,inner,b] of ops){
-      if(inner){
-        emit(0x66,0x0f,0x28,0xc0+reg(a))
-        emit(right?0x66:0xf2,0x0f,inner,0xc0+reg(b))
+    function rr(prefix,opcode,dst,src){
+      emit(prefix)
+      const rex=0x40|(dst>=8?4:0)|(src>=8?1:0)
+      if(rex!==0x40)emit(rex)
+      emit(0x0f,opcode,0xc0+((dst&7)<<3)+(src&7))
+    }
+    // Rename the accumulator directly for x = x op expr. Read x before
+    // its final assignment, even when expr also references x.
+    const writes=new Set()
+    // The common inner product fits xmm0, avoiding a REX byte.
+    const scratch=d=>d===1?0:d===0?8:d+7
+    for(let j=0;j<ops.length;){
+      let end=j
+      while(ops[end][0]!=='store')end++
+      const dst=ops[end][1]
+      const firstWrite=ops.findIndex((o,i)=>i>j&&i<end&&o[0]==='math'&&o[2]===0)
+      const direct=ops[j][1]===dst&&firstWrite>=0&&
+        !ops.slice(firstWrite+1,end).some(([kind,reg,,rhs])=>kind==='load'?reg===dst:rhs===dst)
+      for(let k=j+(direct?1:0);k<end;k++){
+        const [kind,op,depth,operand]=ops[k]
+        if(kind==='load')rr(0x66,0x28,scratch(depth),reg(op))
+        else rr(right?0x66:0xf2,op,direct&&depth===0?dst:scratch(depth),operand===null?scratch(depth+1):reg(operand))
       }
-      emit(right?0x66:0xf2,0x0f,op,0xc0+dst*8+(inner?0:reg(a)))
+      if(!direct)rr(0x66,0x28,dst,scratch(0))
+      writes.add(dst);j=end+1
     }
     hex('ffc9');ref('0f85',loop)
-    for(const dst of new Set(ops.map(o=>o[0]))){
+    for(const dst of writes){
       transfer(names[dst-1],dst,false,true)
       if(right)transfer(right.names[dst-1],dst,true,true)
     }

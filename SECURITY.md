@@ -19,3 +19,11 @@ The language server compiles for diagnostics and does not run programs on file o
 - Review skill files and client configurations before installation. The installer refuses symbolic-link destinations and preserves modified files. The server requires no API token. Do not include private source, secrets or personal data in bug reports.
 
 أرسل التفاصيل الحساسة عبر قناة خاصة. لا تنشر مفاتيح أو بيانات شخصية أو كودًا خاصًا في البلاغات العامة. راجع البرنامج ومكتباته قبل تشغيل أي ملف أو اختبار.
+
+## TOHI# 20 execution controls
+
+Use `tohi run --bounded demo.tohi` for reviewed terminal programs that might loop or flood the console. The parent starts a fresh process and passes a single regular source file up to 128 KiB over stdin. Only built-in modules are available. The compiler gets no resolver for local imports or assets. Input and wait instructions are disabled. The child stages at most 64 KiB of output, shares one million VM instructions across calls and has a 2.5 second process deadline including startup. The Node CLI requests a 96 MiB old-space limit. The standalone executable does not set that heap option. VM instruction counts exclude work inside host functions. The child runs as the same user. Use OS-level resource limits and isolation for untrusted code.
+
+Use `--locked` on check, build, run, web, asm or bundle to verify imports under the entry directory’s `lib/` against `tohi.lock.json`. For each resolved library the compiler hashes the exact bytes it consumes. Use `tohi lib verify` to check even unused pins. Review and commit the lock file. Source outside lib/, assets, the entry and the compiler itself remain trusted. An attacker able to replace the lock can replace the library.
+
+Preview trusted static folders only. The local server checks the request Host and any Origin headers and serves same-origin resources on loopback. Scripts in the served folder still execute in your browser.

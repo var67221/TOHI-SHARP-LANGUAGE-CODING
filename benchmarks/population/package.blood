@@ -1,0 +1,5 @@
+Package {
+    name: "population"
+    version: "0.1.0"
+    entry: "population.main"
+}

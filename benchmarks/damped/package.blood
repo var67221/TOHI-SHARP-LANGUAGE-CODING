@@ -1,0 +1,5 @@
+Package {
+    name: "damped"
+    version: "0.1.0"
+    entry: "damped.main"
+}

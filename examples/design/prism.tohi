@@ -1,0 +1,82 @@
+USE "design"
+NOTE Four light studies on one procedural landscape.
+TEACH peak(x, y, size, color)
+  PUSH STYLE
+  TRANSLATE x, y
+  SCALE size, size
+  DRAW PATH "M0 -98 L-11 -65 -5 -68 -18 -46 -10 -50 -24 -25 -14 -29 -29 -6 -3 -10 -3 1 3 1 3 -9 29 -5 13 -28 23 -24 9 -48 17 -45 6 -67 11 -64 Z", color
+  POP STYLE
+ENOUGH
+TEACH scene(sky, haze, light, far, near, water, base, height)
+  SEED 123
+  BACKGROUND LINEAR(0, 0, 0, 560, sky, haze, light)
+  DRAW CIRCLE 800, height, 430, RADIAL(800, height, 430, light, light + "00")
+  REPEAT 300 TIMES
+    DRAW CIRCLE RANDOM(0, 1600), RANDOM(0, 435), RANDOM(0.3, 1.4), "#fffef388"
+  ENOUGH
+  DRAW CIRCLE 800, height, 91, LINEAR(800, height - 91, 800, height + 80, "#fffff9", "#fff4bf")
+  REPEAT 33 TIMES
+    LET cloud BE RANDOM(0, 1600)
+    LET cy BE RANDOM(265, 500)
+    DRAW ROUND BOX cloud, cy, RANDOM(25, 270), RANDOM(0.8, 3), 2, "#fff2d64a"
+  ENOUGH
+  DRAW PATH "M0 400 213 325 380 452 491 413 634 503 700 480 840 518 1000 450 1077 460 1238 350 1325 421 1520 397 1600 460V600H0Z", LINEAR(0, 385, 0, 565, far, light)
+  DRAW PATH "M0 226 116 287 174 278 252 330 360 348 410 402 465 410 560 464 633 490 680 520 875 567 0 578Z", LINEAR(0, 200, 0, 570, near, far)
+  DRAW PATH "M1600 160 1430 215 1330 320 1210 381 1170 430 1030 466 960 518 717 566 1600 580Z", LINEAR(0, 280, 0, 560, base, far)
+  DRAW PATH "M1600 272 1340 387 1260 448 1020 528 906 554 1600 571Z", near
+  DRAW PATH "M0 292 256 422 303 452 440 483 580 531 820 568 0 566Z", near
+  DRAW BOX 0, 562, 1600, 438, LINEAR(0, 562, 0, 1020, light, water, base)
+  DRAW PATH "M0 562H774L367 613 444 639 182 687 0 716Z", near + "bb"
+  DRAW PATH "M1600 562H910L1070 592 1010 614 1416 743 1600 792Z", near + "cc"
+  REPEAT 980 TIMES
+    LET depth BE RANDOM(0, 434)
+    DRAW BOX RANDOM(0, 1600), 562 + depth, RANDOM(10, 96), 0.5 + depth / 185, "#fff9e423"
+    LET spread BE RANDOM(4, 18 + depth * 0.54)
+    DRAW BOX 800 + RANDOM(0 - spread, spread), 562 + depth, RANDOM(2, 32), RANDOM(0.5, 3.5), light + "6b"
+  ENOUGH
+  MARCH i FROM 0 TO 74
+    LET x BE i * 9
+    LET fac BE (675 - x) / 675
+    peak(x, 601 + 227 * fac, fac * RANDOM(1.9, 4.2), near)
+    peak(1600 - x, 624 + 220 * fac, fac * RANDOM(1.5, 3.5), near)
+  ENOUGH
+  DRAW PATH "M0 783 662 601 692 607 0 854Z M1600 780 943 625 899 631 1600 890Z", near
+  MARCH j FROM 0 TO 44
+    LET z BE j * 13
+    LET ratio BE (598 - z) / 598
+    peak(z, 787 + 270 * ratio, ratio * RANDOM(3, 7), base)
+    peak(1600 - z, 753 + 313 * ratio, ratio * RANDOM(3, 7), base)
+  ENOUGH
+  DRAW PATH "M0 943 570 781 630 796 534 812 626 823 0 1000Z M1600 944 1041 741 987 762 1065 783 1600 1000Z", base
+  DRAW PATH "M900 357q7 -8 17 -3q6 -10 17 -9q-10 3 -15 13q-9 -5 -19 -1M940 327q6 -5 12 -2q5 -8 13 -7q-9 4 -11 10q-6 -3 -14 -1", near
+ENOUGH
+TEACH morning()
+  scene("#273775", "#eb9ebb", "#ffdf92", "#a376a9", "#59477e", "#fb9772", "#241d46", 451)
+ENOUGH
+TEACH noon()
+  scene("#103972", "#25a9ea", "#cdfffb", "#47aac1", "#0e5775", "#00c6b7", "#062738", 352)
+ENOUGH
+TEACH evening()
+  scene("#160f49", "#b25cce", "#ffb457", "#d75d85", "#553380", "#fe6763", "#150e42", 472)
+ENOUGH
+TEACH midnight()
+  scene("#060422", "#1a2774", "#67ceef", "#3459a8", "#172b66", "#264ab7", "#070929", 386)
+ENOUGH
+design("Prism · TOHI DESIGN", "#fff9d6", "ltr", "dark")
+CANVAS 1600, 1000
+wallpaper()
+evening()
+card()
+  caption("T O H I    /    D E S I G N")
+  decorate("font:650 12px system-ui;color:#fffc;letter-spacing:.22em;white-space:pre")
+  title("Prism")
+  decorate("font-size:clamp(72px,11vmin,132px);font-weight:550;letter-spacing:-.065em;line-height:1.1")
+  glassClear()
+    glassChoice("Dawn", "dawn", false, morning)
+    glassChoice("Day", "sun", false, noon)
+    glassChoice("Dusk", "dusk", true, evening)
+    glassChoice("Night", "moon", false, midnight)
+  endGlass()
+  decorate("margin-top:auto;width:min(440px,100%);color:white;text-shadow:0 1px 4px #18092a88;--tint-glass:#19143742")
+closePanel()
+decorate("background:transparent;min-height:100svh;align-items:center;gap:10px;padding:10svh 12px max(9svh,28px);text-align:center")

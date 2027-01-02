@@ -38,6 +38,7 @@ jobs:
       - run: python tests/design18.py
       - run: python tests/motion18.py
       - run: python tests/physics19.py
+      - run: python tests/glass20.py
       - run: npm ci --prefix editors/vscode
       - run: npm run package --prefix editors/vscode
       - run: python scripts/editor-pack.py && node editors/vscode/test/textmate.cjs
@@ -90,13 +91,14 @@ jobs:
           dist/linux/tohi version
           dist/linux/tohi init lab --physics
           dist/linux/tohi run lab
+          dist/linux/tohi run --bounded lab/main.tohi
           dist/linux/tohi build lab/flux.tohi -t html
           dist/linux/tohi build examples/systems/pixels.tohi -t arm64 -o dist/pixels.s
           clang --target=aarch64-linux-gnu -c dist/pixels.s -o dist/pixels.o
           cp LICENSE dist/linux
           curl -fsSL --retry 3 https://raw.githubusercontent.com/nodejs/node/v26.15.1/LICENSE -o dist/linux/NODE-LICENSE
-          tar czf dist/TOHI-19-Linux-x64.tar.gz -C dist/linux tohi LICENSE NODE-LICENSE
+          tar czf dist/TOHI-20-Linux-x64.tar.gz -C dist/linux tohi LICENSE NODE-LICENSE
       - uses: actions/upload-artifact@v6
         with:
           name: TOHI-Linux
-          path: dist/TOHI-19-Linux-x64.tar.gz
+          path: dist/TOHI-20-Linux-x64.tar.gz

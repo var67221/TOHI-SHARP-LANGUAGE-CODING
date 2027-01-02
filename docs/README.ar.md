@@ -21,12 +21,12 @@
 
 ## تثبيت الأدوات
 
-[تحميل حزمة الطرفية للتثبيت بدون إنترنت](https://tohi-xs-code.pages.dev/files/tohi-lang-19.0.0.tgz)
+[تحميل حزمة الطرفية للتثبيت بدون إنترنت](https://tohi-xs-code.pages.dev/files/tohi-lang-20.0.0.tgz)
 
 ثبّت Node.js 20 أو أحدث مع npm، ثم نفّذ الأوامر من مجلد الملف.
 
 ```sh
-npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-19.0.0.tgz
+npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-20.0.0.tgz
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi
@@ -72,3 +72,18 @@ tohi run main.tohi
 لتثبيت مهارات مشروعك نفّذ `tohi skills` ثم اختر مساعدك. يعرض `tohi skills install codex --dry-run` الملفات المخطط لها. احذف `--dry-run` عند رغبتك بالتثبيت. يوفّر `tohi mcp` للمساعد خمس أدوات للفحص والتنسيق وقراءة المرجع وتعليمات البرنامج، دون تشغيل الكود المرسل.
 
 [دليل اللغة](https://tohi-xs-code.pages.dev/ar/reference/) · [التنزيلات](https://tohi-xs-code.pages.dev/ar/downloads/) · [مهارات المساعد](https://tohi-xs-code.pages.dev/ar/ai/) · [التجميع الأصلي](../native/README.md) · [المساهمة](../CONTRIBUTING.md)
+
+## إصدار ٢٠
+
+- استعمل [توهي ديزاين](design.md) وحدها لرسم الواجهات الزجاجية. [جرّب طيف](https://tohi-xs-code.pages.dev/ar/playground/?example=prism-ar).
+- يقبل فحص النطاق متغيّرات وكسوراً ويشمل الحدّين. يفحص القيمة عند هذا السطر. أعد الفحص بعد تعديل القيمة.
+- شغّل ملفاً واحداً بمكتبات مدمجة عبر `tohi run --bounded demo.tohi`. الحد مليون تعليمة و٢٫٥ ثانية و٦٤ كيلوبايت للمخرجات. هذا الوضع لا يعزل الكود عن نظام التشغيل.
+- ثبّت المكتبات المحلية بأمر `tohi lib add` واحفظ ملف القفل. افحص الوحدات المستوردة من lib عبر `tohi build main.tohi --locked --fast --json`.
+- [سبع تجارب أداء](../benchmarks/README.md) تشمل الإصدارات ١٨ و١٩ و٢٠ وRust وBlood. الأرقام خاصة بحلقات عددية على لينكس x86-64.
+
+```tohi
+خلي الحد = 2.5
+خلي س = 1.2
+خلي بحدود س بين -0.5..الحد
+گول س
+```

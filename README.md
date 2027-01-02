@@ -8,7 +8,26 @@
 
 [Try TOHI#](https://tohi-xs-code.pages.dev/playground/) · [جرّب بالعربي](https://tohi-xs-code.pages.dev/ar/playground/) · [Reference](https://tohi-xs-code.pages.dev/reference/) · [الدليل العراقي والعربي](docs/README.ar.md) · [Downloads](https://tohi-xs-code.pages.dev/downloads/) · [MIT](LICENSE)
 
-## TOHI# 19 · TOHI PHYSICS & Liquid Glass
+## TOHI# 20 · TOHI DESIGN, numerical loops and safer tool runs
+
+[Run Prism](https://tohi-xs-code.pages.dev/playground/?example=prism) · [جرّب طيف](https://tohi-xs-code.pages.dev/ar/playground/?example=prism-ar) · [Source](examples/design/prism.tohi) · [المصدر العراقي](examples/design/prism-ar.tohi)
+
+[![Prism rendered from TOHI#](docs/prism.png)](https://tohi-xs-code.pages.dev/playground/?example=prism)
+
+One `USE "design"` brings in Liquid Glass. Draw the scene in TOHI#, make its canvas a wallpaper and place a keyboard-accessible glass selector over it. In Prism, each choice redraws the landscape with a different light palette. [Glass API and browser support](docs/design.md)
+
+- **Linux x86-64** keeps eligible compound updates in SSE2 registers. Across four newly measured recurrence programs the median speedup over 19 ranged from 2.43× to 3.53×. Two older cases were slightly slower. [All seven measurements, inputs and caveats](benchmarks/README.md)
+- **Range checks** now accept variable bounds and decimals on both the VM and native Linux x86-64. Try `GUARD speed IN -0.5..limit` or `خلي بحدود س بين -0.5..الحد`.
+- **CLI** checks imported library hashes with `--locked` and offers a separate, resource-limited `run --bounded` mode. [Limits and trust boundaries](SECURITY.md)
+
+```sh
+tohi init colors --design
+tohi build colors/prism.tohi -t html
+tohi init lab --physics
+tohi run --bounded lab/main.tohi
+```
+
+## TOHI PHYSICS
 
 Drag a pearl to excite nine springs, or inject momentum into a chamber of 32 colliding discs. Both scenes are editable TOHI# programs. جرّب السحب وتغيير الجاذبية من الشريط الزجاجي.
 
@@ -17,13 +36,12 @@ Drag a pearl to excite nine springs, or inject momentum into a chamber of 32 col
 | [![Spring demo](docs/resonance.png)](examples/physics/resonance.tohi) | [![Collision demo](docs/flux.png)](examples/physics/flux.tohi) |
 
 ```sh
-tohi init lab --physics
 tohi run lab
 tohi build lab/resonance.tohi -t pwa
 tohi serve lab/resonance.web
 ```
 
-[Physics and ARM64 guide](docs/physics.md) · [Measured performance vs 18, Rust and Blood](benchmarks/README.md) · [Linux standalone CLI](https://github.com/var67221/tohi-lang/releases/download/v19.0.0/TOHI-19-Linux-x64.tar.gz)
+[Physics and ARM64 guide](docs/physics.md) · [Measured performance vs 18, 19, Rust and Blood](benchmarks/README.md) · [Linux standalone CLI](https://github.com/var67221/tohi-lang/releases/download/v20.0.0/TOHI-20-Linux-x64.tar.gz)
 
 ## Build a project
 
@@ -37,7 +55,7 @@ tohi serve home/main.web
 
 Build responsive Web VM interfaces, manage individual .tohi libraries and test algorithms from your terminal. Windows setup registers tohi on your user PATH. Open a new CMD or PowerShell window after setup.
 
-[Windows language installer](https://github.com/var67221/tohi-lang/releases/download/v19.0.0/TOHI-19-Windows-x64.exe) · [Integration guide / التكامل](INTEGRATION.md) · [Web Studio](https://tohi-xs-code.pages.dev/studio/)
+[Windows language installer](https://github.com/var67221/tohi-lang/releases/download/v20.0.0/TOHI-20-Windows-x64.exe) · [Integration guide / التكامل](INTEGRATION.md) · [Web Studio](https://tohi-xs-code.pages.dev/studio/)
 
 ![Lunar Relay running from a standalone TOHI web export](docs/relay.png)
 
@@ -119,12 +137,12 @@ ENOUGH</pre></td>
 
 ## Install and run
 
-[Download the versioned CLI archive](https://tohi-xs-code.pages.dev/files/tohi-lang-19.0.0.tgz) if you prefer to install offline.
+[Download the versioned CLI archive](https://tohi-xs-code.pages.dev/files/tohi-lang-20.0.0.tgz) if you prefer to install offline.
 
 Install [Node.js](https://nodejs.org/) 20 or newer and npm. The versioned CLI archive includes the compiler, both backends, built-in libraries, language server and AI tools. It has no external runtime packages.
 
 ```sh
-npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-19.0.0.tgz
+npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-20.0.0.tgz
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi

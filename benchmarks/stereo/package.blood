@@ -1,0 +1,5 @@
+Package {
+    name: "stereo"
+    version: "0.1.0"
+    entry: "stereo.main"
+}

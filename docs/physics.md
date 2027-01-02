@@ -37,9 +37,9 @@ The solver uses semi-implicit Euler at 240 Hz, up to eight velocity-based subdiv
 
 ## Liquid Glass
 
-Import `design`, `physics` and `liquidglass`. Call arena(w, "aurora", label) or arena(w, "sunset", label) once inside a card. Put design controls between glassBar() and endGlass(). In EVERY FRAME call advance(w, DT) then redraw(w). See [the complete source](../examples/physics/resonance.tohi).
+Import `design` and `physics`. The glass controls now ship in [TOHI DESIGN](design.md). Call arena(w, "aurora", label) or arena(w, "sunset", label) once inside a card. Put design controls between glassBar() and endGlass(). In EVERY FRAME call advance(w, DT) then redraw(w). See [the complete source](../examples/physics/resonance.tohi).
 
-Guided by [Apple’s Materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials), controls float above content with CSS backdrop blur, a highlight that follows the pointer and a solid fallback for reduced transparency or higher contrast where supported. This is a browser implementation. It does not require Apple frameworks.
+Guided by [Apple’s Materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials), controls float above content with rounded-edge refraction on supporting browsers, CSS backdrop blur, a highlight that follows the pointer and a solid fallback for reduced transparency or higher contrast where supported. This is a browser implementation. It does not require Apple frameworks.
 
 الفيزياء تعمل بالطرفية والمتصفح. المؤثرات الزجاجية ولوحة المحاكاة تحتاج محرك الويب. اسحب الأجسام لتطبيق قوة مرنة، وغيّر الجاذبية أو أوقف الزمن من الشريط الزجاجي. المحاكاة تقريبية ثنائية الأبعاد ولا تشمل الاحتكاك الدوراني أو الموائع. استخدم خطوات زمنية قصيرة وتجنّب سرعات عالية جداً مع أجسام صغيرة.
 

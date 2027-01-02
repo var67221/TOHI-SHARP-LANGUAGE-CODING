@@ -1,7 +1,7 @@
 Unicode true
 !include "MUI2.nsh"
-Name "TOHI# 19"
-OutFile "..\dist\TOHI-19-Windows-x64.exe"
+Name "TOHI# 20"
+OutFile "..\dist\TOHI-20-Windows-x64.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\TOHI Language"
 SetCompressor zlib
@@ -34,7 +34,7 @@ Section
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  CreateShortCut "$SMPROGRAMS\TOHI CMD.lnk" "$INSTDIR\TOHI CMD.cmd" "" "$INSTDIR\tohi.ico"
  WriteRegStr HKCU "${APP}" "DisplayName" "TOHI# Language Tools"
- WriteRegStr HKCU "${APP}" "DisplayVersion" "19.0.0"
+ WriteRegStr HKCU "${APP}" "DisplayVersion" "20.0.0"
  WriteRegStr HKCU "${APP}" "DisplayIcon" "$INSTDIR\tohi.ico"
  WriteRegStr HKCU "${APP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  ReadRegStr $0 HKCU "${EXT}" ""

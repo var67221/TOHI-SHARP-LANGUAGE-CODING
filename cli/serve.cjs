@@ -8,6 +8,12 @@ module.exports=([folder,port='8080',...extra])=>{
  const server=http.createServer((req,res)=>{
   try{
    if(!['GET','HEAD'].includes(req.method))throw Error()
+   const port=server.address().port
+   const host=req.headers.host
+   if(!['127.0.0.1','localhost'].some(h=>host===h+(port===80?'':':'+port)))throw Error()
+   if(req.headers.origin&&req.headers.origin!=='http://'+host)throw Error()
+   res.setHeader('Cross-Origin-Resource-Policy','same-origin')
+   res.setHeader('Referrer-Policy','no-referrer')
    const parts=decodeURIComponent(req.url.split('?')[0]).slice(1).split('/')
    if(!parts.at(-1))parts[parts.length-1]='index.html'
    let file=root

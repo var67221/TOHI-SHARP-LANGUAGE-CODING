@@ -1,6 +1,6 @@
 # TOHI DESIGN · توهي ديزاين
 
-TOHI# 19 ships ten source libraries. Only imported modules are linked. Design controls use the Web VM in the browser, Studio, HTML, site, PWA and WebView exports.
+TOHI# 20 ships nine source libraries. Only imported modules are linked. Design controls use the Web VM in the browser, Studio, HTML, site, PWA and WebView exports.
 
 ## Start / البداية
 
@@ -92,3 +92,30 @@ stagger("panels", 600, 120)
 - Reusing a name replaces its track. Use one transform track per element. Redrawing the whole view clears tracks. Timing and frame rate depend on browser and device.
 
 استورد المكتبة واكتب أمر الحركة بعد العنصر المستهدف. استخدم دوران للحركة المستمرة أو حرك للظهور. للتحكم استخدم اوقف وشغل مع اسم الحركة. جرّب الملف orbit-ar.tohi داخل مشروع أنشأته بخيار --design.
+
+## Liquid Glass in DESIGN 2
+
+```tohi
+USE "design"
+TEACH onChange()
+  SAY "Updated"
+ENOUGH
+design("Glass", "#c5f584", "ltr", "dark")
+glassPanel()
+  heading("Exposure")
+  action("Update", onChange)
+endGlass()
+```
+
+- Use `glassBar()` for regular controls, `glassClear()` over vivid artwork or `glassPanel()` for a vertical container. Close each with `endGlass()`. Avoid stacking glass surfaces.
+- Add `glassChoice(label, symbol, selected, handler)` to a dedicated bar. Set one initial selection to true. The handler takes no arguments. The group supports keyboard activation and pressed state. Symbols include dawn, sun, dusk, moon, home, star and layers.
+- After design() and CANVAS, call `wallpaper()` to place that canvas behind the controls. The image fills the viewport and crops at its edges. Redraw the canvas from ordinary TOHI# functions. See [Prism](../examples/design/prism.tohi).
+- The host generates a rounded-rectangle displacement map on resize. Browsers that apply SVG backdrop filters bend the live background near the perimeter. Other browsers can use blur and highlights or an opaque fallback. Reduced transparency, higher contrast and forced colors request solid backgrounds. This implementation uses web APIs. Apple's native rendering and platform-specific behaviors may differ.
+- `USE "liquidglass"` resolves to the built-in design module for old programs. If you pinned both v19 files locally, keep the pair together or replace both imports with one v20 design import. The bundled import alias does not rewrite local paths.
+
+اكتب `جيب "design"` وحدها. افتح شريطاً باستخدام `شريط_زجاجي()` أو `زجاج_صافي()` وأضف الأزرار باستعمال `خيار_زجاجي`. أغلقه بأمر `اغلق_الزجاج()`. بعد إنشاء لوحة الرسم، تجعلها `خلفية_الرسم()` خلف عناصر التحكم. [جرّب طيف](../examples/design/prism-ar.tohi).
+
+```sh
+tohi init colors --design
+tohi web colors/prism-ar.tohi
+```

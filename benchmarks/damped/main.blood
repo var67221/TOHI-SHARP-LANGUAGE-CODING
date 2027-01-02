@@ -1,0 +1,12 @@
+namespace damped
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let x: f64 = 1.0
+    let v: f64 = 0.0
+    let i: u64 = 0
+    while i < 30000000 {
+        v = (v - x * 0.01) * 0.99999999
+        x = x + v * 0.01
+        i = i + 1
+    }
+    std.sys.Stdio.write_out("$x\n")?
+}

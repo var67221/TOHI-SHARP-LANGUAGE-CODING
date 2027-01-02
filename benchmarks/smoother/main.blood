@@ -1,0 +1,10 @@
+namespace smoother
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let x: f64 = 0.125
+    let i: u64 = 0
+    while i < 30000000 {
+        x = x * 0.99999999 + 0.00000002
+        i = i + 1
+    }
+    std.sys.Stdio.write_out("$x\n")?
+}

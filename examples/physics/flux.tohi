@@ -1,6 +1,5 @@
 USE "design"
 USE "physics"
-USE "liquidglass"
 LET lab BE world(12,6,0,1)
 LET running BE true
 MARCH i FROM 0 TO 31

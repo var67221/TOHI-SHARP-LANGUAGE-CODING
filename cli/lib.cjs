@@ -34,6 +34,7 @@ module.exports=([op='list',arg,...rest])=>{
  }
  if(!arg)throw Error('Expected bundled name or local file')
  if(arg==='animition'&&op==='add')arg='animation'
+ if(arg==='liquidglass'&&op==='add')arg='design'
  const bundled=Object.hasOwn(libs,arg)||arg==='animition',name=bundled?arg:path.basename(arg,'.tohi')
  if(!/^[a-z]+$/.test(name)||(!bundled&&!arg.endsWith('.tohi')))throw Error('Invalid package name')
  const src=bundled?libs[name==='animition'?'animation':name]:regular(arg)

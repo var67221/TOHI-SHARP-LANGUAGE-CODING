@@ -22,7 +22,7 @@ function __size(w,h){
  parent.postMessage({resolution:[c.width,c.height]},'*')
 }
 function __ctx(){if(!__canvasEl)__size(360,240);return __g}
-function __clearUI(){__releaseTracks();__stack=[];document.body.replaceChildren();__canvasEl=__g=null;parent.postMessage({cleared:true},'*')}
+function __clearUI(){__lensObserver?.disconnect();__releaseTracks();__stack=[];document.body.replaceChildren();__canvasEl=__g=null;parent.postMessage({cleared:true},'*')}
 function __gradient(g,colors){
  if(colors.length<2)throw Error('التدرج يحتاج لونين على الأقل');
  colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g
@@ -155,16 +155,104 @@ function __controlMotion(name,mode,value){
  return true
 }
 const __scenes=new WeakMap()
-function __glass(){
+// A rounded rectangle's signed distance gives both the rim thickness and
+// surface normal. Encode the refracted sample offsets into SVG's R/G channels.
+let __lensID=0,__lensObserver
+function __svg(tag,attrs={}){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag)
+ for(const [key,v] of Object.entries(attrs))el.setAttribute(key,v)
+ return el
+}
+function __fitLens(el){
+ const w=el.offsetWidth,h=el.offsetHeight
+ if(!w||!h)return
+ const pill=el.querySelector(':scope > .td-lens'),active=el.querySelector(':scope > [aria-pressed=true]')
+ if(pill&&active){
+  pill.style.width=active.offsetWidth+'px'
+  pill.style.transform='translateX('+active.offsetLeft+'px)'
+  requestAnimationFrame(()=>pill.classList.add('ready'))
+ }
+ const radius=Math.min(parseFloat(getComputedStyle(el).borderRadius),w/2,h/2)
+ const key=[w,h,radius].join('/')
+ if(key===el.dataset.lensSize||!CSS.supports('backdrop-filter','url("#lens") blur(1px)'))return
+ el.dataset.lensSize=key
+ const k=Math.min(1,900/w,450/h,Math.sqrt(180000/(w*h)))
+ const map=document.createElement('canvas')
+ const W=map.width=Math.max(1,Math.round(w*k)),H=map.height=Math.max(1,Math.round(h*k))
+ const ctx=map.getContext('2d'),pixels=ctx.createImageData(W,H)
+ const rim=Math.min(21,h*.28,w*.28)
+ for(let y=0,p=0;y<H;y++){
+  const dy=(y+.5)*h/H-h/2,b=Math.abs(dy)-h/2+radius
+  for(let x=0;x<W;x++,p+=4){
+   const dx=(x+.5)*w/W-w/2,a=Math.abs(dx)-w/2+radius
+   const len=a>0&&b>0?Math.sqrt(a*a+b*b):0
+   const depth=radius-(len||Math.max(a,b))
+   const bend=depth>=rim?0:Math.pow(1-Math.max(0,depth)/rim,2)*125
+   pixels.data[p]=128-Math.sign(dx)*bend*(len?a/len:+(a>b))
+   pixels.data[p+1]=128-Math.sign(dy)*bend*(len?b/len:+(b>=a))
+   pixels.data[p+3]=255
+  }
+ }
+ ctx.putImageData(pixels,0,0)
+ if(!el._optics){
+  const defs=__svg('svg',{width:0,height:0,'aria-hidden':'true'})
+  defs.style.position='absolute'
+  const id='td-optics-'+(++__lensID)
+  const filter=__svg('filter',{id,x:0,y:0,width:'100%',height:'100%','color-interpolation-filters':'sRGB'})
+  const texture=__svg('feImage',{result:'normal',preserveAspectRatio:'none',x:0,y:0,width:'100%',height:'100%'})
+  const distortion=__svg('feDisplacementMap',{in:'SourceGraphic',in2:'normal',xChannelSelector:'R',yChannelSelector:'G'})
+  filter.append(texture,distortion);defs.append(filter);document.body.append(defs)
+  el._optics={texture,distortion}
+  el.style.setProperty('--lens','url("#'+id+'")')
+ }
+ el._optics.distortion.setAttribute('scale',rim*1.65)
+ el._optics.texture.setAttribute('href',map.toDataURL())
+}
+function __glass(material){
  const el=__stack.at(-1)
  if(!el)throw Error('Open a TOHI DESIGN container first')
- el.classList.add('td-glass')
+ el.classList.add('td-glass','td-glass-'+material)
+ if(typeof ResizeObserver!=='undefined'){
+  __lensObserver??=new ResizeObserver(entries=>entries.forEach(e=>__fitLens(e.target)))
+  __lensObserver.observe(el)
+ }
  el.onpointermove=e=>{
   const r=el.getBoundingClientRect()
   el.style.setProperty('--gx',(e.clientX-r.left)+'px')
   el.style.setProperty('--gy',(e.clientY-r.top)+'px')
  }
  el.onpointerleave=()=>{el.style.removeProperty('--gx');el.style.removeProperty('--gy')}
+}
+function __glassChoice(label,symbol,selected,handler){
+ const row=__stack.at(-1)
+ if(!row?.classList.contains('td-glass'))throw Error('Open a glass bar first')
+ if(!row.querySelector(':scope > .td-lens')){
+  const pill=__element('span','td-lens')
+  pill.setAttribute('aria-hidden','true')
+  row.setAttribute('role','group')
+ }
+ const icons={
+  sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z',
+  moon:'M21 14A9.5 9.5 0 1 1 10 3a8 8 0 0 0 11 11ZM18 2v5m-2.5-2.5h5',
+  dawn:'M2 17h20M6 21h12M6 17a6 6 0 1 1 12 0M12 8V2m-3 3 3-3 3 3M3 10l1 1m17-1-1 1',
+  dusk:'M2 17h20M6 21h12M6 17a6 6 0 1 1 12 0M12 2v6m-3-3 3 3 3-3M3 10l1 1m17-1-1 1',
+  layers:'M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+  home:'M3 10l9-8 9 8v10h-6v-6H9v6H3Z',
+  star:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z'
+ }
+ const button=__element('button','td-choice',label)
+ if(Object.hasOwn(icons,symbol)){
+  const icon=__svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round'})
+  icon.append(__svg('path',{d:icons[symbol]}));button.prepend(icon)
+ }
+ button.type='button'
+ const select=()=>{
+  for(const child of row.querySelectorAll(':scope > .td-choice'))child.setAttribute('aria-pressed',String(child===button))
+  __fitLens(row)
+ }
+ if(selected)queueMicrotask(select)
+ else button.setAttribute('aria-pressed','false')
+ button.onclick=()=>{select();__vmRef.runFiber(handler,[]).catch(__fail)}
 }
 function __stage(id,theme,help){
  const w=__vmRef.physics.get(id)
@@ -251,6 +339,12 @@ const __natives = {
     style.textContent=css
   },
   __GLASS:__glass,
+  __GLASS_CHOICE:__glassChoice,
+  __WALLPAPER:()=>{
+   if(!__canvasEl)throw Error('Create a canvas before calling wallpaper()')
+   __canvasEl.classList.add('td-wallpaper')
+   __canvasEl.setAttribute('aria-hidden','true')
+  },
   __ARENA:__stage,
   __REDRAW:id=>{const draw=__scenes.get(__vmRef.physics.get(id));if(draw)draw()},
 

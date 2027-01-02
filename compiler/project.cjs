@@ -3,12 +3,33 @@
 const fs = require('node:fs')
 const path = require('node:path')
 
-function project(filename,buffers=new Map()) {
+function project(filename,buffers=new Map(),{locked=false}={}) {
   const file=path.resolve(filename)
   const root=path.dirname(file)
   const entry='./'+path.basename(file)
   const absolute=id=>path.resolve(root,id)
+  // Hash and compile the same bytes. The lock and first-party source tree
+  // are the trust root. Bundled runtime libraries ship with the compiler.
+  let pins
   function read(id) {
+    if(!locked||!/^\.\/lib\//i.test(id))return readSource(id)
+    const match=/^\.\/lib\/([a-z]+)\.tohi$/.exec(id)
+    if(!match)throw Error('Invalid locked import: '+id)
+    const regular=(file,max)=>{
+      const st=fs.lstatSync(file)
+      if(!st.isFile()||st.size>max)throw Error('Invalid locked file: '+file)
+      return fs.readFileSync(file)
+    }
+    const name=match[1]
+    if(!fs.lstatSync(absolute('lib')).isDirectory())throw Error('Invalid lib directory')
+    pins??=JSON.parse(regular(absolute('tohi.lock.json'),262144).toString('utf8'))
+    if(!pins||!Object.hasOwn(pins,name))throw Error('Unpinned library: '+name)
+    const data=regular(absolute(id),2097152)
+    if(require('node:crypto').createHash('sha256').update(data).digest('hex')!==pins[name]?.sha256)
+      throw Error('Locked library modified: '+name)
+    return data.toString('utf8')
+  }
+  function readSource(id) {
     const target=absolute(id)
     if (!target.startsWith(root+path.sep) && root!==path.parse(root).root) return
     if (buffers.has(target)) return buffers.get(target)

@@ -1,0 +1,10 @@
+namespace population
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let x: f64 = 0.125
+    let i: u64 = 0
+    while i < 30000000 {
+        x = 3.2 * x * (1.0 - x)
+        i = i + 1
+    }
+    std.sys.Stdio.write_out("$x\n")?
+}

@@ -1,6 +1,13 @@
 # TOHI# changelog
 
 
+## 20.0.0
+
+- TOHI DESIGN 2 includes the Liquid Glass surfaces, choice controls and canvas wallpaper. The old import resolves to design. The Prism example runs in English and Arabic.
+- Native Linux x86-64 supports register-resident expression trees and paired arithmetic updates. Seven reproducible benchmarks include raw samples and verified outputs.
+- GUARD accepts decimal and variable endpoints in all three spellings.
+- The CLI supports bounded terminal execution and locked project library imports. The preview server restricts request hosts and origins.
+
 ## 19.0.0
 
 - TOHI PHYSICS, Liquid Glass controls, two bilingual interactive labs.

@@ -1,0 +1,5 @@
+LET x BE 0.125
+REPEAT 30000000 TIMES
+  NOW x IS 3.2 * x * (1.0 - x)
+ENOUGH
+SAY x

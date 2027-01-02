@@ -11,6 +11,8 @@ function createTohiVM(bundle, env={}){
   const consts = new Set();
   const memoCaches = new WeakMap();
   let opsExecuted = 0;
+  const totalLimit = env.maxTotalOps ?? Infinity;
+  if(totalLimit!==Infinity&&(!Number.isSafeInteger(totalLimit)||totalLimit<1))throw Error('Invalid instruction limit');
 
   // Bind standard library & host intrinsics
   const N = (fn) => ({ __tohiNative: true, fn });
@@ -205,6 +207,7 @@ function createTohiVM(bundle, env={}){
 
     while(frames.length){
       if(++steps>budget) throw tohiError('003','تجاوزت المهمة حد التعليمات (STOP EATING MY RAM)',frames.at(-1).fn.lines[frames.at(-1).ip]);
+      if(opsExecuted>=totalLimit)throw tohiError('003','Total instruction limit exceeded · تجاوزت حد التعليمات الكلي');
       opsExecuted++;
       const fr=frames[frames.length-1];
       const ins=fr.fn.code[fr.ip++];
@@ -341,6 +344,7 @@ function createTohiVM(bundle, env={}){
     while(frames.length){
       if(++steps>maxOps) throw tohiError('003','STOP EATING MY RAM: تجاوزت حد التعليمات');
       if((steps&16383)===0 && performance.now()-sliceStart>8){await new Promise(r=>setTimeout(r,0));sliceStart=performance.now()}
+      if(opsExecuted>=totalLimit)throw tohiError('003','Total instruction limit exceeded · تجاوزت حد التعليمات الكلي');
       opsExecuted++;
       const fr=frames[frames.length-1];
       const ins=fr.fn.code[fr.ip++];

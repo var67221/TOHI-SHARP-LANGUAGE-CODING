@@ -83,9 +83,10 @@ function make({file,src,options,target,dest,id,runner,fast=false,release=false,v
 function build(args){
  const json=args.includes('--json'),report=obj=>console.log(json?JSON.stringify(obj):obj.output||'OK '+obj.target+' · '+obj.ms+' ms')
  try{
-  let file,target,dest,id,fast=false,release=false,versionCode,versionName
+  let locked=false,file,target,dest,id,fast=false,release=false,versionCode,versionName
   for(let i=0;i<args.length;i++){
    const a=args[i]
+   if(a==='--locked'){locked=true;continue}
    if(a==='--json')continue
    if(a==='--release'){release=true;continue}
    if(a==='--fast'){fast=true;continue}
@@ -102,9 +103,10 @@ function build(args){
   if(!file)throw Error('tohi build file.tohi --target '+Object.keys(suffix).join('|')+' [-o path] [--fast] [--json]')
   if(fast&&dest)throw Error('--fast checks the compiler without writing files')
   target??=dest&&Object.hasOwn(suffix,path.extname(dest).slice(1).toLowerCase())?path.extname(dest).slice(1).toLowerCase():fast?'vm':'linux'
+  if(file==='-'&&locked)throw Error('--locked requires a project file')
   if(file==='-'&&!fast)throw Error('stdin is allowed only for --fast')
   if(file!=='-')file=require('../compiler/project.cjs').entryFile(file)
-  const result=make({file,src:fs.readFileSync(file==='-'&&fast?0:file,'utf8'),options:file==='-'?{}:project(file),target,dest,id,fast,release,versionCode,versionName})
+  const result=make({file,src:fs.readFileSync(file==='-'&&fast?0:file,'utf8'),options:file==='-'?{}:project(file,undefined,{locked}),target,dest,id,fast,release,versionCode,versionName})
   report(result)
  }catch(e){
   if(!json)throw e
