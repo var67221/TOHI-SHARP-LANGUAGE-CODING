@@ -21,12 +21,12 @@
 
 ## تثبيت الأدوات
 
-[تحميل حزمة الطرفية للتثبيت بدون إنترنت](https://tohi-xs-code.pages.dev/files/tohi-lang-20.0.0.tgz)
+[تحميل حزمة الطرفية للتثبيت بدون إنترنت](https://tohi-xs-code.pages.dev/files/tohi-lang-21.0.0.tgz)
 
 ثبّت Node.js 20 أو أحدث مع npm، ثم نفّذ الأوامر من مجلد الملف.
 
 ```sh
-npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-20.0.0.tgz
+npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-21.0.0.tgz
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi
@@ -72,6 +72,23 @@ tohi run main.tohi
 لتثبيت مهارات مشروعك نفّذ `tohi skills` ثم اختر مساعدك. يعرض `tohi skills install codex --dry-run` الملفات المخطط لها. احذف `--dry-run` عند رغبتك بالتثبيت. يوفّر `tohi mcp` للمساعد خمس أدوات للفحص والتنسيق وقراءة المرجع وتعليمات البرنامج، دون تشغيل الكود المرسل.
 
 [دليل اللغة](https://tohi-xs-code.pages.dev/ar/reference/) · [التنزيلات](https://tohi-xs-code.pages.dev/ar/downloads/) · [مهارات المساعد](https://tohi-xs-code.pages.dev/ar/ai/) · [التجميع الأصلي](../native/README.md) · [المساهمة](../CONTRIBUTING.md)
+
+## إصدار ٢١
+
+[مراقب النظام](https://tohi-xs-code.pages.dev/monitor/?lang=ar) · [دليل الأنظمة والأنوية](https://tohi-xs-code.pages.dev/ar/systems/) · [الكود](../examples/systems/monitor.tohi)
+
+نفس ملف توهي يشغّل ثلاث مهام بالتناوب في المتصفح وفي نواة تجريبية. يعالج المرشّح ٩٦ قراءة، وتحسب المهمة الثانية عدد القراءات التي تصل إلى ١٩٢، وتجمع الثالثة آخر ٣٢ قراءة. هذه بيانات محاكاة داخل البرنامج. منفذ COM1 ولوحة المفاتيح وشاشة VGA تخصّان النواة في المحاكي.
+
+```sh
+tohi init lab --systems
+cd lab
+tohi matrix main.tohi --json
+tohi build main.tohi -t wasm-app --template dashboard.html.in
+tohi build main.tohi -t kernel64
+qemu-system-x86_64 -cpu max -m 32M -nic none -kernel main.x64.elf
+```
+
+تحتاج إلى QEMU للإقلاع. تقدر تفتح main.app.html مباشرة بدون محاكي. النواة للتعلّم والاختبار، وما بيها نظام ملفات أو عزل للعمليات.
 
 ## إصدار ٢٠
 

@@ -1,6 +1,14 @@
 # TOHI# changelog
 
 
+## 21.0.0
+
+- A shared i32 backend supports scoped locals, branches, conditional expressions, counted loops and early returns. New RV64 assembly output joins x86-64, AArch64 and WASM.
+- Experimental kernel64 adds long-mode execution with NX and page protections. Both kernel targets handle PS/2, COM1 and an 80×25 display.
+- TOHI SYSTEMS provides a bounded FIFO and a zero-on-allocation block pool. The monitor uses both for three cooperative tasks.
+- The console and wasm-app targets embed a validated WebAssembly module in an offline HTML file.
+- CLI matrix and MCP tohi_matrix compile-check ten targets. CI boots both kernels and checks their output.
+
 ## 20.0.0
 
 - TOHI DESIGN 2 includes the Liquid Glass surfaces, choice controls and canvas wallpaper. The old import resolves to design. The Prism example runs in English and Arabic.

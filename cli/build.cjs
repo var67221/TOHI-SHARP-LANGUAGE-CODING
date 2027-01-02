@@ -4,11 +4,11 @@ const {bundleSource,loadProgram,disassemble}=require('../compiler/index.cjs')
 const {project}=require('../compiler/project.cjs')
 const {system}=require('../native/system.cjs')
 const native=require('../native/cli.cjs')
-const suffix={linux:'run',exe:'exe',html:'html',vm:'tohib',asm:'asm.txt',source:'bundle.tohi',s:'s',arm64:'arm64.s',kernel:'elf',wasm:'wasm',android:'android',apk:'apk',aab:'aab',ios:'ios',ipa:'ipa',site:'site',pwa:'web'}
+const suffix={linux:'run',exe:'exe',html:'html',vm:'tohib',asm:'asm.txt',source:'bundle.tohi',s:'s',arm64:'arm64.s',riscv64:'riscv64.s',kernel:'elf',kernel64:'x64.elf',console:'console.html',wasm:'wasm','wasm-app':'app.html',android:'android',apk:'apk',aab:'aab',ios:'ios',ipa:'ipa',site:'site',pwa:'web'}
 const aliases={web:'html',win:'exe',windows:'exe',elf:'linux',assembly:'s',bytecode:'vm',bundle:'source'}
 function validate(src,options,target){
  if(target==='linux')return {bytes:native(src,options).out.length}
- if(['s','arm64','kernel','wasm'].includes(target)){
+ if(['console','s','arm64','riscv64','kernel','kernel64','wasm'].includes(target)){
   const bytes=system(src,options,target)
   if(target==='wasm'&&!WebAssembly.validate(bytes))throw Error('Invalid WASM output')
   return {bytes:bytes.length}
@@ -30,7 +30,7 @@ function windows(bundle,runner){
 }
 function product(src,opts,target,name,id,runner,android){
  if(target==='linux')return Buffer.from(native(src,opts).out)
- if(['kernel','s','arm64','wasm'].includes(target))return system(src,opts,target)
+ if(['console','kernel','kernel64','s','arm64','riscv64','wasm'].includes(target))return system(src,opts,target)
  if(target==='source')return bundleSource(loadProgram(src,opts).units)
  const bundle=compile(src,opts)
  if(target==='exe')return windows(bundle,runner)
@@ -60,7 +60,7 @@ function save(dest,data,mode){
   fs.mkdirSync(path.dirname(fn),{recursive:true});fs.writeFileSync(fn,v,{flag:'wx'})
  }
 }
-function make({file,src,options,target,dest,id,runner,fast=false,release=false,versionCode,versionName}){
+function make({file,src,options,target,dest,id,template,runner,fast=false,release=false,versionCode,versionName}){
  const begin=performance.now()
  target=Object.hasOwn(aliases,target)?aliases[target]:target
  if(!Object.hasOwn(suffix,target))throw Error('Supported targets: '+Object.keys(suffix).join(', '))
@@ -71,11 +71,23 @@ function make({file,src,options,target,dest,id,runner,fast=false,release=false,v
   if(versionCode!==undefined&&(!/^[1-9][0-9]{0,9}$/.test(versionCode)||Number(versionCode)>2100000000))throw Error('Invalid --version-code')
   if(versionName!==undefined&&!/^[0-9A-Za-z][0-9A-Za-z._+-]{0,63}$/.test(versionName))throw Error('Invalid --version-name')
  }
+ if(template&&target!=='wasm-app')throw Error('--template requires -t wasm-app')
+ let app
+ if(target==='wasm-app'){
+  if(!template)throw Error('Use --template with a trusted HTML file containing __WASM__')
+  const stat=fs.lstatSync(template)
+  if(!stat.isFile()||stat.size>2097152)throw Error('Expected a regular template up to 2 MiB')
+  const parts=fs.readFileSync(template,'utf8').split('__WASM__')
+  if(parts.length!==2)throw Error('Expected exactly one __WASM__ marker')
+  const bytes=system(src,options,'wasm')
+  app=parts.join(bytes.toString('base64'))
+  if(fast)return {ok:true,target,stage:'compile',bytes:bytes.length,ms:Math.round(performance.now()-begin)}
+ }
  if(fast)return {ok:true,target,stage:'compile',...validate(src,options,target),ms:Math.round(performance.now()-begin)}
  const name=path.parse(file).name
  dest=path.resolve(dest||path.join(path.dirname(file),name+(release?'-release':'')+'.'+suffix[target]))
  if(fs.existsSync(dest))throw Error('Output exists: '+dest)
- const productData=product(src,options,target,name,id,runner,{release,versionCode,versionName})
+ const productData=app??product(src,options,target,name,id,runner,{release,versionCode,versionName})
  if(target==='ipa')require('./mobile.cjs').ipa(productData,dest)
  else save(dest,productData,target==='linux'?0o755:0o644)
  return {ok:true,target,output:dest,ms:Math.round(performance.now()-begin),...(release?{signing:'release'}:target==='apk'?{signing:'debug'}:{})}
@@ -83,16 +95,17 @@ function make({file,src,options,target,dest,id,runner,fast=false,release=false,v
 function build(args){
  const json=args.includes('--json'),report=obj=>console.log(json?JSON.stringify(obj):obj.output||'OK '+obj.target+' · '+obj.ms+' ms')
  try{
-  let locked=false,file,target,dest,id,fast=false,release=false,versionCode,versionName
+  let locked=false,file,target,dest,id,template,fast=false,release=false,versionCode,versionName
   for(let i=0;i<args.length;i++){
    const a=args[i]
    if(a==='--locked'){locked=true;continue}
    if(a==='--json')continue
    if(a==='--release'){release=true;continue}
    if(a==='--fast'){fast=true;continue}
-   if(['-o','--target','-t','--id','--version-code','--version-name'].includes(a)){
+   if(['-o','--template','--target','-t','--id','--version-code','--version-name'].includes(a)){
     const v=args[++i];if(!v||v.startsWith('-'))throw Error('Missing value for '+a)
     if(a==='-o')dest=v
+    else if(a==='--template')template=v
     else if(a==='--id')id=v
     else if(a==='--version-code')versionCode=v
     else if(a==='--version-name')versionName=v
@@ -106,7 +119,7 @@ function build(args){
   if(file==='-'&&locked)throw Error('--locked requires a project file')
   if(file==='-'&&!fast)throw Error('stdin is allowed only for --fast')
   if(file!=='-')file=require('../compiler/project.cjs').entryFile(file)
-  const result=make({file,src:fs.readFileSync(file==='-'&&fast?0:file,'utf8'),options:file==='-'?{}:project(file,undefined,{locked}),target,dest,id,fast,release,versionCode,versionName})
+  const result=make({file,src:fs.readFileSync(file==='-'&&fast?0:file,'utf8'),options:file==='-'?{}:project(file,undefined,{locked}),target,dest,id,template,fast,release,versionCode,versionName})
   report(result)
  }catch(e){
   if(!json)throw e

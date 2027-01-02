@@ -1,0 +1,147 @@
+USE "systems"
+NOTE TOHI# 21. Three cooperative workers share the queue and fixed-block pool.
+NOTE 82..84 hold progress, 85..87 results, 88..90 block handles, 91 last task.
+TEACH init()
+  LET ok BE queueClear()
+  LET i BE 0
+  REPEAT 3 TIMES
+    NOW ok IS blockFree(RAM_READ(88 + i))
+    NOW ok IS RAM_WRITE(82 + i, 0)
+    NOW ok IS RAM_WRITE(85 + i, 0)
+    NOW ok IS RAM_WRITE(88 + i, blockAlloc())
+    NOW ok IS queuePush(i)
+    NOW i IS i + 1
+  ENOUGH
+  NOW ok IS RAM_WRITE(91, -1)
+  GIVE ME BACK 0
+ENOUGH
+TEACH completed(i) = RAM_READ(82 + i)
+TEACH result(i) = RAM_READ(85 + i)
+TEACH lastTask() = RAM_READ(91)
+TEACH occupied(i) = RAM_READ(66 + i)
+TEACH filteredAt(i) = RAM_READ(640 + i)
+TEACH sample(i) = BIT_AND(i * 73 + 19, 255)
+
+NOTE Each dispatch consumes eight input samples. Total 96 samples per job.
+TEACH tick(state)
+  IF queueSize() == 0
+    GIVE ME BACK state
+  ENOUGH
+  LET id BE queuePop()
+  LET page BE RAM_READ(88 + id)
+  LET index BE completed(id)
+  LET acc BE result(id)
+  LET ok BE RAM_WRITE(91, id)
+  REPEAT 8 TIMES
+    LET value BE sample(index)
+    LET offset BE page + BIT_AND(index, 31)
+    IF id == 0
+      NOW acc IS SHR(3 * acc + value, 2)
+      NOW ok IS RAM_WRITE(640 + index, acc)
+    ELSE IF id == 1
+      NOW acc IS acc + (value >= 192)
+    ELSE
+      NOW acc IS acc + value - RAM_READ(offset)
+    ENOUGH
+    NOW ok IS RAM_WRITE(offset, value)
+    NOW index IS index + 1
+  ENOUGH
+  NOW ok IS RAM_WRITE(82 + id, index)
+  NOW ok IS RAM_WRITE(85 + id, acc)
+  IF index < 96
+    NOW ok IS queuePush(id)
+  ELSE
+    NOW ok IS blockFree(page)
+    NOW ok IS RAM_WRITE(88 + id, -1)
+  ENOUGH
+  GIVE ME BACK state + 1
+ENOUGH
+
+NOTE PS/2 set 1. Space dispatches once, B runs six, Enter drains, R resets.
+TEACH step(state, key)
+  IF key == 19
+    GIVE ME BACK init()
+  ENOUGH
+  IF key == 57
+    GIVE ME BACK tick(state)
+  ENOUGH
+  IF key == 48
+    REPEAT 6 TIMES
+      NOW state IS tick(state)
+    ENOUGH
+  ENOUGH
+  IF key == 28
+    REPEAT 36 TIMES
+      NOW state IS tick(state)
+    ENOUGH
+  ENOUGH
+  GIVE ME BACK state
+ENOUGH
+
+TEACH hexDigit(n) = ASCII_AT("0123456789ABCDEF", BIT_AND(n, 15))
+TEACH field(n, col) = hexDigit(SHR(n, 4 * (3 - col)))
+TEACH ink(ch, color) = 256 * color + (ch == 0 ? 32 : ch)
+TEACH worker(x, id)
+  LET n BE completed(id)
+  LET active BE lastTask() == id
+  LET tone BE active ? 11 : 7
+  IF x < 5
+    GIVE ME BACK ink(active * (x == 2) * 62, 11)
+  ENOUGH
+  IF x < 22
+    IF id == 0
+      GIVE ME BACK ink(ASCII_AT("Signal filter", x - 5), tone)
+    ENOUGH
+    IF id == 1
+      GIVE ME BACK ink(ASCII_AT("High samples", x - 5), tone)
+    ENOUGH
+    GIVE ME BACK ink(ASCII_AT("Rolling sum", x - 5), tone)
+  ENOUGH
+  IF x < 46
+    GIVE ME BACK ink(219, (x - 22) * 4 < n ? 3 : 8)
+  ENOUGH
+  IF (x >= 50) * (x < 54)
+    GIVE ME BACK ink(field(result(id), x - 50), 15)
+  ENOUGH
+  IF n == 96
+    GIVE ME BACK ink(ASCII_AT("released", x - 61), 10)
+  ENOUGH
+  GIVE ME BACK ink(ASCII_AT("allocated", x - 61), 14)
+ENOUGH
+
+TEACH cell(x, y, state)
+  IF y == 1
+    GIVE ME BACK ink(ASCII_AT("TOHI#   /   SYSTEM MONITOR                                KERNEL   21", x - 3), 15)
+  ENOUGH
+  IF (y == 3) + (y == 19)
+    GIVE ME BACK ink(45, 8)
+  ENOUGH
+  IF y == 5
+    IF x == 20
+      GIVE ME BACK ink(48 + queueSize(), 11)
+    ENOUGH
+    IF x == 40
+      GIVE ME BACK ink(48 + blocksUsed(), 11)
+    ENOUGH
+    IF (x >= 65) * (x < 69)
+      GIVE ME BACK ink(field(state, x - 65), 11)
+    ENOUGH
+    GIVE ME BACK ink(ASCII_AT("Ready queue      .      Blocks       .      Dispatches     0x", x - 3), 7)
+  ENOUGH
+  IF y == 8
+    GIVE ME BACK ink(ASCII_AT("WORKER           PROGRESS                    HEX        MEMORY", x - 5), 8)
+  ENOUGH
+  IF (y == 10) + (y == 12) + (y == 14)
+    GIVE ME BACK worker(x, SHR(y - 10, 1))
+  ENOUGH
+  IF y == 17
+    IF queueSize() == 0
+      GIVE ME BACK ink(ASCII_AT("All workers finished. Blocks returned to pool.", x - 5), 10)
+    ENOUGH
+    GIVE ME BACK ink(ASCII_AT("Round robin   /   8 samples per dispatch   /   96 samples per worker", x - 5), 3)
+  ENOUGH
+  IF y == 21
+    GIVE ME BACK ink(ASCII_AT("[Space] Step       [B] Batch       [Enter] Finish       [R] Reset", x - 5), 15)
+  ENOUGH
+  GIVE ME BACK 32
+ENOUGH

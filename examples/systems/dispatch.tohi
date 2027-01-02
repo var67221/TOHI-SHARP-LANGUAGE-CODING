@@ -1,0 +1,33 @@
+USE "systems"
+NOTE Round-robin dispatch of three task IDs. Sequence 1 2 3 1 2 3.
+TEACH schedule()
+  LET scratch BE queueClear()
+  LET id BE 1
+  REPEAT 3 TIMES
+    NOW scratch IS queuePush(id)
+    NOW id IS id + 1
+  ENOUGH
+  LET trace BE 0
+  REPEAT 6 TIMES
+    NOW id IS queuePop()
+    NOW trace IS 10 * trace + id
+    NOW scratch IS queuePush(id)
+  ENOUGH
+  GIVE ME BACK trace
+ENOUGH
+
+NOTE Return ASCII K only when the sequence and memory checks pass.
+TEACH kernel()
+  LET last BE RAM_WRITE(1023, -5)
+  LET rejected BE RAM_WRITE(1024, 9) + RAM_WRITE(-1, 8)
+  IF rejected != 0
+    GIVE ME BACK 70
+  ENOUGH
+  IF RAM_READ(1023) != -5
+    GIVE ME BACK 70
+  ENOUGH
+  IF schedule() != 123123
+    GIVE ME BACK 70
+  ENOUGH
+  GIVE ME BACK 75
+ENOUGH

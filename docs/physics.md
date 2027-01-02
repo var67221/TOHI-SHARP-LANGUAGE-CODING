@@ -51,4 +51,4 @@ clang --target=aarch64-linux-gnu -c examples/systems/pixels.arm64.s -o pixels.o
 tohi build examples/systems/pixels.tohi -t wasm
 ```
 
-arm64 emits GNU AArch64 assembly following AAPCS64 with up to six i32 arguments, one return expression and static calls. It does not build an ARM boot image. The existing kernel target remains experimental x86 Multiboot. BIT_AND, BIT_OR, BIT_XOR, SHL, SHR and USHR use 32-bit signed results and the low five bits of the shift count. They work on the VM, systems assembly, WASM and kernel subset. USHR shifts in zeroes.
+arm64 emits GNU AArch64 assembly following AAPCS64 with up to six i32 arguments, integer locals, control flow and static calls. It does not build an ARM boot image. The existing kernel target remains experimental x86 Multiboot. BIT_AND, BIT_OR, BIT_XOR, SHL, SHR and USHR use 32-bit signed results and the low five bits of the shift count. They work on the VM, systems assembly, WASM and kernel subset. USHR shifts in zeroes.

@@ -27,3 +27,9 @@ Use `tohi run --bounded demo.tohi` for reviewed terminal programs that might loo
 Use `--locked` on check, build, run, web, asm or bundle to verify imports under the entry directory’s `lib/` against `tohi.lock.json`. For each resolved library the compiler hashes the exact bytes it consumes. Use `tohi lib verify` to check even unused pins. Review and commit the lock file. Source outside lib/, assets, the entry and the compiler itself remain trusted. An attacker able to replace the lock can replace the library.
 
 Preview trusted static folders only. The local server checks the request Host and any Origin headers and serves same-origin resources on loopback. Scripts in the served folder still execute in your browser.
+
+## Systems and web applications in 21
+
+The experimental kernel targets run privileged code in a VM or on a machine. Use an isolated emulator with no network or host disks. The compiler limits the reachable work of the i32 program and its call stack. The polling monitor itself runs until stopped. Only the long-mode entry maps code read-only and the stack, private data and VGA page non-executable. The block pool is an allocation convention within one program. It cannot isolate tasks or prevent a program from overwriting its own metadata.
+
+A wasm-app build copies the HTML template you explicitly supply. Review it like any other web application. Its JavaScript runs with normal browser privileges when you open the output. For the bundled monitor the inputs are simulated. Its reported memory is its own pool, not the host's memory usage.

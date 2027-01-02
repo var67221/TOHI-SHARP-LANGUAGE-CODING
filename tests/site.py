@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 base=Path('dist/public')
 urls=XML.parse(base/'sitemap.xml').findall('.//{*}loc')
-assert len(urls)==29
+assert len(urls)==31
 class Links(HTMLParser):
     def handle_starttag(self,tag,attrs):
         values=dict(attrs)
@@ -41,6 +41,9 @@ with sync_playwright() as p:
         assert page.locator('h1').count()==1
         assert page.evaluate('document.body.scrollWidth<=innerWidth'),path
         json.loads(page.locator('script[type="application/ld+json"]').text_content())
+        if path.endswith('/systems/'):
+            assert page.locator('a[href^="/monitor/"]').count()>=1
+            assert 'kernel64' in page.inner_text('article')
         if path=='/ar/ai/':
             assert page.locator('.lead bdi[dir=ltr]').first.inner_text()=='TOHI#'
             assert 'استخدم TOHI#' in page.locator('meta[name=description]').get_attribute('content')
@@ -67,6 +70,9 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':1340,'height':860})
     page.context.grant_permissions(['clipboard-read','clipboard-write'],origin='https://local.test')
     page.goto('https://local.test/')
+    assert page.inner_text('#art-file')=='monitor.tohi'
+    page.click('#art-next')
+    assert page.inner_text('#art-file')=='tigris.tohi'
     page.click('#art-next')
     assert page.inner_text('#art-file')=='bloom.tohi'
     assert page.locator('#art-link').get_attribute('href')=='/playground/?example=bloom'
@@ -116,4 +122,4 @@ with sync_playwright() as p:
     assert page.locator('#code').input_value()=='SAY "prior"'
     assert not errors,errors
     b.close()
-print('Validated 28 localized pages, downloads and playground')
+print('Validated 30 localized pages, downloads and playground')

@@ -2,11 +2,36 @@
 
 [TOHI#](https://tohi-xs-code.pages.dev/) · [Programming in Iraqi Arabic](https://tohi-xs-code.pages.dev/iraqi-arabic/) · [لغة برمجة باللهجة العراقية](https://tohi-xs-code.pages.dev/ar/iraqi-arabic/)
 
-**TOHI# is an open-source programming language for terminal tools, numerical work, Android apps and creative coding.** Write English, Arabic and Iraqi Arabic in the same `.tohi` file. Use a terminal, an editor or a browser. The compiler targets the TOHI# bytecode VM and, for a supported subset, standalone Linux x86-64 machine code.
+**TOHI# is an open-source programming language for terminal tools, applications, numerical work and experimental systems programming.** Write English, Arabic and Iraqi Arabic in the same `.tohi` file. Use a terminal, an editor or a browser. The compiler targets the TOHI# bytecode VM and, for a supported subset, standalone Linux x86-64 machine code.
 
-**TOHI# لغة برمجة مفتوحة المصدر** تدعم الإنجليزية والعربية واللهجة العراقية بنفس الملف. اكتب برنامجك وشغّله من الطرفية أو محررك المفضّل، وابنِ تطبيقات أندرويد موقّعة ومشاريع تفاعلية للويب.
+**TOHI# لغة برمجة مفتوحة المصدر** تدعم الإنجليزية والعربية واللهجة العراقية بنفس الملف. اكتب برنامجك وشغّله من الطرفية أو محررك المفضّل، وابنِ تطبيقات أندرويد موقّعة ومشاريع تفاعلية للويب وأنوية x86 تجريبية.
 
 [Try TOHI#](https://tohi-xs-code.pages.dev/playground/) · [جرّب بالعربي](https://tohi-xs-code.pages.dev/ar/playground/) · [Reference](https://tohi-xs-code.pages.dev/reference/) · [الدليل العراقي والعربي](docs/README.ar.md) · [Downloads](https://tohi-xs-code.pages.dev/downloads/) · [MIT](LICENSE)
+
+## TOHI# 21 · Systems programming
+
+[Run the system monitor](https://tohi-xs-code.pages.dev/monitor/) · [جرّب مراقب النظام](https://tohi-xs-code.pages.dev/monitor/?lang=ar) · [Download the system kit](https://tohi-xs-code.pages.dev/files/TOHI-21-Systems.zip) · [System API](docs/systems.md) · [الدليل العربي](https://tohi-xs-code.pages.dev/ar/systems/)
+
+[![System monitor running three workers in WebAssembly](docs/dashboard.png)](https://tohi-xs-code.pages.dev/monitor/)
+
+One [TOHI# module](examples/systems/monitor.tohi) runs a cooperative scheduler, bounded queue and fixed-block memory pool. Use the same logic in a browser dashboard or boot it as an experimental kernel in QEMU. Try stepping through a worker, inspecting the signal and downloading a JSON snapshot. The 288 simulated readings come from the program itself.
+
+```sh
+npm install -g https://tohi-xs-code.pages.dev/files/tohi-lang-21.0.0.tgz
+tohi init lab --systems
+cd lab
+tohi matrix main.tohi --json
+tohi build main.tohi -t wasm-app --template dashboard.html.in
+tohi build main.tohi -t kernel64
+qemu-system-x86_64 -cpu max -m 32M -nic none -kernel main.x64.elf
+```
+
+- **Boot** · Protected-mode x86 and x86-64 long mode from a Multiboot v1 loader, VGA text, PS/2 keyboard and COM1 serial. The kernel uses signed 32-bit arithmetic. It has no filesystem, user processes or preemptive scheduler.
+- **Integrate** · WebAssembly exports, custom HTML templates, x86-64 System V, ARM64 and RISC-V 64 assembly. The latter two are assembly targets with Linux user-mode tests.
+- **Verify** · [Boot tests](tests/boot21.py) compare 28,000 VGA cells and the serial output against WASM. [ABI tests](tests/abi21.py) execute two linked programs on each of three architectures. [Inspect all ten compiler checks](https://tohi-xs-code.pages.dev/systems/targets.json) or use MCP `tohi_matrix` from an agent.
+- **Choose a target** · The default `linux` compiler emits x86-64 ELF using binary64 arithmetic. It does not implement the systems RAM API. Web and mobile UI projects use the bytecode VM. See [the compatibility guide](docs/systems.md).
+
+اكتب منطق البرنامج مرة واحدة، وشغّله عبر WebAssembly أو ابنِ نواة تفاعلية تجريبية. يوزّع مراقب النظام العمل على ثلاث مهام، ويدير طابوراً ويحرر الذاكرة بعد اكتمال الحساب. جرّب لوحة المتابعة بالمتصفح أو اختبر الإقلاع بمحاكي QEMU.
 
 ## TOHI# 20 · TOHI DESIGN, numerical loops and safer tool runs
 
@@ -41,7 +66,7 @@ tohi build lab/resonance.tohi -t pwa
 tohi serve lab/resonance.web
 ```
 
-[Physics and ARM64 guide](docs/physics.md) · [Measured performance vs 18, 19, Rust and Blood](benchmarks/README.md) · [Linux standalone CLI](https://github.com/var67221/tohi-lang/releases/download/v20.0.0/TOHI-20-Linux-x64.tar.gz)
+[Physics and ARM64 guide](docs/physics.md) · [Measured performance vs 18, 19, Rust and Blood](benchmarks/README.md) · [Linux standalone CLI](https://github.com/var67221/tohi-lang/releases/download/v21.0.0/TOHI-21-Linux-x64.tar.gz)
 
 ## Build a project
 
@@ -55,7 +80,7 @@ tohi serve home/main.web
 
 Build responsive Web VM interfaces, manage individual .tohi libraries and test algorithms from your terminal. Windows setup registers tohi on your user PATH. Open a new CMD or PowerShell window after setup.
 
-[Windows language installer](https://github.com/var67221/tohi-lang/releases/download/v20.0.0/TOHI-20-Windows-x64.exe) · [Integration guide / التكامل](INTEGRATION.md) · [Web Studio](https://tohi-xs-code.pages.dev/studio/)
+[Windows language installer](https://github.com/var67221/tohi-lang/releases/download/v21.0.0/TOHI-21-Windows-x64.exe) · [Integration guide / التكامل](INTEGRATION.md) · [Web Studio](https://tohi-xs-code.pages.dev/studio/)
 
 ![Lunar Relay running from a standalone TOHI web export](docs/relay.png)
 
@@ -137,12 +162,12 @@ ENOUGH</pre></td>
 
 ## Install and run
 
-[Download the versioned CLI archive](https://tohi-xs-code.pages.dev/files/tohi-lang-20.0.0.tgz) if you prefer to install offline.
+[Download the versioned CLI archive](https://tohi-xs-code.pages.dev/files/tohi-lang-21.0.0.tgz) if you prefer to install offline.
 
 Install [Node.js](https://nodejs.org/) 20 or newer and npm. The versioned CLI archive includes the compiler, both backends, built-in libraries, language server and AI tools. It has no external runtime packages.
 
 ```sh
-npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-20.0.0.tgz
+npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-21.0.0.tgz
 tohi version
 tohi check hello.tohi
 tohi run hello.tohi

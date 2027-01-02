@@ -1,0 +1,75 @@
+NOTE TOHI SYSTEMS 1.0.0
+NOTE One bounded FIFO per instance. Slots 0 and 1 hold the head and count.
+NOTE Slots 2..65 store up to 64 signed i32 values. Test queueSize before pop.
+TEACH queueClear()
+  LET head BE RAM_WRITE(0, 0)
+  GIVE ME BACK RAM_WRITE(1, 0)
+ENOUGH
+TEACH queueSize() = RAM_READ(1)
+TEACH queuePush(value)
+  LET n BE queueSize()
+  IF n >= 64
+    GIVE ME BACK 0
+  ENOUGH
+  LET index BE BIT_AND(RAM_READ(0) + n, 63)
+  LET saved BE RAM_WRITE(2 + index, value)
+  LET count BE RAM_WRITE(1, n + 1)
+  GIVE ME BACK 1
+ENOUGH
+TEACH queuePop()
+  LET n BE queueSize()
+  IF n == 0
+    GIVE ME BACK 0
+  ENOUGH
+  LET head BE RAM_READ(0)
+  LET item BE RAM_READ(2 + head)
+  LET next BE RAM_WRITE(0, BIT_AND(head + 1, 63))
+  LET count BE RAM_WRITE(1, n - 1)
+  GIVE ME BACK item
+ENOUGH
+
+NOTE Sixteen zero-filled blocks of 32 words. Metadata 66..81, payload 128..639.
+NOTE Returns a word offset or -1 on exhaustion. Release by exact base offset.
+TEACH blocksUsed()
+  LET n BE 0
+  LET i BE 0
+  REPEAT 16 TIMES
+    NOW n IS n + (RAM_READ(66 + i) != 0)
+    NOW i IS i + 1
+  ENOUGH
+  GIVE ME BACK n
+ENOUGH
+TEACH blockAlloc()
+  LET i BE 0
+  REPEAT 16 TIMES
+    IF RAM_READ(66 + i) == 0
+      LET ok BE RAM_WRITE(66 + i, 1)
+      LET address BE 128 + i * 32
+      LET j BE 0
+      REPEAT 32 TIMES
+        NOW ok IS RAM_WRITE(address + j, 0)
+        NOW j IS j + 1
+      ENOUGH
+      GIVE ME BACK address
+    ENOUGH
+    NOW i IS i + 1
+  ENOUGH
+  GIVE ME BACK -1
+ENOUGH
+TEACH blockFree(address)
+  IF address < 128
+    GIVE ME BACK 0
+  ENOUGH
+  IF address >= 640
+    GIVE ME BACK 0
+  ENOUGH
+  IF BIT_AND(address, 31) != 0
+    GIVE ME BACK 0
+  ENOUGH
+  LET flag BE 66 + SHR(address - 128, 5)
+  IF RAM_READ(flag) == 0
+    GIVE ME BACK 0
+  ENOUGH
+  LET ok BE RAM_WRITE(flag, 0)
+  GIVE ME BACK 1
+ENOUGH

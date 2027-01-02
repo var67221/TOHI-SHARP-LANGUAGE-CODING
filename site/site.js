@@ -116,7 +116,7 @@ if(el('samples')){
    el('edit').href=rootURL+'playground/?example='+b.dataset.sample
  }
  const art=el('artwork')
- const examples=[['tigris',art.alt],['bloom',tr('Polar flower drawn with geometry functions','وردة قطبية مرسومة بدوال الهندسة')],['dunes',tr('Dunes drawn with Bézier curves','كثبان مرسومة بمنحنيات بيزيه')]]
+ const examples=[['monitor',art.alt],['tigris',tr('Evening on the Tigris','أمسية على دجلة')],['bloom',tr('Polar flower drawn with geometry functions','وردة قطبية مرسومة بدوال الهندسة')],['dunes',tr('Dunes drawn with Bézier curves','كثبان مرسومة بمنحنيات بيزيه')]]
  let current=0
  function move(by){
    current=(current+by+examples.length)%examples.length
@@ -124,8 +124,8 @@ if(el('samples')){
    art.classList.remove('reveal')
    art.alt=description
    art.onload=()=>art.classList.add('reveal')
-   art.src='/'+name+'.svg'
-   el('art-link').href=rootURL+'playground/?example='+name
+   art.src=name==='monitor'?'/dashboard.png':'/'+name+'.svg'
+   el('art-link').href=name==='monitor'?'/monitor/'+(ar?'?lang=ar':''):rootURL+'playground/?example='+name
    el('art-file').textContent=name+'.tohi'
  }
  el('art-prev').onclick=()=>move(-1)

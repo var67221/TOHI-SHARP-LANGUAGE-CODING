@@ -3,6 +3,25 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
+  systems:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install emulators and cross-platform tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y qemu-system-x86 qemu-user clang lld
+      - name: Rebuild both Multiboot entry stubs
+        run: python3 scripts/boot.py && git diff --exit-code native/targets/boot.json
+      - name: Boot i386 and x86-64 and compare each VGA cell with WASM
+        run: python3 tests/boot21.py
+      - name: Run x86-64, ARM64 and RISC-V assembly
+        run: python3 tests/abi21.py
+
   compiler:
     runs-on: ubuntu-latest
     strategy:
@@ -39,6 +58,8 @@ jobs:
       - run: python tests/motion18.py
       - run: python tests/physics19.py
       - run: python tests/glass20.py
+      - run: python tests/console21.py
+      - run: python tests/dashboard21.py
       - run: npm ci --prefix editors/vscode
       - run: npm run package --prefix editors/vscode
       - run: python scripts/editor-pack.py && node editors/vscode/test/textmate.cjs
@@ -89,6 +110,10 @@ jobs:
           node scripts/sea.cjs dist/linux/tohi
           chmod +x dist/linux/tohi
           dist/linux/tohi version
+          dist/linux/tohi init monitor --systems
+          dist/linux/tohi matrix monitor --json
+          dist/linux/tohi build monitor -t kernel64
+          dist/linux/tohi build monitor -t console
           dist/linux/tohi init lab --physics
           dist/linux/tohi run lab
           dist/linux/tohi run --bounded lab/main.tohi
@@ -97,8 +122,8 @@ jobs:
           clang --target=aarch64-linux-gnu -c dist/pixels.s -o dist/pixels.o
           cp LICENSE dist/linux
           curl -fsSL --retry 3 https://raw.githubusercontent.com/nodejs/node/v26.15.1/LICENSE -o dist/linux/NODE-LICENSE
-          tar czf dist/TOHI-20-Linux-x64.tar.gz -C dist/linux tohi LICENSE NODE-LICENSE
+          tar czf dist/TOHI-21-Linux-x64.tar.gz -C dist/linux tohi LICENSE NODE-LICENSE
       - uses: actions/upload-artifact@v6
         with:
           name: TOHI-Linux
-          path: dist/TOHI-20-Linux-x64.tar.gz
+          path: dist/TOHI-21-Linux-x64.tar.gz

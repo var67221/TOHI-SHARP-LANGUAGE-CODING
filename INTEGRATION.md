@@ -1,6 +1,6 @@
-# TOHI# 20 · Integration / التكامل
+# TOHI# 21 · Integration / التكامل
 
-Install [Windows x64 tools](https://github.com/var67221/tohi-lang/releases/download/v20.0.0/TOHI-20-Windows-x64.exe) and start **TOHI CMD**. The unsigned per-user installer includes Node in the executable. It registers the install directory on your user PATH. Reopen CMD or PowerShell after installation. Try `tohi version` and [TOHI DESIGN](docs/design.md).
+Install [Windows x64 tools](https://github.com/var67221/tohi-lang/releases/download/v21.0.0/TOHI-21-Windows-x64.exe) and start **TOHI CMD**. The unsigned per-user installer includes Node in the executable. It registers the install directory on your user PATH. Reopen CMD or PowerShell after installation. Try `tohi version` and [TOHI DESIGN](docs/design.md).
 
 On Windows, use **New → TOHI# Source File**. Double-click uses Notepad unless another app owns the extension. **Check with TOHI#** compiles without running. Select a project folder → Show more options → **TOHI# project icon**. This creates a hidden desktop.ini only when absent and marks the folder read-only for Explorer. To undo, remove only the generated desktop.ini and restore the original folder attributes. Refresh Explorer after changes. Windows default-app choices and existing folder customization take priority.
 
@@ -21,7 +21,7 @@ tohi build main.tohi --fast --json
 tohi lsp
 ```
 
-Install [VS Code support](https://github.com/var67221/tohi-lang/releases/download/v20.0.0/tohi.vsix) via Install from VSIX. Other clients can run `tohi lsp` over stdio with language ID `tohi`. See [editors](editors/README.md) and [MCP](ai/README.md). For GitHub Actions use [the example workflow](examples/tohi-ci.yml) in a trusted TOHI project. Review third-party code before running tests.
+Install [VS Code support](https://github.com/var67221/tohi-lang/releases/download/v21.0.0/tohi.vsix) via Install from VSIX. Other clients can run `tohi lsp` over stdio with language ID `tohi`. See [editors](editors/README.md) and [MCP](ai/README.md). For GitHub Actions use [the example workflow](examples/tohi-ci.yml) in a trusted TOHI project. Review third-party code before running tests.
 
 ## Guard and verify
 
@@ -45,6 +45,10 @@ Run `tohi probe examples/verify/square.tohi squareOK 100 17` from this repositor
 
 Review windows/Review-Downloads.ps1 before running it. Running the script with no arguments only lists exact duplicates and TOHI versions. With -Recycle, type YES separately per duplicate to move it to the Windows Recycle Bin. Different versions are listed for manual review only.
 
-## TOHI# 20 checks for CI and agents
+## TOHI# 21 checks for CI and agents
 
 Run `tohi build main.tohi --locked --fast --json` for a compile-only VM check with verified lib/ imports. Use `-t linux` to check the native subset. For a separate, reviewed terminal example without project imports run `tohi run --bounded sample.tohi`. [Execution limits](SECURITY.md) · [Benchmark procedure](benchmarks/README.md) · [TOHI DESIGN 2](docs/design.md)
+
+## TOHI# 21 systems workflow
+
+Run `tohi init lab --systems`, then `tohi matrix lab --json`. From an MCP client call `tohi_matrix` with the source text. Inspect the per-target checks. For a CI gate run `tohi build lab -t kernel64 --fast --json`. This compiles without executing the kernel. Run the [boot and ABI checks](docs/systems.md) for execution evidence.

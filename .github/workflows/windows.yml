@@ -19,7 +19,7 @@ jobs:
           Invoke-WebRequest https://raw.githubusercontent.com/nodejs/node/v26.15.1/LICENSE -OutFile dist/NODE-LICENSE
           if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
           & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 windows\setup.nsi
-          $p = Start-Process dist\TOHI-20-Windows-x64.exe -ArgumentList '/S' -Wait -PassThru
+          $p = Start-Process dist\TOHI-21-Windows-x64.exe -ArgumentList '/S' -Wait -PassThru
           if ($p.ExitCode) { throw 'setup failed' }
           $dir = "$env:LOCALAPPDATA\Programs\TOHI Language"
           $reg = 'HKCU:\Software\Classes\.tohi\ShellNew'
@@ -27,9 +27,14 @@ jobs:
           $userPath = [Environment]::GetEnvironmentVariable('Path','User')
           if ($userPath.Split(';') -notcontains $dir) { throw 'Missing PATH' }
           $env:Path = "$userPath;$env:Path"
-          if ((tohi version) -ne 'TOHI# 20.0.0') { throw 'PowerShell lookup failed' }
-          if ((cmd /d /c tohi version) -ne 'TOHI# 20.0.0') { throw 'CMD lookup failed' }
+          if ((tohi version) -ne 'TOHI# 21.0.0') { throw 'PowerShell lookup failed' }
+          if ((cmd /d /c tohi version) -ne 'TOHI# 21.0.0') { throw 'CMD lookup failed' }
           tohi init panel --design
+          tohi init monitor --systems
+          tohi matrix monitor --json
+          tohi build monitor -t console
+          tohi build monitor -t kernel64
+          if (!(Test-Path monitor/main.x64.elf)) { throw 'Missing kernel' }
           tohi init lab --physics
           tohi run lab
           tohi run --bounded lab/main.tohi
@@ -51,4 +56,4 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: TOHI-Windows
-          path: dist/TOHI-20-Windows-x64.exe
+          path: dist/TOHI-21-Windows-x64.exe

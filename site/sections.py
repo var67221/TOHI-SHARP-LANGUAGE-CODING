@@ -1,8 +1,8 @@
 from layout import *
 
 summary=(
-  'TOHI# is an open-source programming language with Iraqi Arabic, Arabic and English syntax. Write algorithms, test libraries and build Linux programs or web apps.',
-  'TOHI# لغة برمجة باللهجة العراقية والعربية والإنكليزية، بأوامر قريبة من الكلام اليومي. اكتب خوارزميات، اختبر دوالك وابنِ برامج للويب ولينكس.')
+ 'TOHI# is an open-source programming language with English, Arabic and Iraqi Arabic syntax for applications, WebAssembly and experimental x86 kernels.',
+ 'TOHI# لغة برمجة مفتوحة المصدر باللهجة العراقية والعربية والإنكليزية لبناء التطبيقات وبرامج WebAssembly وأنوية x86 التجريبية.')
 def highlight(text):
     parts=re.split(r'("[^"]*"|\b[A-Z]+\b|كرر|مرات|نهاية|گول|اطبع|خلي|بس|[0-9٠-٩]+)',text)
     return ''.join(esc(s) if i%2==0 else '<span class="'+('quoted' if s.startswith('"') else 'keyword')+'">'+esc(s)+'</span>' for i,s in enumerate(parts))
@@ -19,23 +19,29 @@ def home(ar,examples):
       ('ai','neurology','AI skills','مهارات الذكاء الاصطناعي','Give your assistant runnable examples and access to compiler diagnostics through MCP.','زوّد مساعدك بأمثلة قابلة للتشغيل وتشخيصات من المترجم عبر MCP.'),
       ('native','memory','Native compilation','التجميع المباشر','Compile supported programs to Linux x86-64 executables that print text or draw an SVG.','حوّل البرامج المدعومة إلى ملفات تنفيذية على Linux x86-64 لطباعة النص أو رسم SVG.')]:
         cards+=f'<a class="card" href="{path(key,ar)}"><div class="card-top"><span>{icon(i)}</span>{arrow}</div><h3>{t(title,subtitle)}</h3><p>{t(en,ara)}</p></a>'
-    name=t('A sailboat on the Tigris at sunset, drawn with TOHI#','قارب على نهر دجلة وقت الغروب، مرسوم بلغة TOHI#')
-    lang=t('Write algorithms, test ideas and build apps in <strong>Iraqi Arabic</strong>, <strong>Arabic</strong> or <strong>English</strong> with an open-source programming language.',
-           'لغة برمجة مفتوحة المصدر <strong>باللهجة العراقية والعربية والإنكليزية</strong>. اكتب خوارزميات، اختبر دوالك وابنِ برامج للويب ولينكس.')
+    name=t('TOHI# scheduling three workers in WebAssembly','تطبيق مراقبة ثلاث مهام بلغة توهي')
+    lang=t('An open-source programming language with <strong>English, Arabic and Iraqi Arabic</strong> syntax. Build apps and command-line tools, or take the same systems code from WebAssembly to an experimental x86-64 kernel.',
+           'لغة برمجة مفتوحة المصدر <strong>باللهجة العراقية والعربية والإنكليزية</strong>. طوّر تطبيقات وأدوات للطرفية، واستعمل نفس كود الأنظمة في WebAssembly ونواة x86-64 تجريبية.')
     commands=code(install_command()+'\ntohi init my-project\ncd my-project\ntohi run main.tohi\ntohi test')
     return f'''<main id="main">
 <section class="hero wrap">
 <div class="hero-copy">
 <a class="version" href="{path('changelog',ar)}"><span class="live"></span><bdi dir="ltr">v{VERSION}</bdi> <span class="divider"></span>{t('What’s new','شنو الجديد')}{arrow}</a>
 <h1 dir="ltr">TOHI<span>#</span></h1>
-<p>{lang}</p><p>{link(path('playground',ar)+'?example='+t('design','design-ar'),t('Explore TOHI DESIGN →','جرّب واجهة توهي ديزاين ←'),'text-link')} · {link(path('playground',ar)+'?example='+t('orbit','orbit-ar'),t('TOHI ANIMATION','جرّب الحركة'),'text-link')}</p><div class="row">{link(path('playground',ar),icon('play_arrow')+t('Try online','جرّب الآن'),'btn large')}{link(path('downloads',ar),t('TOHI# 20 for Windows','تحميل TOHI# 20 لويندوز')+arrow,'btn large alt')}</div>
+<p>{lang}</p><p>{link(path('systems',ar),t('Systems programming and kernels →','برمجة الأنظمة والأنوية ←'),'text-link')} · {link(path('playground',ar),t('Try the language','جرّب اللغة'),'text-link')}</p>
+<div class="row">{link('/monitor/'+t('','?lang=ar'),icon('play_arrow')+t('Run system monitor','شغّل مراقب النظام'),'btn large')}{link(path('downloads',ar),t('Download tools','تنزيل الأدوات')+arrow,'btn large alt')}</div>
 </div>
 <div class="art">
-<img id="artwork" width="760" height="570" alt="{name}" src="/tigris.svg" fetchpriority="high">
-<div class="art-caption"><a id="art-link" href="{path('playground',ar)}?example=tigris">{icon('code')}<span dir="ltr" id="art-file">tigris.tohi</span>{icon('arrow_outward')}</a>
+<img id="artwork" width="760" height="570" alt="{name}" src="/dashboard.png" fetchpriority="high">
+<div class="art-caption"><a id="art-link" href="/monitor/{t('','?lang=ar')}">{icon('code')}<span dir="ltr" id="art-file">monitor.tohi</span>{icon('arrow_outward')}</a>
 <div class="art-arrows"><button id="art-prev" aria-label="{t('Previous drawing','الرسمة السابقة')}">{icon('arrow_back','flow')}</button><button id="art-next" aria-label="{t('Next drawing','الرسمة التالية')}">{arrow}</button></div></div>
 </div></section>
-<section class="install wrap"><div><span class="tag" dir="ltr">TOHI# 20 / DESIGN</span>
+<section class="install wrap"><div><span class="tag" dir="ltr">TOHI# 21 / SYSTEMS</span>
+<h2>{t('Boot the code you just ran','أقلع نفس الكود اللي شغّلته')}</h2>
+<p>{t('Compile the scheduler for x86-64, then control it through the keyboard or serial port. The boot tests compare every VGA cell with the WebAssembly module.','جمّع مجدول المهام لمعمارية x86-64 وتحكّم بيه بلوحة المفاتيح أو المنفذ التسلسلي. يفحص اختبار الإقلاع كل خلية من شاشة النواة مقابل وحدة WebAssembly.')}</p>
+<div class="row">{link(path('systems',ar),t('Build the kernel','ابنِ النواة'),'btn')}{link('/files/TOHI-21-Systems.zip',t('System kit','حزمة الأنظمة'),'btn alt')}</div></div>
+{code('tohi init lab --systems'+chr(10)+'cd lab'+chr(10)+'tohi matrix main.tohi --json'+chr(10)+'tohi build main.tohi -t kernel64')}</section>
+<section class="install wrap"><div><span class="tag" dir="ltr">TOHI DESIGN / 2</span>
 <h2>{t('Four skies, one glass bar','أربع سماوات وشريط زجاجي واحد')}</h2>
 <p>{t('Draw a landscape, then bend its reflection around a toolbar. Prism uses only TOHI DESIGN. Choose dawn, daylight, dusk or night.','ارسم الجبال والبحيرة وغيّر الضوء من الفجر إلى الليل. مثال طيف يستعمل توهي ديزاين وحدها لرسم المشهد ووضع شريط زجاجي يكسر الضوء عند الحواف.')}</p>
 <div class="row">{link(path('playground',ar)+'?example='+t('prism','prism-ar'),t('Run Prism','شغّل طيف'),'btn')}{link(path('native',ar),t('7 benchmarks','٧ اختبارات أداء'),'btn alt')}</div></div>
@@ -82,7 +88,7 @@ def extra(ar,examples):
     guide+=h('Mix dialects and English in one program','اخلط العراقي والفصحى والإنكليزية بملف واحد')
     guide+=code('خلي عدد = ٧\nSAY عدد × ٣\nاطبع عدد + ١\nگول عدد')+p('The output is 21, 8 and 7. SAY, اطبع and گول call the same output instruction.','الناتج ٢١ ثم ٨ ثم ٧. الكلمات الثلاث تنفّذ نفس أمر الطباعة.')
     guide+=h('Run the same file outside the browser','شغّل نفس الملف من الطرفية')
-    guide+=link('/examples/budget.tohi',t('Download budget.tohi','تنزيل budget.tohi'),'text-link')+code('npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-20.0.0.tgz\ntohi run budget.tohi\ntohi check --native budget.tohi\ntohi build budget.tohi\n./budget.run')
+    guide+=link('/examples/budget.tohi',t('Download budget.tohi','تنزيل budget.tohi'),'text-link')+code('npm i -g https://tohi-xs-code.pages.dev/files/tohi-lang-21.0.0.tgz\ntohi run budget.tohi\ntohi check --native budget.tohi\ntohi build budget.tohi\n./budget.run')
     guide+=p('Use Node.js 20+ and npm for the CLI. Run the final command on Linux x86-64. This numerical example compiles to a standalone program. The VM also supports dynamic lists, Unicode and closures. Use the browser for events and animation.','للطرفية تحتاج Node.js 20 أو أحدث وnpm. شغّل الأمر الأخير على لينكس x86-64. هذا المثال الحسابي يتحول لبرنامج مستقل. تدعم الآلة الافتراضية القوائم الديناميكية ونصوص Unicode والدوال التي تتذكر المتغيّرات. للأحداث والحركة استخدم المتصفح.')
     guide+=h('Next steps','جرّب مشاريع أكبر')+'<div class="row">'+''.join(link(path(k,ar),routes[k][ar],'btn alt') for k in ['libraries','tools','native','reference'])+'</div>'
     render('iraqi-arabic',ar,t('Learn TOHI#, an open-source programming language with human-readable Iraqi Arabic commands. Write a function, check a calculation and compile it for Linux.','تعلّم TOHI#، لغة برمجة باللهجة العراقية بأوامر قريبة من لغة البشر. اكتب دالة لحساب الميزانية واختبرها وشغّلها بملف مستقل على لينكس.'),guide)
@@ -116,7 +122,8 @@ def extra(ar,examples):
     for name,en,arabic in [('tohi-programming','Write and test English, Arabic and Iraqi programs.','كتابة البرامج واختبارها بالصيغ الثلاث.'),('tohi-creative','Draw with Canvas and export static SVG artwork.','الرسم باللوحة وإخراج أعمال SVG ثابتة.'),('tohi-native','Check Linux x86-64 support and compare outputs.','التحقق من دعم Linux x86-64 ومقارنة النتائج.')]:
         ai+='<h3 dir="ltr">'+link(GH+'/tree/main/ai/skills/'+name,name)+'</h3>'+p(en,arabic)
     ai+=h('Connect the compiler with MCP','اربط المترجم عبر MCP')+p('The local stdio server accepts source text and optional in-memory library files. It never executes supplied programs or fetches dependencies. Only send code your client is allowed to process.','يقبل الخادم المحلي عبر stdio نص البرنامج ومكتبات تُرسل معه في الذاكرة. لا ينفّذ البرنامج ولا يحمّل اعتماديات خارجية. أرسل فقط الشيفرة المسموح لمساعدك بمعالجتها.')
-    ai+=code('tohi_check\ntohi_format\ntohi_native_check\ntohi_bytecode\ntohi_reference')
+    ai+=link(path('systems',ar),t('Systems guide','دليل الأنظمة'),'text-link')+' · '+link('/systems/targets.json','targets.json','text-link')
+    ai+=code('tohi_matrix\ntohi_build_check\ntohi_check\ntohi_format\ntohi_native_check\ntohi_bytecode\ntohi_reference')
     ai+=p('In VS Code 1.101+ with MCP support, enable tohi.mcp.enabled in user settings with the TOHI# VSIX. Alternatively merge the following entry into .vscode/mcp.json if the CLI is on PATH. Choose one setup.','مع إضافة TOHI# في إصدارات VS Code الحديثة، فعّل tohi.mcp.enabled في إعدادات المستخدم. أو أضف المقطع التالي إلى .vscode/mcp.json إذا كانت أداة الطرفية ضمن PATH. اختر طريقة واحدة.')
     ai+=code((root/'ai/clients/vscode.json').read_text())+link(GH+'/tree/main/ai/clients',t('Client configuration examples','أمثلة الإعداد للمساعدين')+' ↗','text-link')
     render('ai',ar,t('Use TOHI# with developer assistants. Install three project skills or connect a read-only MCP server to the real compiler.','استخدم TOHI# مع مساعدي البرمجة. ثبّت ثلاث مهارات للمشروع أو اربط خادم MCP للقراءة فقط بالمترجم الفعلي.'),ai)

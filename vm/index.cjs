@@ -24,11 +24,17 @@ function createTohiVM(bundle, env={}){
     segmenter??=new Intl.Segmenter(undefined,{granularity:'grapheme'});
     return Array.from(segmenter.segment(String(value)),part=>part.segment);
   }
+  // Per-VM device scratch space. Never an address in the host process.
+  const ram=new Int32Array(1024)
+  const validSlot=i=>Number.isInteger(i)&&i>=0&&i<ram.length
   const physics=createPhysics()
   const std = {
     PH_WORLD:N(physics.create),PH_DISC:N(physics.disc),PH_SPRING:N(physics.spring),
     PH_STEP:N(physics.advance),PH_BODY:N(physics.read),PH_IMPULSE:N(physics.impulse),
     PH_GRAVITY:N(physics.gravity),PH_DROP:N(physics.drop),
+    ASCII_AT:N((s,i)=>typeof s==='string'&&Number.isInteger(i)&&i>=0&&i<s.length&&s.charCodeAt(i)<128?s.charCodeAt(i):0),
+    RAM_READ:N(i=>validSlot(i)?ram[i]:0),
+    RAM_WRITE:N((i,v)=>validSlot(i)?(ram[i]=v|0):0),
     BIT_AND:N((x,y)=>x&y),BIT_OR:N((x,y)=>x|y),BIT_XOR:N((x,y)=>x^y),
     SHL:N((x,y)=>x<<y),SHR:N((x,y)=>x>>y),USHR:N((x,y)=>(x>>>y)|0),
     PI: Math.PI, TAU: 2*Math.PI,

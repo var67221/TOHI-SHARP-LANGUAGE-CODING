@@ -24,9 +24,10 @@ routes={
  'ai':('AI Skills & MCP','مهارات الذكاء الاصطناعي وMCP'),
  'downloads':('Downloads','التنزيلات'),
  'changelog':('Changelog','سجل التغييرات'),
+ 'systems':('Systems programming and kernels','برمجة الأنظمة والأنوية'),
  'contributing':('Contributing','المساهمة')
 }
-icons=dict(zip(routes,['layers','school','language','menu_book','library_books','memory','account_tree','imagesmode','play_arrow','terminal','neurology','download','history','hub']))
+icons=dict(zip(routes,['layers','school','language','menu_book','library_books','memory','account_tree','imagesmode','play_arrow','terminal','neurology','download','history','memory','hub']))
 def path(key,ar):return ('/ar/' if ar else '/')+(key+'/' if key else '')
 def link(url,label,cls=''):return f'<a href="{esc(url)}" class="{cls}">{label}</a>'
 def code(text):return '<pre dir="ltr"><code>'+esc(text.strip())+'</code></pre>'
@@ -60,12 +61,17 @@ def render(key,ar,description,body):
     if not key:
         schema['mainEntity']={'@type':'SoftwareSourceCode','name':'TOHI# Programming Language','codeRepository':GH,
             'license':'https://spdx.org/licenses/MIT.html','programmingLanguage':['JavaScript','Assembly','TOHI#'],
-            'description':description,'version':VERSION,'runtimePlatform':['Web browser','Node.js 20+','Linux x86-64 (native subset)']}
+            'description':description,'version':VERSION,'runtimePlatform':['Web browser','Node.js 20+','Linux x86-64 (native subset)','WebAssembly i32','Multiboot x86 and x86-64 (experimental)']}
         schema['isPartOf']={'@type':'WebSite','name':'TOHI#','url':BASE+'/','inLanguage':['en','ar']}
-    schema['about']['description']='A programming language with English, Arabic and Iraqi Arabic syntax for computation, tests, interactive projects and creative coding.'
+    schema['about']['description']='Open-source programming language with English, Arabic and Iraqi Arabic syntax for applications, numerical computing, creative coding and experimental systems programming.'
     schema['about']['alternateName'].append('توهي شارب')
     schema['about']['image']=BASE+'/tohi.webp'
     image=BASE+'/social.png'
+    if key=='systems':
+        image=BASE+'/monitor.png'
+        schema['mainEntity']={'@type':'SoftwareSourceCode','name':'System monitor for TOHI#','codeRepository':GH,
+          'programmingLanguage':'TOHI#','license':'https://spdx.org/licenses/MIT.html','url':BASE+'/examples/monitor.tohi',
+          'version':VERSION,'runtimePlatform':['WebAssembly','Multiboot x86','Multiboot x86-64'],'image':image}
     logo=brand.format(path('',ar))
     links=''.join(nav(k,visual=True) for k in routes)
     header=''.join(nav(k,t(en,arabic)) for k,en,arabic in [('getting-started','Learn','تعلّم'),('reference','Reference','المرجع'),('examples','Examples','أمثلة'),('tools','Tools','الأدوات'),('ai','AI','الذكاء الاصطناعي'),('downloads','Downloads','التنزيلات')])

@@ -3,6 +3,11 @@ const docs = new Map()
 function entry(labels,detail,example) {
   for(const label of labels.split('|')) docs.set(label,{label,detail,example})
 }
+entry('ASCII_AT','Read a printable ASCII literal at a zero-based offset · حرف من نص ثابت','ASCII_AT("TOHI", i)')
+entry('RAM_READ','Private i32 scratch word at 0..1023 · قراءة خانة ذاكرة','RAM_READ(index)')
+entry('RAM_WRITE','Store and return a signed i32 · خزن كلمة وأرجعها','RAM_WRITE(index, value)')
+entry('queuePush','systems · queue up to 64 words · إضافة للطابور','queuePush(id)')
+entry('queuePop','systems · remove oldest word · سحب أول عنصر','queuePop()')
 entry('world','TOHI PHYSICS · metres, gravity and restitution · إنشاء عالم','world(12, 6, 9.81, 0.8)')
 entry('disc','Disc with mass and velocity · جسم دائري','disc(w, 5, 1, 0.3, 1, 0, 0)')
 entry('advance','Step the physics simulation · تقدّم المحاكاة','advance(w, DT)')

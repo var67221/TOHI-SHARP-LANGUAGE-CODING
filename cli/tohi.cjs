@@ -14,6 +14,7 @@ Usage: tohi <command> file.tohi
   run --bounded    Single file, built-ins only, 1M VM ops, 64 KiB output, 2.5 s
   --locked         Verify imported lib/ sources on run, check, build, web, asm or bundle
   run              Run trusted terminal code on the TOHI bytecode VM
+  matrix file.tohi [--json] [--locked]  Check ten targets without executing
   check            Parse, optimize and compile without execution
   check --native   Compile for Linux x86-64 in memory without writing or running a file
   fmt [--check]    Indent safely in place, or check formatting
@@ -21,9 +22,10 @@ Usage: tohi <command> file.tohi
   web   [-o file]  Export a standalone web program (.html)
   build file.tohi [-t target] [-o file] [--id org.example.app] [--json]
     linux (default), exe (Windows console), vm, html, source, asm, s,
-    arm64 (assembly), wasm, kernel, site, pwa, android, apk, aab, ios, ipa (signed on Mac)
+    arm64, riscv64 (assembly), wasm, kernel, kernel64, console (WASM display), site, pwa, android, apk, aab, ios, ipa (signed on Mac)
   build file.tohi -t apk|aab --release [--version-code 1] [--version-name 1.0]
   signing init | remember | forget   Android upload key and Windows password storage
+  build main.tohi -t wasm-app --template dashboard.html.in  Embed WASM in trusted HTML
   build --fast --json file.tohi   Compile-only check for agents
   models          List built-in Cloudflare model IDs
   agent [options] "request"   Draft, check and repair a program in a loop
@@ -32,6 +34,7 @@ Usage: tohi <command> file.tohi
   bundle [-o file] Inline libraries in a portable .tohi program
   lib list | add | update | verify  Manage individual project libraries
   serve folder [port]  Preview a trusted HTML, CSS, JS or PWA directory on localhost
+  init name --systems  Create an interactive kernel and WebAssembly project
   init name --physics  Create a physics laboratory with two interactive scenes
   init name --design   Create a responsive TOHI DESIGN dashboard
   build file.tohi -t site   Export HTML, a CSS sheet and the VM host script
@@ -87,6 +90,7 @@ async function main(args) {
   }
   if(action==='--install-path'||action==='--remove-path')return require('./path.cjs')(action==='--install-path'?'add':'remove')
   if(action==='lib')return require('./lib.cjs')(rest)
+  if(action==='matrix')return require('./matrix.cjs').command(rest)
   if(action==='serve')return require('./serve.cjs')(rest)
   if(action==='folder'||action==='inspect')return require('./explorer.cjs')(action,rest,main)
   if(action==='probe')return require('./verify.cjs').probe(rest,run)
@@ -110,12 +114,13 @@ async function main(args) {
     if(action==='init'&&rest.length===2){
       const templates={'--physics':['physics','main.tohi','resonance.tohi','resonance-ar.tohi','flux.tohi','flux-ar.tohi'],'--design':['design','main.tohi','arabic.tohi','motion.tohi','orbit-ar.tohi','prism.tohi','prism-ar.tohi'],'--app':['cafe','main.tohi','logic/prices.tohi','assets/menu.json','prices.test.tohi'],
        '--game':['relay','main.tohi','logic/flight.tohi','assets/level.json','assets/ship.png','assets/ping.wav','flight.test.tohi'],
+       '--systems':['systems','monitor.tohi','dispatch.tohi','pixels.tohi','dashboard.html.in'],
        '--kernel':['systems','screen.tohi']}
       if(!Object.hasOwn(templates,rest[1]))throw Error(help)
       const [name,...files]=templates[rest[1]],dir=path.resolve(rest[0])
-      const data=Object.fromEntries(files.map(f=>[name==='systems'?'main.tohi':f,fs.readFileSync(path.join(__dirname,'../examples',name,f))]))
+      const data=Object.fromEntries(files.map(f=>[name==='systems'&&f===files[0]?'main.tohi':f,fs.readFileSync(path.join(__dirname,'../examples',name,f))]))
       require('./build.cjs').save(dir,data)
-      return console.log('TOHI# · '+dir+' · '+(name==='physics'?'tohi build resonance.tohi -t html':'tohi build . -t '+(name==='systems'?'kernel':'html')))
+      return console.log('TOHI# · '+dir+' · '+(name==='physics'?'tohi build resonance.tohi -t html':'tohi build . -t '+(rest[1]==='--systems'?'kernel64':name==='systems'?'kernel':'html')))
     }
     if(rest.length>1)throw Error(help)
     const dir=path.resolve(rest[0]||'.')
