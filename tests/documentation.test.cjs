@@ -17,7 +17,7 @@ test('README programs execute in three dialects and match their output',async()=
  }
 })
 test('execute the Arabic introduction and all language guide listings',async()=>{
- for(const [file,expected] of [['docs/README.ar.md',[[2,4,6],[49,75]]],['docs/language.md',[[4],[15],['empty'],[25],[4*Math.PI,6]]]]){
+ for(const [file,expected] of [['docs/README.ar.md',[[2,4,6],[49,75],[1.2]]],['docs/language.md',[[4],[15],['empty'],[25],[4*Math.PI,6]]]]){
    const samples=[...read(file).matchAll(/^```(?:tohi|text)\n([\s\S]*?)\n```/gm)]
    assert.equal(samples.length,expected.length,file)
    for(const [i,[,src]] of samples.entries()){
